@@ -248,6 +248,11 @@
                 volume: 1
             },
 
+            iphone: {
+                src: "assets/iphone.mp3",
+                volume: 1
+            },
+
             thunderSingleHit: {
                 src: "assets/thunder-single-hit.mp3",
                 volume: 0.15

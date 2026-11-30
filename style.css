@@ -805,12 +805,18 @@ body {
     background: #0a77c4;
     opacity: 1;
     visibility: visible;
-    transition: opacity 0.24s ease, transform 0.32s cubic-bezier(0.2, 0.76, 0.3, 1);
+    filter: blur(0);
+    transform: scale(1);
+    transition:
+        opacity 0.72s cubic-bezier(0.2, 0.72, 0.28, 1),
+        transform 0.9s cubic-bezier(0.2, 0.72, 0.28, 1),
+        filter 0.72s ease;
 }
 
 #homeScene.leaving {
     opacity: 0;
-    transform: scale(1.08);
+    transform: scale(1.035);
+    filter: blur(5px);
     pointer-events: none;
 }
 
@@ -852,7 +858,7 @@ body {
 
 #bullRushApp {
     position: absolute;
-    left: 76.8%;
+    left: 76.3%;
     top: 29.7%;
     width: 19.2%;
     margin: 0;
@@ -902,10 +908,58 @@ body {
     transition: opacity 0.26s ease;
 }
 
+#gameScaler {
+    pointer-events: none;
+}
+
+#gameScaler.experience-ready {
+    pointer-events: auto;
+}
+
 #gameScaler.experience-active,
 #fxLayer.experience-active {
     opacity: 1;
     visibility: visible;
+}
+
+#gameScaler.app-launching {
+    z-index: 350;
+    animation: appLaunchZoom 1.05s cubic-bezier(0.16, 0.74, 0.22, 1) both;
+    will-change: left, top, transform, filter, opacity;
+}
+
+@keyframes appLaunchZoom {
+    0% {
+        left: var(--app-launch-x, 86vw);
+        top: var(--app-launch-y, 34vh);
+        opacity: 0.08;
+        filter: blur(18px) saturate(1.35) brightness(1.18);
+        transform: translate3d(-50%, -50%, 0) scale(0.025);
+    }
+
+    28% {
+        opacity: 0.8;
+        filter: blur(10px) saturate(1.2) brightness(1.1);
+    }
+
+    72% {
+        opacity: 1;
+        filter: blur(2px) saturate(1.04) brightness(1.02);
+    }
+
+    100% {
+        left: 50%;
+        top: 50%;
+        opacity: 1;
+        filter: blur(0) saturate(1) brightness(1);
+        transform: translate3d(-50%, -50%, 0) scale(var(--game-scale, 1));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #gameScaler.app-launching {
+        animation-duration: 0.35s;
+    }
 }
 
 #paymentPush {

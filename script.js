@@ -232,19 +232,27 @@ async function launchGameFromHome() {
         window.startMusic();
     }
 
-    await wait(170);
+    const appRect = bullRushApp.getBoundingClientRect();
+    gameScaler.style.setProperty("--app-launch-x", `${appRect.left + appRect.width / 2}px`);
+    gameScaler.style.setProperty("--app-launch-y", `${appRect.top + appRect.height * 0.42}px`);
+
+    await wait(140);
     addClasses(homeScene, "leaving");
-    addClasses(gameScaler, "experience-active");
-    addClasses(experienceFxLayer, "experience-active");
+    addClasses(gameScaler, "experience-active", "app-launching");
+
+    await wait(1100);
+    removeClasses(gameScaler, "app-launching");
+    addClasses(homeScene, "hidden");
     removeClasses(preloader, "hidden");
 
     while (!gameReady) {
         await wait(50);
     }
 
-    await wait(900);
+    await wait(1450);
     hidePreloader();
-    addClasses(homeScene, "hidden");
+    addClasses(gameScaler, "experience-ready");
+    addClasses(experienceFxLayer, "experience-active");
 }
 
 function showPaymentPush() {
@@ -253,6 +261,11 @@ function showPaymentPush() {
     }
 
     stopBillRain();
+
+    if (window.playSfx) {
+        window.playSfx("iphone");
+    }
+
     addClasses(tryAgainBtn, "disabled");
     spinBtn.blur();
     removeClasses(paymentPush, "visible", "dismissing");
@@ -266,6 +279,11 @@ async function openBankFromPush() {
     }
 
     bankState = "loading";
+
+    if (window.stopMusic) {
+        window.stopMusic(320);
+    }
+
     addClasses(paymentPush, "dismissing");
     bankScreen.src = "assets/bank-loading.webp";
     bankScreen.alt = "CommBank loading";

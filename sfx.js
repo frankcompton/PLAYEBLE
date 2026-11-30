@@ -215,6 +215,47 @@ function startMusic() {
     }
 }
 
+function stopMusic(fadeDuration = 300) {
+    musicShouldPlay = false;
+    musicDucked = false;
+
+    if (!musicPlayer) {
+        return;
+    }
+
+    if (musicFadeTimer) {
+        clearInterval(musicFadeTimer);
+        musicFadeTimer = null;
+    }
+
+    const finish = () => {
+        musicPlayer.pause();
+        musicPlayer.currentTime = 0;
+        musicPlayer.volume = getMusicVolume(false);
+    };
+
+    if (fadeDuration <= 0 || musicPlayer.paused) {
+        finish();
+        return;
+    }
+
+    const startVolume = musicPlayer.volume;
+    const stepTime = 16;
+    const steps = Math.max(1, Math.round(fadeDuration / stepTime));
+    let currentStep = 0;
+
+    musicFadeTimer = setInterval(() => {
+        currentStep++;
+        musicPlayer.volume = startVolume * (1 - currentStep / steps);
+
+        if (currentStep >= steps) {
+            clearInterval(musicFadeTimer);
+            musicFadeTimer = null;
+            finish();
+        }
+    }, stepTime);
+}
+
 function setMusicDucked(isDucked, fadeDuration = gameConfig.sfx.music?.fadeDuration ?? 450) {
     if (!musicPlayer) {
         return;
@@ -406,6 +447,7 @@ window.primeSfx = primeSfx;
 window.playSfx = playSfx;
 window.stopSfx = stopSfx;
 window.startMusic = startMusic;
+window.stopMusic = stopMusic;
 window.setMusicDucked = setMusicDucked;
 
 initSfx();
