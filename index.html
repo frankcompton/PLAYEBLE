@@ -3,17 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="Bull Rush">
+    <meta name="format-detection" content="telephone=no">
+    <link rel="apple-touch-icon" href="assets/bull-rush-icon.webp">
     <title>Playable</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
     <section id="homeScene" aria-label="iPhone home screen">
-        <img id="homeBackground" src="assets/iphone-home.webp" alt="" aria-hidden="true">
-        <button id="bullRushApp" type="button" aria-label="Open Bull Rush">
-            <img src="assets/bull-rush-icon.webp" alt="">
-            <span>Bull Rush</span>
-        </button>
+        <div id="homeCanvas">
+            <img id="homeBackground" src="assets/iphone-home.webp" alt="" aria-hidden="true">
+            <button id="bullRushApp" type="button" aria-label="Open Bull Rush">
+                <img src="assets/bull-rush-icon.webp" alt="">
+                <span>Bull Rush</span>
+            </button>
+        </div>
     </section>
 
     <div id="preloader" class="hidden">

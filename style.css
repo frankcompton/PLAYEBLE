@@ -818,7 +818,27 @@ body {
     display: none;
 }
 
-#homeBackground,
+#homeCanvas {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100vw, calc(100dvh * 0.48591549));
+    height: max(100dvh, calc(100vw / 0.48591549));
+    transform: translate3d(-50%, -50%, 0);
+    overflow: hidden;
+}
+
+#homeBackground {
+    position: absolute;
+    left: 0;
+    top: -5.16432%;
+    width: 100%;
+    height: 105.16432%;
+    display: block;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
 #bankScreen {
     position: absolute;
     inset: 0;
@@ -833,7 +853,7 @@ body {
 #bullRushApp {
     position: absolute;
     left: 76.8%;
-    top: 33.15%;
+    top: 29.7%;
     width: 19.2%;
     margin: 0;
     padding: 0;
