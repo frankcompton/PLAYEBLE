@@ -15,6 +15,7 @@ const ctaCountdownLabel = document.getElementById("ctaCountdownLabel");
 const ctaCountdownTime = document.getElementById("ctaCountdownTime");
 const overlay = document.getElementById("overlay");
 const topWinPanelText = document.getElementById("topWinPanelText");
+const currentBalancePanel = document.getElementById("currentBalancePanel");
 const freeSpinsValue = document.getElementById("freeSpinsValue");
 const postSpinActions = document.getElementById("postSpinActions");
 const tryAgainBtn = document.getElementById("tryAgainBtn");
@@ -492,16 +493,16 @@ function showInitialSpinButton() {
 }
 
 function showPostSpinActions() {
-    setDisplayed(spinBtn, "none");
-    addClasses(postSpinActions, "show");
-    postSpinActions.setAttribute("aria-hidden", "false");
+    setDisplayed(spinBtn, "flex");
+    removeClasses(postSpinActions, "show");
+    postSpinActions.setAttribute("aria-hidden", "true");
 
     if (spinCount >= outcomes.length) {
-        addClasses(tryAgainBtn, "disabled");
+        addClasses(spinBtn, "disabled");
         hideTapHand();
     } else {
-        removeClasses(tryAgainBtn, "disabled");
-        showTapHand("try-again");
+        removeClasses(spinBtn, "disabled");
+        showTapHand("unlock");
     }
 }
 
@@ -1015,7 +1016,7 @@ function spawnCoinParticlesFromWinCoins(outcome) {
 }
 
 function getBillTargetPoint() {
-    const targetElement = topWinPanelText || topWinPanel;
+    const targetElement = currentBalancePanel || topWinPanelText || topWinPanel;
 
     if (!targetElement) {
         return {
@@ -1254,15 +1255,12 @@ function initReels() {
 }
 function formatBalance(value) {
     const roundedValue = Math.floor(value);
-    const formattedValue = roundedValue.toLocaleString("de-DE");
+    const formattedValue = roundedValue.toLocaleString("en-AU");
 
-    return `${formattedValue} ${gameConfig.balance.currency}`;
+    return `${gameConfig.balance.currency} ${formattedValue}`;
 }
 function formatCashBonus(value) {
-    const roundedValue = Math.floor(value);
-    const formattedValue = roundedValue.toLocaleString("de-DE");
-
-    return `${formattedValue} ${gameConfig.balance.currency}`;
+    return formatBalance(value);
 }
 function getOutcomeCashBonus(outcome) {
     return outcome.bonusCash ?? outcome.balance ?? 0;
@@ -1911,12 +1909,11 @@ async function bootstrap() {
     initGame();
     startAmbientLightning();
     gameReady = true;
+    hidePreloader();
+
+    await wait(380);
     addClasses(gameScaler, "experience-active", "experience-ready");
     addClasses(experienceFxLayer, "experience-active");
-
-    requestAnimationFrame(() => {
-        requestAnimationFrame(hidePreloader);
-    });
 }
 
 function unlockSfxOnFirstInteraction() {

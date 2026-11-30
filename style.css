@@ -1379,7 +1379,8 @@ body {
     top: auto;
     transform: none;
 
-    width: 318px;
+    width: 390px;
+    transform: translateY(-10px);
     max-width: none;
     height: auto;
 
@@ -1387,6 +1388,55 @@ body {
     flex-shrink: 0;
 
     filter: drop-shadow(0 0 15px rgba(255, 220, 90, 0.42));
+}
+
+#legacyBonusUi {
+    display: none !important;
+}
+
+#currentBalancePanel {
+    width: 292px;
+    min-height: 55px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 5px 18px 7px;
+    border: 2px solid rgba(255, 211, 78, 0.98);
+    border-radius: 9px;
+    background:
+        linear-gradient(180deg, rgba(166, 43, 13, 0.98), rgba(104, 18, 5, 0.98) 46%, rgba(44, 5, 2, 0.99));
+    box-shadow:
+        0 0 16px rgba(255, 82, 8, 0.48),
+        0 0 22px rgba(255, 200, 54, 0.3),
+        inset 0 0 12px rgba(255, 184, 83, 0.18);
+    flex-shrink: 0;
+}
+
+#currentBalanceLabel {
+    color: #ffd66d;
+    font-family: "Arial Black", Impact, sans-serif;
+    font-size: 11px;
+    line-height: 1;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    text-shadow:
+        0 2px 0 rgba(57, 8, 0, 0.95),
+        0 0 8px rgba(255, 98, 18, 0.72);
+}
+
+#currentBalancePanel #topWinPanelText {
+    position: static;
+    color: #fff0b5;
+    font-family: "Arial Black", Impact, sans-serif;
+    font-size: 27px;
+    font-weight: 900;
+    line-height: 1;
+    white-space: nowrap;
+    text-shadow:
+        0 2px 0 rgba(92, 18, 0, 0.92),
+        0 0 9px rgba(255, 230, 120, 0.82);
 }
 
 #welcomeBonusTitle {

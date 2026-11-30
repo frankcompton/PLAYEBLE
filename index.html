@@ -30,15 +30,21 @@
         <div id="game">
             <div id="topWinPanel">
                 <img id="gameLogo" alt="Coin Strike">
-                <div id="welcomeBonusTitle">DEIN<br>WILLKOMMENSBONUS</div>
-                <div id="bonusBoxes">
-                    <div class="bonusBox">
-                        <div class="bonusLabel">GELDBONUS</div>
-                        <div id="topWinPanelText" class="bonusValue">0 €</div>
-                    </div>
-                    <div class="bonusBox">
-                        <div class="bonusLabel">FREISPIELE</div>
-                        <div id="freeSpinsValue" class="bonusValue">0</div>
+                <div id="currentBalancePanel" aria-label="Current balance">
+                    <div id="currentBalanceLabel">BALANCE</div>
+                    <div id="topWinPanelText">A$ 0</div>
+                </div>
+                <div id="legacyBonusUi" aria-hidden="true">
+                    <div id="welcomeBonusTitle">DEIN<br>WILLKOMMENSBONUS</div>
+                    <div id="bonusBoxes">
+                        <div class="bonusBox">
+                            <div class="bonusLabel">GELDBONUS</div>
+                            <div class="bonusValue">A$ 0</div>
+                        </div>
+                        <div class="bonusBox">
+                            <div class="bonusLabel">FREISPIELE</div>
+                            <div id="freeSpinsValue" class="bonusValue">0</div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -66,12 +72,12 @@
                 <img id="tapHand" src="assets/hand.webp" alt="" aria-hidden="true">
 
                 <button id="spinBtn">
-                    <span id="spinText">BONUS FREISCHALTEN</span>
+                    <span id="spinText">SPIN</span>
                 </button>
 
                     <div id="postSpinActions" aria-hidden="true">
                     <button id="tryAgainBtn" type="button">
-                        <span>NOCHMAL</span>
+                        <span>SPIN</span>
                     </button>
                 </div>
             </div>
@@ -93,7 +99,7 @@
 
     <div id="ctaPopup">
         <div id="ctaTitle">BONUS FREIGESCHALTET!</div>
-        <div id="ctaAmount">100% BIS ZU 2500€<br>+ 250 FREISPIELE</div>
+        <div id="ctaAmount">100% BIS ZU A$ 2,500<br>+ 250 FREISPIELE</div>
         <div id="ctaSubtitle">Du hast einen exklusiven Bonus vom Online Casino erhalten</div>
         <button id="ctaButton">BONUS HOLEN</button>
         <div id="ctaCountdown">

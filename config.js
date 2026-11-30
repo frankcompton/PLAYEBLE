@@ -6,11 +6,11 @@
     balance: {
         startValue: 0,
         startFreeSpins: 0,
-        currency: "€"
+        currency: "A$"
     },
 
     currency: {
-        effectCoinText: "€"
+        effectCoinText: "A$"
     },
 
     scene: {
@@ -348,7 +348,7 @@
         jackpotShockwaveDuration: 680,
 
         coinRainEnabled: true,
-        coinRainText: "\u20ac",
+        coinRainText: "A$",
         coinRainInterval: 11,
         coinRainMinSize: 12,
         coinRainMaxSize: 24,
@@ -434,8 +434,8 @@
         {
             type: "jackpot",
             spinSfx: "spin3",
-            balance: 2500,
-            bonusCash: 2500,
+            balance: 11525,
+            bonusCash: 11525,
             bonusFreeSpins: 250,
             balanceDelay: 500,
             balanceCountDuration: 2000,
@@ -466,7 +466,7 @@
 
     cta: {
         title: "BONUS FREIGESCHALTET!",
-        amount: "100% BIS ZU 2500\u20ac<br>+ 250 FREISPIELE",
+        amount: "100% BIS ZU A$ 2,500<br>+ 250 FREISPIELE",
         buttonText: "BONUS HOLEN",
         countdownLabel: "ANGEBOT ENDET IN",
         countdownMinutes: 30
