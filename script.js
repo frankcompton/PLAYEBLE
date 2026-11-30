@@ -27,8 +27,7 @@ const preloader = document.getElementById("preloader");
 const preloaderLogo = document.getElementById("preloaderLogo");
 const preloaderProgress = document.getElementById("preloaderProgress");
 const experienceFxLayer = document.getElementById("fxLayer");
-const homeScene = document.getElementById("homeScene");
-const bullRushApp = document.getElementById("bullRushApp");
+const appBackground = document.getElementById("appBackground");
 const paymentPush = document.getElementById("paymentPush");
 const bankScene = document.getElementById("bankScene");
 const bankScreen = document.getElementById("bankScreen");
@@ -51,7 +50,6 @@ let balancePulseFrameId = null;
 let anticipationFrameId = null;
 let anticipationPulseReelIndex = null;
 let gameReady = false;
-let gameLaunchStarted = false;
 let bankState = "hidden";
 let bankDragStartY = 0;
 let bankDragDistance = 0;
@@ -218,41 +216,6 @@ function showJackpot(outcome) {
 
 function wait(duration) {
     return new Promise((resolve) => setTimeout(resolve, duration));
-}
-
-async function launchGameFromHome() {
-    if (gameLaunchStarted) {
-        return;
-    }
-
-    gameLaunchStarted = true;
-    addClasses(bullRushApp, "pressed");
-
-    if (window.startMusic) {
-        window.startMusic();
-    }
-
-    const appRect = bullRushApp.getBoundingClientRect();
-    gameScaler.style.setProperty("--app-launch-x", `${appRect.left + appRect.width / 2}px`);
-    gameScaler.style.setProperty("--app-launch-y", `${appRect.top + appRect.height * 0.42}px`);
-
-    await wait(140);
-    addClasses(homeScene, "leaving");
-    addClasses(gameScaler, "experience-active", "app-launching");
-
-    await wait(1100);
-    removeClasses(gameScaler, "app-launching");
-    addClasses(homeScene, "hidden");
-    removeClasses(preloader, "hidden");
-
-    while (!gameReady) {
-        await wait(50);
-    }
-
-    await wait(1450);
-    hidePreloader();
-    addClasses(gameScaler, "experience-ready");
-    addClasses(experienceFxLayer, "experience-active");
 }
 
 function showPaymentPush() {
@@ -1651,7 +1614,9 @@ function updateCtaText() {
     resetCtaCountdownDisplay();
 }
 function applyGameAssets() {
-    document.body.style.backgroundImage = `url("${gameConfig.assets.background}")`;
+    if (appBackground) {
+        appBackground.style.backgroundImage = `url("${gameConfig.assets.background}")`;
+    }
     gameLogo.src = gameConfig.assets.logo;
 
     if (gameConfig.assets.bill) {
@@ -1786,8 +1751,6 @@ function getPreloadImageSources() {
     sources.push(gameConfig.assets.logo);
     sources.push(gameConfig.assets.bill);
     sources.push(gameConfig.assets.slotFrame);
-    sources.push("assets/iphone-home.webp");
-    sources.push("assets/bull-rush-icon.webp");
     sources.push("assets/payment-push.webp");
     sources.push("assets/bank-loading.webp");
     sources.push("assets/bank-account-before.webp");
@@ -1847,7 +1810,7 @@ async function startPreloader() {
         return;
     }
 
-    const minVisibleTime = 700;
+    const minVisibleTime = 2000;
     const startTime = performance.now();
     const imageSources = getPreloadImageSources();
     const soundSources = getPreloadSoundSources();
@@ -1946,11 +1909,14 @@ async function bootstrap() {
     warmupBillParticles();
 
     initGame();
-    if (!gameLaunchStarted) {
-        hidePreloader();
-    }
     startAmbientLightning();
     gameReady = true;
+    addClasses(gameScaler, "experience-active", "experience-ready");
+    addClasses(experienceFxLayer, "experience-active");
+
+    requestAnimationFrame(() => {
+        requestAnimationFrame(hidePreloader);
+    });
 }
 
 function unlockSfxOnFirstInteraction() {
@@ -1968,7 +1934,6 @@ window.addEventListener("pointerdown", unlockSfxOnFirstInteraction, {
 spinBtn.addEventListener("click", handleSpinButtonClick);
 tryAgainBtn.addEventListener("click", handleSpinButtonClick);
 ctaButton.addEventListener("click", handleCtaClick);
-bullRushApp.addEventListener("click", launchGameFromHome);
 paymentPush.addEventListener("click", openBankFromPush);
 bankScene.addEventListener("pointerdown", handleBankPointerDown);
 bankScene.addEventListener("pointermove", handleBankPointerMove);
