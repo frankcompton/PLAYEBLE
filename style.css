@@ -1691,8 +1691,8 @@ body {
     align-items: center;
     gap: 12px;
 
-    flex-shrink: 0;
     position: relative;
+    transform: translateY(30px);
 }
 
 #spinBtn {
