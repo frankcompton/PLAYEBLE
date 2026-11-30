@@ -13,7 +13,7 @@
 
 
 body {
-    background: #05051f;
+    background: #2a0502;
     background-position: center center;
     background-repeat: no-repeat;
     background-size: cover;
@@ -1110,7 +1110,8 @@ body {
     justify-content: center;
     align-items: center;
 
-    background: #05051f;
+    background:
+        radial-gradient(circle at 50% 40%, #8f220d 0%, #4d0d06 38%, #210403 76%);
 
     opacity: 1;
     visibility: visible;
@@ -1181,41 +1182,11 @@ body {
     isolation: isolate;
 }
 
-#sceneZeus {
-    position: absolute;
-    right: 230px;
-    top: 200px;
-    width: 325px;
-    height: auto;
-
-    z-index: 0;
-    pointer-events: none;
-    user-select: none;
-
-    filter:
-        drop-shadow(0 0 16px rgba(255, 226, 100, 0.2))
-        drop-shadow(0 10px 18px rgba(0, 0, 0, 0.26));
-
-    animation: zeusFloat 3.4s ease-in-out infinite;
-    will-change: transform;
-}
-
 #topWinPanel,
 #slotStage,
 #bottomControls {
     position: relative;
     z-index: 2;
-}
-
-@keyframes zeusFloat {
-    0%,
-    100% {
-        transform: translate3d(0, -7px, 0);
-    }
-
-    50% {
-        transform: translate3d(0, 7px, 0);
-    }
 }
 
 #topWinPanel {
@@ -1254,7 +1225,7 @@ body {
 }
 
 #welcomeBonusTitle {
-    color: #fff2a6;
+    color: #fff0b5;
     font-family: "Arial Black", Impact, sans-serif;
     font-size: 25px;
     font-weight: 900;
@@ -1266,14 +1237,14 @@ body {
 
     display: inline-block;
     padding: 5px 18px 6px;
-    border: 2px solid rgba(243, 201, 75, 0.96);
+    border: 2px solid rgba(255, 211, 78, 0.98);
     border-radius: 8px;
     background:
-        linear-gradient(180deg, rgba(106, 56, 109, 0.94), rgba(71, 35, 73, 0.93) 45%, rgba(35, 16, 38, 0.94));
+        linear-gradient(180deg, rgba(166, 43, 13, 0.97), rgba(104, 18, 5, 0.97) 46%, rgba(44, 5, 2, 0.98));
     box-shadow:
-        0 0 14px rgba(71, 35, 73, 0.46),
-        0 0 18px rgba(243, 201, 75, 0.22),
-        inset 0 0 12px rgba(255, 255, 255, 0.16);
+        0 0 16px rgba(255, 82, 8, 0.48),
+        0 0 22px rgba(255, 200, 54, 0.3),
+        inset 0 0 12px rgba(255, 184, 83, 0.18);
 
     text-shadow:
         0 2px 0 #4b0b00,
@@ -1296,7 +1267,7 @@ body {
 }
 
 .bonusLabel {
-    color: #ffe587;
+    color: #fff0a8;
     font-family: "Arial Black", Impact, sans-serif;
     font-size: 12px;
     line-height: 1;
@@ -1308,10 +1279,10 @@ body {
     padding: 2px 8px 3px;
     border-radius: 5px;
     background:
-        linear-gradient(180deg, rgba(106, 56, 109, 0.9), rgba(71, 35, 73, 0.88) 46%, rgba(35, 16, 38, 0.9));
+        linear-gradient(180deg, rgba(166, 43, 13, 0.96), rgba(104, 18, 5, 0.96) 46%, rgba(44, 5, 2, 0.97));
     box-shadow:
-        0 0 8px rgba(71, 35, 73, 0.38),
-        inset 0 0 7px rgba(255, 255, 255, 0.12);
+        0 0 9px rgba(255, 82, 8, 0.42),
+        inset 0 0 7px rgba(255, 184, 83, 0.14);
 
     text-shadow:
         0 2px 0 rgba(57, 8, 0, 0.95),
@@ -1327,13 +1298,13 @@ body {
     justify-content: center;
     align-items: center;
 
-    border: 2px solid rgba(243, 201, 75, 0.96);
+    border: 2px solid rgba(255, 211, 78, 0.98);
     border-radius: 7px;
 
     background:
-        linear-gradient(180deg, rgba(106, 56, 109, 0.94), rgba(71, 35, 73, 0.93) 45%, rgba(35, 16, 38, 0.94));
+        linear-gradient(180deg, rgba(166, 43, 13, 0.97), rgba(104, 18, 5, 0.97) 46%, rgba(44, 5, 2, 0.98));
 
-    color: #fff3b0;
+    color: #fff0b5;
     font-family: "Arial Black", Impact, sans-serif;
     font-size: 26px;
     font-weight: 900;
@@ -1342,9 +1313,9 @@ body {
     white-space: nowrap;
 
     box-shadow:
-        0 0 12px rgba(71, 35, 73, 0.48),
-        0 0 16px rgba(243, 201, 75, 0.24),
-        inset 0 0 12px rgba(8, 14, 72, 0.56);
+        0 0 14px rgba(255, 82, 8, 0.48),
+        0 0 18px rgba(255, 211, 78, 0.28),
+        inset 0 0 12px rgba(44, 5, 2, 0.72);
 
     text-shadow:
         0 2px 0 rgba(92, 18, 0, 0.92),
@@ -1368,8 +1339,8 @@ body {
     border-width: 3px;
 
     box-shadow:
-        0 0 20px rgba(71, 35, 73, 0.5),
-        inset 0 0 18px rgba(255, 255, 255, 0.14);
+        0 0 22px rgba(255, 82, 8, 0.52),
+        inset 0 0 18px rgba(255, 180, 72, 0.12);
 }
 
 #slotArea.asset-slot-frame {
@@ -1388,7 +1359,7 @@ body {
     position: absolute;
     inset: var(--reels-bg-inset);
 
-    background: linear-gradient(180deg, rgba(71, 35, 73, 0.78) 0%, rgba(35, 16, 38, 0.86) 100%);
+    background: linear-gradient(180deg, rgba(115, 23, 6, 0.9) 0%, rgba(44, 5, 2, 0.95) 100%);
     clip-path: polygon(
         4% 0,
         94.2% 0,
@@ -1511,17 +1482,17 @@ body {
     width: 260px;
     height: 56px;
 
-    border: 2px solid rgba(243, 201, 75, 0.92);
+    border: 2px solid rgba(255, 211, 78, 0.96);
     border-radius: 8px;
 
     background:
         linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 42%),
-        linear-gradient(180deg, #6a386d 0%, #472349 46%, #231026 100%);
+        linear-gradient(180deg, #b93810 0%, #751503 46%, #320501 100%);
 
     box-shadow:
-        0 0 14px rgba(71, 35, 73, 0.48),
-        0 0 20px rgba(243, 201, 75, 0.24),
-        inset 0 0 12px rgba(9, 16, 78, 0.5);
+        0 0 16px rgba(255, 82, 8, 0.52),
+        0 0 22px rgba(255, 211, 78, 0.28),
+        inset 0 0 12px rgba(45, 4, 1, 0.68);
 }
 
 #spinText {
@@ -1690,10 +1661,10 @@ body {
     display: grid;
     place-items: center;
     padding: 0;
-    border: 2px solid rgba(243, 201, 75, 0.92);
+    border: 2px solid rgba(255, 211, 78, 0.96);
     background:
         linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 42%),
-        linear-gradient(180deg, #6a386d 0%, #472349 46%, #231026 100%);
+        linear-gradient(180deg, #b93810 0%, #751503 46%, #320501 100%);
     color: #fff2a5;
     font-size: 28px;
     text-shadow:
@@ -1849,24 +1820,24 @@ body {
 
     background:
         radial-gradient(circle at 50% 28%, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0) 46%),
-        radial-gradient(circle at 50% 55%, rgba(106, 56, 109, 0.34) 0%, rgba(71, 35, 73, 0) 62%),
-        linear-gradient(180deg, #6a386d 0%, #231026 100%);
+        radial-gradient(circle at 50% 55%, rgba(255, 94, 13, 0.34) 0%, rgba(77, 13, 6, 0) 62%),
+        linear-gradient(180deg, #a62b0d 0%, #2c0502 100%);
 
     box-shadow:
-        0 0 34px rgba(71, 35, 73, 0.48),
-        0 0 44px rgba(243, 201, 75, 0.18),
-        inset 0 0 42px rgba(255, 255, 255, 0.12);
+        0 0 36px rgba(255, 82, 8, 0.5),
+        0 0 46px rgba(255, 211, 78, 0.22),
+        inset 0 0 42px rgba(255, 178, 72, 0.12);
 }
 
 #ctaTitle {
-    color: #ffe46b;
+    color: #ffd34e;
     font-size: 25px;
     line-height: 1.08;
     text-align: center;
 
     text-shadow:
         0 2px 0 rgba(105, 19, 0, 0.9),
-        0 0 10px rgba(71, 35, 73, 0.62),
+        0 0 10px rgba(255, 82, 8, 0.62),
         0 0 18px rgba(255, 220, 70, 0.5);
 }
 
@@ -1882,8 +1853,8 @@ body {
 
     text-shadow:
         0 0 12px rgba(255, 230, 108, 0.95),
-        0 0 22px rgba(71, 35, 73, 0.66),
-        0 3px 0 rgba(35, 16, 38, 0.72);
+        0 0 22px rgba(255, 82, 8, 0.66),
+        0 3px 0 rgba(33, 4, 3, 0.78);
 }
 
 #ctaSubtitle {
@@ -1910,16 +1881,16 @@ body {
 
     background:
         linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 38%),
-        linear-gradient(180deg, #fff8d7 0%, #f3c94b 46%, #b88916 100%);
+        linear-gradient(180deg, #fff3b0 0%, #ffb51c 46%, #df5206 100%);
 
-    color: #281006;
+    color: #3a0900;
     font-size: 25px;
     line-height: 1;
 
     box-shadow:
-        0 6px 0 #7b5b0d,
-        0 0 16px rgba(255, 210, 70, 0.48),
-        0 0 22px rgba(71, 35, 73, 0.38);
+        0 6px 0 #8d2505,
+        0 0 18px rgba(255, 189, 43, 0.58),
+        0 0 24px rgba(255, 82, 8, 0.44);
 
     text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
 }
@@ -1949,7 +1920,7 @@ body {
 
     filter:
         drop-shadow(0 0 10px rgba(255, 246, 170, 0.74))
-        drop-shadow(0 0 22px rgba(161, 103, 255, 0.42));
+        drop-shadow(0 0 22px rgba(255, 99, 26, 0.48));
 
     animation: lightningStrike var(--lightning-duration) steps(1, end) forwards;
 }
@@ -1959,7 +1930,7 @@ body {
     filter:
         drop-shadow(0 0 13px rgba(255, 250, 190, 0.98))
         drop-shadow(0 0 30px rgba(255, 221, 92, 0.62))
-        drop-shadow(0 0 44px rgba(161, 103, 255, 0.38));
+        drop-shadow(0 0 44px rgba(255, 78, 10, 0.44));
     animation-name: lightningStrikeStrong;
 }
 

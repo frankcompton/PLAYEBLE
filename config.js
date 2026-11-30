@@ -38,31 +38,31 @@
     // =========================
 
     theme: {
-        bodyOverlayTop: "rgba(72, 64, 190, 0.08)",
-        bodyOverlayBottom: "rgba(10, 20, 78, 0.24)",
+        bodyOverlayTop: "rgba(255, 139, 22, 0.06)",
+        bodyOverlayBottom: "rgba(92, 12, 3, 0.22)",
 
-        balancePanelTop: "#6a386d",
-        balancePanelMiddle: "#472349",
-        balancePanelBottom: "#231026",
-        balancePanelBorder: "#f3c94b",
-        balanceText: "#fff0a2",
-        balanceGlow: "rgba(71, 35, 73, 0.58)",
+        balancePanelTop: "#a62b0d",
+        balancePanelMiddle: "#681205",
+        balancePanelBottom: "#2c0502",
+        balancePanelBorder: "#ffd34e",
+        balanceText: "#fff0b5",
+        balanceGlow: "rgba(255, 94, 13, 0.55)",
 
-        slotBackground: "rgba(71, 35, 73, 0.82)",
-        slotBorder: "#f3c94b",
-        slotGlow: "rgba(71, 35, 73, 0.58)",
+        slotBackground: "rgba(83, 14, 5, 0.9)",
+        slotBorder: "#ffd34e",
+        slotGlow: "rgba(255, 87, 10, 0.52)",
 
-        reelTop: "#5a2c5e",
-        reelBottom: "#231026",
-        reelBorder: "rgba(243, 201, 75, 0.34)",
+        reelTop: "#731706",
+        reelBottom: "#2c0502",
+        reelBorder: "rgba(255, 211, 78, 0.38)",
 
-        ctaPopupTop: "#6a386d",
-        ctaPopupBottom: "#231026",
-        ctaPopupBorder: "#f3c94b",
+        ctaPopupTop: "#a62b0d",
+        ctaPopupBottom: "#2c0502",
+        ctaPopupBorder: "#ffd34e",
 
-        ctaButtonTop: "#ffe46a",
-        ctaButtonBottom: "#b96a12",
-        ctaButtonText: "#281006"
+        ctaButtonTop: "#fff0a0",
+        ctaButtonBottom: "#e65d08",
+        ctaButtonText: "#3a0900"
     },
 
     fonts: {
@@ -83,8 +83,6 @@
         background: "assets/background.webp",
         logo: "assets/logo.webp",
         bill: "assets/bill.webp",
-        lightning: "assets/lightning.webp",
-        zeus: "assets/zeus.webp",
         slotFrame: "assets/slot-frame.webp",
 
         ui: {
@@ -195,8 +193,7 @@
         billRainWidthMax: 130,
         billRainStagger: 145,
 
-        lightningEnabled: true,
-        lightningAsset: "assets/lightning.webp",
+        lightningEnabled: false,
         lightningInterval: 4000,
         lightningAmbientCount: 1,
         lightningWinCount: 1,

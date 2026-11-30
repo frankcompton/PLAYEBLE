@@ -7,7 +7,6 @@ const topWinPanelArt = document.getElementById("topWinPanelArt");
 const slotArea = document.getElementById("slotArea");
 const slotFrameImg = document.getElementById("slotFrameImg");
 const gameLogo = document.getElementById("gameLogo");
-const sceneZeus = document.getElementById("sceneZeus");
 const ctaPopup = document.getElementById("ctaPopup");
 const ctaTitle = document.getElementById("ctaTitle");
 const ctaAmount = document.getElementById("ctaAmount");
@@ -1496,10 +1495,6 @@ function applyGameAssets() {
     document.body.style.backgroundImage = `url("${gameConfig.assets.background}")`;
     gameLogo.src = gameConfig.assets.logo;
 
-    if (sceneZeus && gameConfig.assets.zeus) {
-        sceneZeus.src = gameConfig.assets.zeus;
-    }
-
     if (gameConfig.assets.bill) {
         document.documentElement.style.setProperty(
             "--bill-image",
@@ -1630,9 +1625,7 @@ function getPreloadImageSources() {
 
     sources.push(gameConfig.assets.background);
     sources.push(gameConfig.assets.logo);
-    sources.push(gameConfig.assets.zeus);
     sources.push(gameConfig.assets.bill);
-    sources.push(gameConfig.assets.lightning);
     sources.push(gameConfig.assets.slotFrame);
 
     if (gameConfig.assets.ui) {
