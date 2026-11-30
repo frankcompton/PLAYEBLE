@@ -789,6 +789,207 @@ body {
     overflow: hidden;
 }
 
+/* === IPHONE / GAME / BANK EXPERIENCE === */
+
+#homeScene,
+#bankScene {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+#homeScene {
+    z-index: 300;
+    background: #0a77c4;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.24s ease, transform 0.32s cubic-bezier(0.2, 0.76, 0.3, 1);
+}
+
+#homeScene.leaving {
+    opacity: 0;
+    transform: scale(1.08);
+    pointer-events: none;
+}
+
+#homeScene.hidden {
+    display: none;
+}
+
+#homeBackground,
+#bankScreen {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+#bullRushApp {
+    position: absolute;
+    left: 76.8%;
+    top: 33.15%;
+    width: 19.2%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    font-size: clamp(11px, 3.2vw, 27px);
+    font-weight: 400;
+    line-height: 1.12;
+    text-align: center;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.68);
+    transform: scale(1);
+    transform-origin: 50% 42%;
+    transition: transform 0.12s ease, filter 0.12s ease;
+    cursor: pointer;
+    touch-action: manipulation;
+    z-index: 2;
+}
+
+#bullRushApp img {
+    width: 86%;
+    height: auto;
+    aspect-ratio: 1;
+    display: block;
+    margin: 0 auto 8%;
+    border-radius: 22%;
+    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.28);
+}
+
+#bullRushApp span {
+    display: block;
+    white-space: nowrap;
+}
+
+#bullRushApp:active,
+#bullRushApp.pressed {
+    transform: scale(0.86);
+    filter: brightness(0.82);
+}
+
+#gameScaler,
+#fxLayer {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.26s ease;
+}
+
+#gameScaler.experience-active,
+#fxLayer.experience-active {
+    opacity: 1;
+    visibility: visible;
+}
+
+#paymentPush {
+    position: fixed;
+    left: 50%;
+    top: max(9px, env(safe-area-inset-top));
+    width: min(calc(100vw - 18px), 716px);
+    height: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: transparent;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    opacity: 0;
+    visibility: hidden;
+    transform: translate3d(-50%, calc(-100% - 34px), 0);
+    transition: transform 0.58s cubic-bezier(0.2, 0.86, 0.26, 1.08), opacity 0.22s ease, visibility 0.22s;
+    cursor: pointer;
+    z-index: 500;
+}
+
+#paymentPush img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+#paymentPush.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translate3d(-50%, 0, 0);
+}
+
+#paymentPush.dismissing {
+    opacity: 0;
+    transform: translate3d(-50%, -24px, 0) scale(0.97);
+}
+
+#bankScene {
+    z-index: 450;
+    background: #fff;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.25s ease, visibility 0.25s;
+    touch-action: none;
+}
+
+#bankScene.visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+#bankScreen {
+    z-index: 2;
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.3s cubic-bezier(0.2, 0.72, 0.3, 1);
+}
+
+#bankScene.pulling #bankScreen {
+    transition: none;
+}
+
+#bankRefreshIndicator {
+    --pull-progress: 0;
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    opacity: var(--pull-progress);
+    transform: translate3d(-50%, -40px, 0);
+    z-index: 3;
+}
+
+#bankRefreshIndicator span {
+    width: 17px;
+    height: 17px;
+    border: 3px solid #e7c900;
+    border-right-color: transparent;
+    border-radius: 50%;
+    transform: rotate(calc(var(--pull-progress) * 270deg));
+}
+
+#bankScene.refreshing #bankRefreshIndicator {
+    --pull-progress: 1;
+    opacity: 1;
+}
+
+#bankScene.refreshing #bankRefreshIndicator span {
+    animation: bankRefreshSpin 0.65s linear infinite;
+}
+
+@keyframes bankRefreshSpin {
+    to { transform: rotate(360deg); }
+}
+
 /* === GAME SCALER ADAPTIVE SYSTEM === */
 
 html,

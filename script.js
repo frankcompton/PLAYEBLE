@@ -26,6 +26,13 @@ const gameScaler = document.getElementById("gameScaler");
 const preloader = document.getElementById("preloader");
 const preloaderLogo = document.getElementById("preloaderLogo");
 const preloaderProgress = document.getElementById("preloaderProgress");
+const experienceFxLayer = document.getElementById("fxLayer");
+const homeScene = document.getElementById("homeScene");
+const bullRushApp = document.getElementById("bullRushApp");
+const paymentPush = document.getElementById("paymentPush");
+const bankScene = document.getElementById("bankScene");
+const bankScreen = document.getElementById("bankScreen");
+const bankRefreshIndicator = document.getElementById("bankRefreshIndicator");
 
 // State
 let spinCount = 0;
@@ -43,6 +50,12 @@ let balancePopTimeoutId = null;
 let balancePulseFrameId = null;
 let anticipationFrameId = null;
 let anticipationPulseReelIndex = null;
+let gameReady = false;
+let gameLaunchStarted = false;
+let bankState = "hidden";
+let bankDragStartY = 0;
+let bankDragDistance = 0;
+let bankPointerId = null;
 
 // Settings
 const CTA_DELAY = gameConfig.timings.ctaDelay;
@@ -199,8 +212,136 @@ function showJackpot(outcome) {
     }, JACKPOT_FLASH_DURATION);
 
     setTimeout(() => {
-        showCta();
+        showPaymentPush();
     }, outcome.balanceDelay + outcome.balanceCountDuration + CTA_DELAY);
+}
+
+function wait(duration) {
+    return new Promise((resolve) => setTimeout(resolve, duration));
+}
+
+async function launchGameFromHome() {
+    if (gameLaunchStarted) {
+        return;
+    }
+
+    gameLaunchStarted = true;
+    addClasses(bullRushApp, "pressed");
+
+    if (window.startMusic) {
+        window.startMusic();
+    }
+
+    await wait(170);
+    addClasses(homeScene, "leaving");
+    addClasses(gameScaler, "experience-active");
+    addClasses(experienceFxLayer, "experience-active");
+    removeClasses(preloader, "hidden");
+
+    while (!gameReady) {
+        await wait(50);
+    }
+
+    await wait(900);
+    hidePreloader();
+    addClasses(homeScene, "hidden");
+}
+
+function showPaymentPush() {
+    if (window.setMusicDucked) {
+        window.setMusicDucked(false);
+    }
+
+    stopBillRain();
+    addClasses(tryAgainBtn, "disabled");
+    spinBtn.blur();
+    removeClasses(paymentPush, "visible", "dismissing");
+    paymentPush.offsetHeight;
+    addClasses(paymentPush, "visible");
+}
+
+async function openBankFromPush() {
+    if (bankState !== "hidden") {
+        return;
+    }
+
+    bankState = "loading";
+    addClasses(paymentPush, "dismissing");
+    bankScreen.src = "assets/bank-loading.webp";
+    bankScreen.alt = "CommBank loading";
+    addClasses(bankScene, "visible", "loading");
+
+    await wait(250);
+    removeClasses(gameScaler, "experience-active");
+    removeClasses(experienceFxLayer, "experience-active");
+    removeClasses(paymentPush, "visible");
+
+    await wait(950);
+    bankScreen.src = "assets/bank-account-before.webp";
+    bankScreen.alt = "CommBank accounts before the credit";
+    removeClasses(bankScene, "loading");
+    addClasses(bankScene, "ready");
+    bankState = "before";
+}
+
+function setBankPullDistance(distance) {
+    bankDragDistance = Math.max(0, Math.min(120, distance));
+    bankScreen.style.transform = `translate3d(0, ${bankDragDistance * 0.48}px, 0)`;
+    bankRefreshIndicator.style.setProperty("--pull-progress", Math.min(1, bankDragDistance / 72));
+    bankRefreshIndicator.style.transform = `translate3d(-50%, ${Math.min(54, bankDragDistance * 0.52) - 26}px, 0)`;
+}
+
+function handleBankPointerDown(event) {
+    if (bankState !== "before") {
+        return;
+    }
+
+    bankPointerId = event.pointerId;
+    bankDragStartY = event.clientY;
+    bankDragDistance = 0;
+    addClasses(bankScene, "pulling");
+    bankScene.setPointerCapture(event.pointerId);
+}
+
+function handleBankPointerMove(event) {
+    if (event.pointerId !== bankPointerId || bankState !== "before") {
+        return;
+    }
+
+    const distance = event.clientY - bankDragStartY;
+    setBankPullDistance(distance > 0 ? distance : 0);
+}
+
+async function finishBankPull(event) {
+    if (event.pointerId !== bankPointerId || bankState !== "before") {
+        return;
+    }
+
+    const shouldRefresh = bankDragDistance >= 72;
+    bankPointerId = null;
+    removeClasses(bankScene, "pulling");
+
+    if (!shouldRefresh) {
+        setBankPullDistance(0);
+        return;
+    }
+
+    bankState = "refreshing";
+    addClasses(bankScene, "refreshing");
+    bankScreen.style.transform = "translate3d(0, 34px, 0)";
+    bankRefreshIndicator.style.transform = "translate3d(-50%, 12px, 0)";
+
+    await wait(850);
+    bankScreen.src = "assets/bank-account-after.webp";
+    bankScreen.alt = "CommBank accounts after the credit";
+    bankState = "after";
+
+    await wait(180);
+    bankScreen.style.transform = "translate3d(0, 0, 0)";
+    bankRefreshIndicator.style.setProperty("--pull-progress", 0);
+    bankRefreshIndicator.style.transform = "translate3d(-50%, -40px, 0)";
+    removeClasses(bankScene, "refreshing");
+    addClasses(bankScene, "updated");
 }
 
 
@@ -1627,6 +1768,12 @@ function getPreloadImageSources() {
     sources.push(gameConfig.assets.logo);
     sources.push(gameConfig.assets.bill);
     sources.push(gameConfig.assets.slotFrame);
+    sources.push("assets/iphone-home.webp");
+    sources.push("assets/bull-rush-icon.webp");
+    sources.push("assets/payment-push.webp");
+    sources.push("assets/bank-loading.webp");
+    sources.push("assets/bank-account-before.webp");
+    sources.push("assets/bank-account-after.webp");
 
     if (gameConfig.assets.ui) {
         for (const uiAssetName in gameConfig.assets.ui) {
@@ -1781,8 +1928,11 @@ async function bootstrap() {
     warmupBillParticles();
 
     initGame();
-    hidePreloader();
+    if (!gameLaunchStarted) {
+        hidePreloader();
+    }
     startAmbientLightning();
+    gameReady = true;
 }
 
 function unlockSfxOnFirstInteraction() {
@@ -1800,6 +1950,12 @@ window.addEventListener("pointerdown", unlockSfxOnFirstInteraction, {
 spinBtn.addEventListener("click", handleSpinButtonClick);
 tryAgainBtn.addEventListener("click", handleSpinButtonClick);
 ctaButton.addEventListener("click", handleCtaClick);
+bullRushApp.addEventListener("click", launchGameFromHome);
+paymentPush.addEventListener("click", openBankFromPush);
+bankScene.addEventListener("pointerdown", handleBankPointerDown);
+bankScene.addEventListener("pointermove", handleBankPointerMove);
+bankScene.addEventListener("pointerup", finishBankPull);
+bankScene.addEventListener("pointercancel", finishBankPull);
 
 window.addEventListener("resize", () => {
     updateGameScale();
