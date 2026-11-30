@@ -10,8 +10,8 @@
         "unity": "node unity.mjs",
         "snapchat": "node snapchat.mjs",
         "handoff": "node handoff-deploy.mjs",
-        "deploy": "deploy.cmd",
-        "deploy:ssh": "deploy.cmd",
+        "deploy": "node deploy-ssh.mjs",
+        "deploy:ssh": "node deploy-ssh.mjs",
         "deploy:branch": "node deploy-ssh.mjs",
         "deploy:project": "deploy.cmd",
         "preview": "vite preview"
