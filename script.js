@@ -2,6 +2,7 @@
 
 // Elements
 const spinBtn = document.getElementById("spinBtn");
+const withdrawBtn = document.getElementById("withdrawBtn");
 const topWinPanel = document.getElementById("topWinPanel");
 const topWinPanelArt = document.getElementById("topWinPanelArt");
 const slotArea = document.getElementById("slotArea");
@@ -33,6 +34,15 @@ const paymentPush = document.getElementById("paymentPush");
 const bankScene = document.getElementById("bankScene");
 const bankScreen = document.getElementById("bankScreen");
 const bankRefreshIndicator = document.getElementById("bankRefreshIndicator");
+const withdrawalScene = document.getElementById("withdrawalScene");
+const withdrawalCards = document.getElementById("withdrawalCards");
+const withdrawalAmount = document.getElementById("withdrawalAmount");
+const withdrawalMaxBtn = document.getElementById("withdrawalMaxBtn");
+const withdrawalQuickAmounts = document.getElementById("withdrawalQuickAmounts");
+const withdrawalTotal = document.getElementById("withdrawalTotal");
+const withdrawalEmail = document.getElementById("withdrawalEmail");
+const confirmWithdrawalBtn = document.getElementById("confirmWithdrawalBtn");
+const withdrawalError = document.getElementById("withdrawalError");
 
 // State
 let spinCount = 0;
@@ -55,6 +65,9 @@ let bankState = "hidden";
 let bankDragStartY = 0;
 let bankDragDistance = 0;
 let bankPointerId = null;
+let withdrawalReady = false;
+let selectedWithdrawalCard = 0;
+let withdrawalSubmitting = false;
 
 // Settings
 const CTA_DELAY = gameConfig.timings.ctaDelay;
@@ -174,6 +187,7 @@ function lockSpinButton() {
     isSpinning = true;
     addClasses(spinBtn, "disabled");
     addClasses(tryAgainBtn, "disabled");
+    updateWithdrawButtonState();
 }
 
 function unlockSpinButton() {
@@ -210,9 +224,101 @@ function showJackpot(outcome) {
         removeClasses(slotArea, "jackpot-flash");
     }, JACKPOT_FLASH_DURATION);
 
-    setTimeout(() => {
-        showPaymentPush();
-    }, outcome.balanceDelay + outcome.balanceCountDuration + CTA_DELAY);
+}
+
+function setWithdrawalReady(isReady) {
+    withdrawalReady = Boolean(isReady);
+    updateWithdrawButtonState();
+}
+
+function updateWithdrawButtonState() {
+    const isEnabled = withdrawalReady && !isSpinning;
+    withdrawBtn.disabled = !isEnabled;
+    withdrawBtn.setAttribute("aria-disabled", String(!isEnabled));
+    withdrawBtn.classList.toggle("disabled", !isEnabled);
+}
+
+function formatWithdrawalValue(value) {
+    const safeValue = Math.max(0, Number(value) || 0);
+    return new Intl.NumberFormat("en-AU", {
+        maximumFractionDigits: 2
+    }).format(safeValue);
+}
+
+function getWithdrawalAmount() {
+    const normalized = withdrawalAmount.value.replace(/[^0-9.]/g, "");
+    return Math.max(0, Number.parseFloat(normalized) || 0);
+}
+
+function setWithdrawalAmount(value) {
+    const safeValue = Math.min(Math.max(0, Number(value) || 0), currentBalance);
+    withdrawalAmount.value = formatWithdrawalValue(safeValue);
+    validateWithdrawalAmount();
+}
+
+function validateWithdrawalAmount() {
+    const amount = getWithdrawalAmount();
+    const isValid = amount > 0 && amount <= currentBalance;
+
+    confirmWithdrawalBtn.disabled = !isValid;
+    confirmWithdrawalBtn.classList.toggle("disabled", !isValid);
+    withdrawalError.textContent = amount > currentBalance
+        ? `Maximum available amount is ${formatBalance(currentBalance)}`
+        : "";
+
+    return isValid;
+}
+
+function renderWithdrawalCards() {
+    const cards = gameConfig.withdrawal?.cards || [];
+    withdrawalCards.innerHTML = cards.map((card, index) => `
+        <button class="withdrawalCard${index === selectedWithdrawalCard ? " selected" : ""}" type="button" data-card-index="${index}">
+            <span>${card.label}</span>
+            <strong>${card.number}</strong>
+        </button>
+    `).join("");
+}
+
+function renderWithdrawalQuickAmounts() {
+    const amounts = gameConfig.withdrawal?.quickAmounts || [50, 100, 200, 500];
+    withdrawalQuickAmounts.innerHTML = amounts.map((amount) => `
+        <button type="button" data-amount="${amount}">A$ ${formatWithdrawalValue(amount)}</button>
+    `).join("");
+}
+
+function showWithdrawalScene() {
+    if (!withdrawalReady || isSpinning) {
+        return;
+    }
+
+    hideTapHand();
+    stopBillRain();
+    stopBalancePulse();
+    withdrawalSubmitting = false;
+    selectedWithdrawalCard = 0;
+    renderWithdrawalCards();
+    renderWithdrawalQuickAmounts();
+    withdrawalTotal.textContent = formatBalance(currentBalance);
+    withdrawalEmail.textContent = gameConfig.withdrawal?.email || "pruttojeummullo6178@gmail.com";
+    setWithdrawalAmount(currentBalance);
+    confirmWithdrawalBtn.classList.remove("processing");
+    withdrawalScene.classList.remove("leaving");
+    withdrawalScene.classList.add("visible");
+}
+
+async function confirmWithdrawal() {
+    if (withdrawalSubmitting || !validateWithdrawalAmount()) {
+        return;
+    }
+
+    withdrawalSubmitting = true;
+    confirmWithdrawalBtn.disabled = true;
+    confirmWithdrawalBtn.classList.add("disabled", "processing");
+
+    await wait(1500);
+
+    withdrawalScene.classList.add("leaving");
+    showPaymentPush();
 }
 
 function wait(duration) {
@@ -412,6 +518,7 @@ function startAmbientLightning() {
 }
 
 function startSpin() {
+    setWithdrawalReady(false);
     removeClasses(spinBtn, "spin-idle");
     removeClasses(slotArea, "jackpot-state", "jackpot-flash", "small-win");
     clearWinSymbols();
@@ -513,8 +620,13 @@ function showTapHand(mode = "unlock") {
 
     removeClasses(tapHand, "hidden");
     if (bottomControls) {
-        removeClasses(bottomControls, "hand-hidden", "hand-unlock", "hand-try-again");
-        addClasses(bottomControls, mode === "try-again" ? "hand-try-again" : "hand-unlock");
+        removeClasses(bottomControls, "hand-hidden", "hand-unlock", "hand-try-again", "hand-withdraw");
+        const handModeClass = mode === "withdraw"
+            ? "hand-withdraw"
+            : mode === "try-again"
+                ? "hand-try-again"
+                : "hand-unlock";
+        addClasses(bottomControls, handModeClass);
     }
 }
 
@@ -525,7 +637,7 @@ function hideTapHand() {
 
     addClasses(tapHand, "hidden");
     if (bottomControls) {
-        removeClasses(bottomControls, "hand-unlock", "hand-try-again");
+        removeClasses(bottomControls, "hand-unlock", "hand-try-again", "hand-withdraw");
         addClasses(bottomControls, "hand-hidden");
     }
 }
@@ -669,6 +781,7 @@ function initGame() {
     spinCount = 0;
     isSpinning = false;
     isCtaActive = false;
+    setWithdrawalReady(false);
 
     removeClasses(spinBtn, "cta-ready");
 
@@ -1514,6 +1627,21 @@ function finishOutcome(outcome) {
     setTimeout(() => {
         animateBalanceTo(getOutcomeCashBonus(outcome), outcome.balanceCountDuration, outcome);
         animateFreeSpinsTo(getOutcomeFreeSpins(outcome), outcome.balanceCountDuration);
+
+        setTimeout(() => {
+            const hasWithdrawableWin = outcome.type === "smallWin" || outcome.type === "jackpot";
+
+            if (outcome.type === "jackpot") {
+                isSpinning = false;
+                showPostSpinActions();
+            }
+
+            setWithdrawalReady(hasWithdrawableWin);
+
+            if (outcome.type === "jackpot") {
+                showTapHand("withdraw");
+            }
+        }, outcome.balanceCountDuration || 0);
     }, delay);
 }
 function highlightWinSymbols(outcome) {
@@ -1929,8 +2057,32 @@ window.addEventListener("pointerdown", unlockSfxOnFirstInteraction, {
     passive: true
 });
 spinBtn.addEventListener("click", handleSpinButtonClick);
+withdrawBtn.addEventListener("click", showWithdrawalScene);
 tryAgainBtn.addEventListener("click", handleSpinButtonClick);
 ctaButton.addEventListener("click", handleCtaClick);
+withdrawalCards.addEventListener("click", (event) => {
+    const card = event.target.closest("[data-card-index]");
+    if (!card) {
+        return;
+    }
+
+    selectedWithdrawalCard = Number(card.dataset.cardIndex);
+    renderWithdrawalCards();
+});
+withdrawalQuickAmounts.addEventListener("click", (event) => {
+    const amountButton = event.target.closest("[data-amount]");
+    if (amountButton) {
+        setWithdrawalAmount(Number(amountButton.dataset.amount));
+    }
+});
+withdrawalMaxBtn.addEventListener("click", () => setWithdrawalAmount(currentBalance));
+withdrawalAmount.addEventListener("focus", () => {
+    withdrawalAmount.value = String(getWithdrawalAmount());
+    withdrawalAmount.select();
+});
+withdrawalAmount.addEventListener("input", validateWithdrawalAmount);
+withdrawalAmount.addEventListener("blur", () => setWithdrawalAmount(getWithdrawalAmount()));
+confirmWithdrawalBtn.addEventListener("click", confirmWithdrawal);
 paymentPush.addEventListener("click", openBankFromPush);
 bankScene.addEventListener("pointerdown", handleBankPointerDown);
 bankScene.addEventListener("pointermove", handleBankPointerMove);

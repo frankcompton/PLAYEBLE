@@ -9,6 +9,15 @@
         currency: "A$"
     },
 
+    withdrawal: {
+        cards: [
+            { label: "Everyday account", number: "•••• 4832" },
+            { label: "Savings account", number: "•••• 2994" }
+        ],
+        quickAmounts: [50, 100, 200, 500],
+        email: "pruttojeummullo6178@gmail.com"
+    },
+
     currency: {
         effectCoinText: "A$"
     },

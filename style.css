@@ -1342,7 +1342,7 @@ body {
 
 #game {
     justify-content: flex-start;
-    gap: 13px;
+    gap: 8px;
     padding: 18px 20px 16px;
     isolation: isolate;
 }
@@ -1683,11 +1683,13 @@ body {
 
 #bottomControls {
     width: 390px;
-    height: 70px;
+    height: 112px;
 
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
+    gap: 12px;
 
     flex-shrink: 0;
     position: relative;
@@ -1695,7 +1697,7 @@ body {
 
 #spinBtn {
     width: 260px;
-    height: 56px;
+    height: 50px;
 
     border: 2px solid rgba(255, 211, 78, 0.96);
     border-radius: 8px;
@@ -1708,6 +1710,39 @@ body {
         0 0 16px rgba(255, 82, 8, 0.52),
         0 0 22px rgba(255, 211, 78, 0.28),
         inset 0 0 12px rgba(45, 4, 1, 0.68);
+}
+
+#withdrawBtn {
+    width: 260px;
+    height: 50px;
+    flex: 0 0 auto;
+    border: 2px solid rgba(255, 211, 78, 0.96);
+    border-radius: 8px;
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 42%),
+        linear-gradient(180deg, #b93810 0%, #751503 46%, #320501 100%);
+    box-shadow:
+        0 0 16px rgba(255, 82, 8, 0.52),
+        0 0 22px rgba(255, 211, 78, 0.28),
+        inset 0 0 12px rgba(45, 4, 1, 0.68);
+    color: #fff3ad;
+    font-family: "Arial Black", Impact, sans-serif;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    text-shadow: 0 2px 0 rgba(91, 18, 0, 0.92), 0 0 9px rgba(255, 225, 120, 0.68);
+    cursor: pointer;
+    transition: transform 0.15s ease, filter 0.2s ease, opacity 0.2s ease;
+}
+
+#withdrawBtn:not(.disabled):active {
+    transform: scale(0.97);
+}
+
+#withdrawBtn.disabled {
+    opacity: 0.36;
+    filter: grayscale(0.72) brightness(0.72);
+    cursor: default;
 }
 
 #spinText {
@@ -1775,6 +1810,11 @@ body {
     top: 10px;
 }
 
+#bottomControls.hand-withdraw #tapHand {
+    left: 47%;
+    top: 62px;
+}
+
 #tapHand.hidden {
     display: none;
 }
@@ -1813,8 +1853,295 @@ body {
     top: 30px;
 }
 
+#bottomControls.hand-withdraw::after {
+    left: 50%;
+    top: 87px;
+}
+
 #bottomControls.hand-hidden::after {
     display: none;
+}
+
+/* === INTERACTIVE WITHDRAWAL SCENE === */
+
+#withdrawalScene {
+    position: fixed;
+    inset: 0;
+    z-index: 320;
+    display: flex;
+    justify-content: center;
+    background: #050505;
+    color: #f5f5f5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate3d(0, 12px, 0);
+    transition: opacity 0.3s ease, transform 0.38s cubic-bezier(0.2, 0.78, 0.2, 1), visibility 0.3s;
+    overflow: hidden;
+}
+
+#withdrawalScene.visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0);
+}
+
+#withdrawalScene.leaving {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    pointer-events: none;
+}
+
+#withdrawalShell {
+    width: min(100%, 520px);
+    min-height: 100%;
+    padding: max(42px, env(safe-area-inset-top)) 14px max(22px, env(safe-area-inset-bottom));
+    background:
+        radial-gradient(circle at 50% 0, rgba(69, 255, 26, 0.07), transparent 28%),
+        linear-gradient(180deg, #080908 0%, #030403 100%);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+#withdrawalHeader {
+    padding: 8px 6px 14px;
+}
+
+.withdrawalTabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    color: #8b8b8b;
+    font-size: clamp(23px, 7vw, 34px);
+    text-align: center;
+}
+
+.withdrawalTabs span {
+    position: relative;
+    padding: 5px 0 14px;
+}
+
+.withdrawalTabs .active {
+    color: #f4f4f4;
+}
+
+.withdrawalTabs .active::after {
+    content: "";
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    bottom: 0;
+    height: 4px;
+    border-radius: 99px;
+    background: #5cff27;
+    box-shadow: 0 0 12px rgba(92, 255, 39, 0.5);
+}
+
+#withdrawalContent {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+#withdrawalCards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 18px;
+    background: #0c0e0c;
+}
+
+.withdrawalCard {
+    min-width: 0;
+    min-height: 104px;
+    padding: 16px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 8px;
+    border: 2px solid transparent;
+    border-radius: 16px;
+    background: linear-gradient(145deg, #f8f8f8, #dcdcdc);
+    color: #111;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease;
+}
+
+.withdrawalCard span {
+    width: 100%;
+    overflow: hidden;
+    color: #404040;
+    font-size: 13px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.withdrawalCard strong {
+    font-size: clamp(17px, 4.8vw, 22px);
+    white-space: nowrap;
+}
+
+.withdrawalCard.selected {
+    border-color: #5cff27;
+    box-shadow: 0 0 0 3px rgba(92, 255, 39, 0.16), 0 0 20px rgba(92, 255, 39, 0.16);
+}
+
+.withdrawalCard:active {
+    transform: scale(0.98);
+}
+
+.withdrawalBlock {
+    padding: 16px;
+    border-radius: 18px;
+    background: #171917;
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.025);
+}
+
+.amount-block > label,
+.withdrawalEmail > span {
+    display: block;
+    margin-bottom: 8px;
+    color: #aaa;
+    font-size: 18px;
+}
+
+.withdrawalAmountField {
+    height: 74px;
+    padding: 0 10px 0 16px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 7px;
+    border: 2px solid #666;
+    border-radius: 14px;
+    background: #080908;
+}
+
+.withdrawalAmountField > span,
+#withdrawalAmount {
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.withdrawalAmountField > span {
+    color: #e8e8e8;
+    font-size: 29px;
+}
+
+#withdrawalAmount {
+    min-width: 0;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #fff;
+    font-size: clamp(31px, 10vw, 46px);
+    line-height: 1;
+}
+
+#withdrawalMaxBtn {
+    padding: 11px 12px;
+    border: 1px solid #777;
+    border-radius: 12px;
+    background: #161816;
+    color: #fff;
+    font-size: 16px;
+}
+
+#withdrawalQuickAmounts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+}
+
+#withdrawalQuickAmounts button {
+    min-width: 0;
+    padding: 10px 2px;
+    border: 1px solid #717171;
+    border-radius: 12px;
+    background: transparent;
+    color: #eee;
+    font-size: clamp(12px, 3.6vw, 16px);
+}
+
+.withdrawalTotals {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 15px;
+}
+
+.withdrawalTotals > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.withdrawalTotals > div:last-child {
+    text-align: right;
+}
+
+.withdrawalTotals span {
+    color: #aaa;
+    font-size: 15px;
+}
+
+.withdrawalTotals strong,
+.withdrawalEmail strong {
+    color: #f4f4f4;
+    font-size: 18px;
+}
+
+.withdrawalEmail strong {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+#confirmWithdrawalBtn {
+    width: calc(100% - 28px);
+    min-height: 60px;
+    margin: 17px auto 0;
+    border: 0;
+    border-radius: 17px;
+    background: linear-gradient(180deg, #65df3e, #3eae2a);
+    box-shadow: 0 0 22px rgba(92, 255, 39, 0.15);
+    color: #fff;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+}
+
+#confirmWithdrawalBtn:active {
+    transform: scale(0.985);
+}
+
+#confirmWithdrawalBtn.disabled {
+    opacity: 0.42;
+    cursor: default;
+    pointer-events: none;
+}
+
+#confirmWithdrawalBtn.processing {
+    filter: saturate(0.55) brightness(0.82);
+}
+
+#withdrawalError {
+    min-height: 18px;
+    margin: -6px 10px 0;
+    color: #ff796f;
+    font-size: 13px;
+    text-align: center;
 }
 
 @keyframes tapHandHint {

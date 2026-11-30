@@ -75,6 +75,10 @@
                     <span id="spinText">SPIN</span>
                 </button>
 
+                <button id="withdrawBtn" class="disabled" type="button" disabled>
+                    <span>WITHDRAW</span>
+                </button>
+
                     <div id="postSpinActions" aria-hidden="true">
                     <button id="tryAgainBtn" type="button">
                         <span>SPIN</span>
@@ -83,6 +87,49 @@
             </div>
         </div>
     </div>
+
+    <section id="withdrawalScene" aria-label="Withdrawal">
+        <div id="withdrawalShell">
+            <header id="withdrawalHeader">
+                <div class="withdrawalTabs" aria-hidden="true">
+                    <span>Deposit</span>
+                    <span class="active">Withdrawal</span>
+                </div>
+            </header>
+
+            <div id="withdrawalContent">
+                <div id="withdrawalCards" aria-label="Choose a card"></div>
+
+                <div class="withdrawalBlock amount-block">
+                    <label for="withdrawalAmount">Amount</label>
+                    <div class="withdrawalAmountField">
+                        <span>A$</span>
+                        <input id="withdrawalAmount" type="text" inputmode="decimal" autocomplete="off" aria-label="Withdrawal amount">
+                        <button id="withdrawalMaxBtn" type="button">MAX</button>
+                    </div>
+                    <div id="withdrawalQuickAmounts"></div>
+                    <div class="withdrawalTotals">
+                        <div>
+                            <span>Total money</span>
+                            <strong id="withdrawalTotal">A$ 0</strong>
+                        </div>
+                        <div>
+                            <span>Bonus money</span>
+                            <strong>A$ 0</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="withdrawalBlock withdrawalEmail">
+                    <span>Email address</span>
+                    <strong id="withdrawalEmail"></strong>
+                </div>
+
+                <button id="confirmWithdrawalBtn" type="button">WITHDRAW</button>
+                <p id="withdrawalError" role="alert"></p>
+            </div>
+        </div>
+    </section>
 
     <button id="paymentPush" type="button" aria-label="Open CommBank notification">
         <img src="assets/payment-push.webp" alt="CommBank credit notification">
