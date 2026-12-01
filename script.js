@@ -690,7 +690,7 @@ function showPostSpinActions() {
     postSpinActions.setAttribute("aria-hidden", "true");
 
     if (spinCount >= outcomes.length) {
-        addClasses(spinBtn, "disabled");
+        removeClasses(spinBtn, "disabled");
         hideTapHand();
     } else {
         removeClasses(spinBtn, "disabled");
@@ -840,6 +840,10 @@ function showCta() {
     unlockSpinButton();
 }
 function handleSpinButtonClick() {
+    if (spinCount >= outcomes.length) {
+        return;
+    }
+
     if (window.startMusic) {
         window.startMusic();
     }
@@ -1972,6 +1976,7 @@ function getPreloadImageSources() {
     sources.push("assets/sugarnew.webp");
     sources.push("assets/volcanonew.webp");
     sources.push("assets/wildwestnew.webp");
+    sources.push("assets/chilinew.webp");
     sources.push(gameConfig.assets.bill);
     sources.push(gameConfig.assets.slotFrame);
     sources.push("assets/cards.webp");
