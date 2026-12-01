@@ -6,10 +6,10 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Bull Rush">
+    <meta name="apple-mobile-web-app-title" content="Wintino">
     <meta name="format-detection" content="telephone=no">
-    <link rel="apple-touch-icon" href="assets/bull-rush-icon.webp">
-    <title>Playable</title>
+    <link rel="apple-touch-icon" href="assets/preloader.webp">
+    <title>Wintino</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -18,16 +18,108 @@
 
     <div id="preloader">
         <div id="preloaderContent">
-            <img id="preloaderLogo" src="assets/logo.webp" alt="Loading">
+            <img id="preloaderLogo" src="assets/preloader.webp" alt="Wintino loading">
             <div id="preloaderBar">
                 <div id="preloaderProgress"></div>
             </div>
         </div>
     </div>
 
+    <div id="bullRushLoader" aria-hidden="true">
+        <div class="bullRushLoaderContent">
+            <img src="assets/logo.webp" alt="Bull Rush">
+            <div class="bullRushLoaderTrack"><span></span></div>
+            <strong>LOADING</strong>
+        </div>
+    </div>
+
+    <section id="casinoLobby" aria-label="Wintino casino lobby">
+        <header id="casinoHeader">
+            <button class="casinoMenuButton" type="button" aria-label="Open menu">
+                <span></span><span></span><span></span>
+            </button>
+            <img class="casinoHeaderLogo" src="assets/preloader.webp" alt="Wintino">
+            <button id="casinoBalanceButton" type="button" aria-label="Open balance and withdrawal" disabled>
+                <span>BALANCE</span>
+                <strong id="casinoBalanceText">A$ 0</strong>
+            </button>
+        </header>
+
+        <div id="casinoLobbyScroll">
+            <section class="casinoHero" aria-label="Welcome offer">
+                <div class="casinoHeroCopy">
+                    <small>WINTINO WELCOME BONUS</small>
+                    <strong>125% UP TO<br>A$ 1,333</strong>
+                    <span>+ 250 FREE SPINS</span>
+                    <button type="button" tabindex="-1">JOIN NOW</button>
+                </div>
+                <div class="casinoHeroCoins" aria-hidden="true">
+                    <img src="assets/symbols/coin.webp" alt="">
+                    <img src="assets/symbols/coin2.webp" alt="">
+                </div>
+            </section>
+
+            <nav class="casinoCategories" aria-label="Game categories">
+                <button class="active" type="button">TOP</button>
+                <button type="button">NEW</button>
+                <button type="button">POPULAR</button>
+                <button type="button">EXCLUSIVE</button>
+                <button type="button">POKIES</button>
+            </nav>
+
+            <section class="casinoGamesSection">
+                <div class="casinoSectionHeading">
+                    <h2>TOP GAMES</h2>
+                    <span>SEE ALL</span>
+                </div>
+                <div class="casinoGameGrid">
+                    <article class="casinoGameCard has-thumb theme-blue">
+                        <div class="casinoGameArtwork"><img src="assets/coinnew.webp" alt="Coin Strike"></div>
+                        <strong>COIN STRIKE</strong><span>Hold and Win</span>
+                    </article>
+                    <article class="casinoGameCard has-thumb theme-purple">
+                        <div class="casinoGameArtwork"><img src="assets/jokernew.webp" alt="Joker's Jewels"></div>
+                        <strong>JOKER'S JEWELS</strong><span>Pragmatic Play</span>
+                    </article>
+                    <article class="casinoGameCard has-thumb theme-gold">
+                        <div class="casinoGameArtwork"><img src="assets/gatesnew.webp" alt="Gates of Olympus"></div>
+                        <strong>GATES OF OLYMPUS</strong><span>Pragmatic Play</span>
+                    </article>
+                    <article class="casinoGameCard has-thumb theme-violet">
+                        <div class="casinoGameArtwork"><img src="assets/sugarnew.webp" alt="Sugar Rush"></div>
+                        <strong>SUGAR RUSH</strong><span>Pragmatic Play</span>
+                    </article>
+                    <button id="bullRushLobbyCard" class="casinoGameCard casinoGameButton has-thumb theme-bull" type="button">
+                        <span class="casinoCardBadge">EXCLUSIVE</span>
+                        <div class="casinoGameArtwork"><img src="assets/bullnew.webp" alt="Bull Rush"></div>
+                        <strong>BULL RUSH</strong><span>PLAY NOW</span>
+                    </button>
+                    <article class="casinoGameCard has-thumb theme-orange">
+                        <div class="casinoGameArtwork"><img src="assets/volcanonew.webp" alt="Coin Volcano 2"></div>
+                        <strong>COIN VOLCANO 2</strong><span>Hold and Win</span>
+                    </article>
+                    <article class="casinoGameCard has-thumb theme-red">
+                        <div class="casinoGameArtwork"><img src="assets/wildwestnew.webp" alt="Wild West Riches"></div>
+                        <strong>WILD WEST RICHES</strong><span>Wintino Games</span>
+                    </article>
+                </div>
+            </section>
+        </div>
+
+        <nav class="casinoBottomNav" aria-label="Casino navigation">
+            <button class="active" type="button"><span>⌂</span>HOME</button>
+            <button type="button"><span>♛</span>CASINO</button>
+            <button type="button"><span>★</span>REWARDS</button>
+            <button type="button"><span>●</span>PROFILE</button>
+        </nav>
+    </section>
+
     <div id="fxLayer"></div>
     <div id="gameScaler">
         <div id="game">
+            <button id="gameExitButton" type="button" aria-label="Return to Wintino lobby" disabled>
+                <span>‹</span> LOBBY
+            </button>
             <div id="topWinPanel">
                 <img id="gameLogo" alt="Coin Strike">
                 <div id="currentBalancePanel" aria-label="Current balance">

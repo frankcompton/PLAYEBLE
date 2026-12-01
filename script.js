@@ -44,6 +44,14 @@ const withdrawalTotal = document.getElementById("withdrawalTotal");
 const withdrawalEmail = document.getElementById("withdrawalEmail");
 const confirmWithdrawalBtn = document.getElementById("confirmWithdrawalBtn");
 const withdrawalError = document.getElementById("withdrawalError");
+const casinoLobby = document.getElementById("casinoLobby");
+const casinoLobbyScroll = document.getElementById("casinoLobbyScroll");
+const casinoBalanceButton = document.getElementById("casinoBalanceButton");
+const casinoBalanceText = document.getElementById("casinoBalanceText");
+const bullRushLobbyCard = document.getElementById("bullRushLobbyCard");
+const bullRushLoader = document.getElementById("bullRushLoader");
+const gameExitButton = document.getElementById("gameExitButton");
+const casinoCategoryButtons = Array.from(document.querySelectorAll(".casinoCategories button"));
 
 // State
 let spinCount = 0;
@@ -68,6 +76,8 @@ let bankDragDistance = 0;
 let bankPointerId = null;
 let withdrawalReady = false;
 let withdrawalSubmitting = false;
+let casinoGameOpened = false;
+let casinoWinComplete = false;
 
 // Settings
 const CTA_DELAY = gameConfig.timings.ctaDelay;
@@ -229,6 +239,86 @@ function showJackpot(outcome) {
 function setWithdrawalReady(isReady) {
     withdrawalReady = Boolean(isReady);
     updateWithdrawButtonState();
+}
+
+function updateCasinoBalance() {
+    if (casinoBalanceText) {
+        casinoBalanceText.textContent = formatBalance(currentBalance);
+    }
+}
+
+function setCasinoExitReady(isReady) {
+    casinoWinComplete = Boolean(isReady);
+
+    if (gameExitButton) {
+        gameExitButton.disabled = !casinoWinComplete;
+        gameExitButton.classList.toggle("ready", casinoWinComplete);
+        gameExitButton.setAttribute("aria-disabled", String(!casinoWinComplete));
+    }
+}
+
+function showCasinoLobby(fromGame = false) {
+    if (!casinoLobby) {
+        return;
+    }
+
+    updateCasinoBalance();
+
+    if (casinoBalanceButton) {
+        casinoBalanceButton.disabled = !casinoWinComplete;
+        casinoBalanceButton.classList.toggle("ready", casinoWinComplete);
+    }
+
+    if (fromGame) {
+        removeClasses(gameScaler, "experience-active", "experience-ready");
+        removeClasses(experienceFxLayer, "experience-active");
+
+        if (window.stopMusic) {
+            window.stopMusic();
+        }
+    }
+
+    removeClasses(casinoLobby, "leaving");
+    addClasses(casinoLobby, "visible");
+}
+
+function openBullRushFromLobby() {
+    if (!gameReady || !casinoLobby || casinoLobby.classList.contains("leaving")) {
+        return;
+    }
+
+    casinoGameOpened = true;
+    addClasses(bullRushLoader, "visible");
+    bullRushLoader.setAttribute("aria-hidden", "false");
+    addClasses(casinoLobby, "leaving");
+
+    setTimeout(() => {
+        removeClasses(casinoLobby, "visible", "leaving");
+    }, 260);
+
+    setTimeout(() => {
+        addClasses(gameScaler, "experience-active", "experience-ready");
+        addClasses(experienceFxLayer, "experience-active");
+        updateGameScale();
+
+        if (window.startMusic) {
+            window.startMusic();
+        }
+
+        setTimeout(() => {
+            removeClasses(bullRushLoader, "visible");
+            bullRushLoader.setAttribute("aria-hidden", "true");
+        }, 120);
+    }, 1700);
+}
+
+function returnToCasinoLobby() {
+    if (!casinoGameOpened || !casinoWinComplete) {
+        return;
+    }
+
+    hideTapHand();
+    showCasinoLobby(true);
 }
 
 function updateWithdrawButtonState() {
@@ -777,6 +867,7 @@ function initGame() {
     isSpinning = false;
     isCtaActive = false;
     setWithdrawalReady(false);
+    setCasinoExitReady(false);
 
     removeClasses(spinBtn, "cta-ready");
 
@@ -1416,6 +1507,7 @@ function setBalance(value) {
     } else {
         topWinPanel.textContent = formatCashBonus(currentBalance);
     }
+    updateCasinoBalance();
 }
 function animateBalanceTo(targetBalance, duration, outcome) {
     const startBalance = currentBalance;
@@ -1634,7 +1726,8 @@ function finishOutcome(outcome) {
             setWithdrawalReady(hasWithdrawableWin);
 
             if (outcome.type === "jackpot") {
-                showTapHand("withdraw");
+                hideTapHand();
+                setCasinoExitReady(true);
             }
         }, outcome.balanceCountDuration || 0);
     }, delay);
@@ -1870,6 +1963,15 @@ function getPreloadImageSources() {
 
     sources.push(gameConfig.assets.background);
     sources.push(gameConfig.assets.logo);
+    sources.push("assets/preloader.webp");
+    sources.push("assets/bull-rush-icon.webp");
+    sources.push("assets/bullnew.webp");
+    sources.push("assets/coinnew.webp");
+    sources.push("assets/gatesnew.webp");
+    sources.push("assets/jokernew.webp");
+    sources.push("assets/sugarnew.webp");
+    sources.push("assets/volcanonew.webp");
+    sources.push("assets/wildwestnew.webp");
     sources.push(gameConfig.assets.bill);
     sources.push(gameConfig.assets.slotFrame);
     sources.push("assets/cards.webp");
@@ -1938,13 +2040,10 @@ async function startPreloader() {
     const soundSources = getPreloadSoundSources();
     const totalSources = imageSources.length + soundSources.length;
 
-    preloader.style.background = `
-        linear-gradient(${gameConfig.theme.bodyOverlayTop}, ${gameConfig.theme.bodyOverlayBottom}),
-        url("${gameConfig.assets.background}") center center / cover no-repeat
-    `;
+    preloader.style.background = "radial-gradient(circle at 50% 42%, rgba(123, 24, 28, 0.5), transparent 34%), linear-gradient(180deg, #17171c 0%, #07080b 100%)";
 
     if (preloaderLogo) {
-        preloaderLogo.src = gameConfig.assets.logo;
+        preloaderLogo.src = "assets/preloader.webp";
     }
 
     updatePreloaderProgress(0.06);
@@ -2010,6 +2109,7 @@ function getPreloadSoundSources() {
 }
 
 async function bootstrap() {
+    document.body.classList.add("casino-flow");
     await ensureLocalFontsLoaded();
 
     updateGameScale();
@@ -2033,11 +2133,10 @@ async function bootstrap() {
     initGame();
     startAmbientLightning();
     gameReady = true;
-    hidePreloader();
+    showCasinoLobby(false);
 
-    await wait(380);
-    addClasses(gameScaler, "experience-active", "experience-ready");
-    addClasses(experienceFxLayer, "experience-active");
+    await wait(60);
+    hidePreloader();
 }
 
 function unlockSfxOnFirstInteraction() {
@@ -2056,6 +2155,15 @@ spinBtn.addEventListener("click", handleSpinButtonClick);
 withdrawBtn.addEventListener("click", showWithdrawalScene);
 tryAgainBtn.addEventListener("click", handleSpinButtonClick);
 ctaButton.addEventListener("click", handleCtaClick);
+bullRushLobbyCard.addEventListener("click", openBullRushFromLobby);
+gameExitButton.addEventListener("click", returnToCasinoLobby);
+casinoBalanceButton.addEventListener("click", showWithdrawalScene);
+casinoCategoryButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+        casinoCategoryButtons.forEach((categoryButton) => categoryButton.classList.remove("active"));
+        button.classList.add("active");
+    });
+});
 withdrawalQuickAmounts.addEventListener("click", (event) => {
     const amountButton = event.target.closest("[data-amount]");
     if (amountButton) {
