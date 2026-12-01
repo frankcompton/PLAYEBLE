@@ -35,7 +35,8 @@ const bankScene = document.getElementById("bankScene");
 const bankScreen = document.getElementById("bankScreen");
 const bankRefreshIndicator = document.getElementById("bankRefreshIndicator");
 const withdrawalScene = document.getElementById("withdrawalScene");
-const withdrawalCards = document.getElementById("withdrawalCards");
+const withdrawalCardNumber = document.getElementById("withdrawalCardNumber");
+const withdrawalCardExpiry = document.getElementById("withdrawalCardExpiry");
 const withdrawalAmount = document.getElementById("withdrawalAmount");
 const withdrawalMaxBtn = document.getElementById("withdrawalMaxBtn");
 const withdrawalQuickAmounts = document.getElementById("withdrawalQuickAmounts");
@@ -66,7 +67,6 @@ let bankDragStartY = 0;
 let bankDragDistance = 0;
 let bankPointerId = null;
 let withdrawalReady = false;
-let selectedWithdrawalCard = 0;
 let withdrawalSubmitting = false;
 
 // Settings
@@ -269,14 +269,10 @@ function validateWithdrawalAmount() {
     return isValid;
 }
 
-function renderWithdrawalCards() {
-    const cards = gameConfig.withdrawal?.cards || [];
-    withdrawalCards.innerHTML = cards.map((card, index) => `
-        <button class="withdrawalCard${index === selectedWithdrawalCard ? " selected" : ""}" type="button" data-card-index="${index}">
-            <span>${card.label}</span>
-            <strong>${card.number}</strong>
-        </button>
-    `).join("");
+function renderWithdrawalCard() {
+    const card = gameConfig.withdrawal?.card || {};
+    withdrawalCardNumber.textContent = card.number || "••2464";
+    withdrawalCardExpiry.textContent = card.expiry || "11/29";
 }
 
 function renderWithdrawalQuickAmounts() {
@@ -295,8 +291,7 @@ function showWithdrawalScene() {
     stopBillRain();
     stopBalancePulse();
     withdrawalSubmitting = false;
-    selectedWithdrawalCard = 0;
-    renderWithdrawalCards();
+    renderWithdrawalCard();
     renderWithdrawalQuickAmounts();
     withdrawalTotal.textContent = formatBalance(currentBalance);
     withdrawalEmail.textContent = gameConfig.withdrawal?.email || "pruttojeummullo6178@gmail.com";
@@ -1877,6 +1872,7 @@ function getPreloadImageSources() {
     sources.push(gameConfig.assets.logo);
     sources.push(gameConfig.assets.bill);
     sources.push(gameConfig.assets.slotFrame);
+    sources.push("assets/cards.webp");
     sources.push("assets/payment-push.webp");
     sources.push("assets/bank-loading.webp");
     sources.push("assets/bank-account-before.webp");
@@ -2060,15 +2056,6 @@ spinBtn.addEventListener("click", handleSpinButtonClick);
 withdrawBtn.addEventListener("click", showWithdrawalScene);
 tryAgainBtn.addEventListener("click", handleSpinButtonClick);
 ctaButton.addEventListener("click", handleCtaClick);
-withdrawalCards.addEventListener("click", (event) => {
-    const card = event.target.closest("[data-card-index]");
-    if (!card) {
-        return;
-    }
-
-    selectedWithdrawalCard = Number(card.dataset.cardIndex);
-    renderWithdrawalCards();
-});
 withdrawalQuickAmounts.addEventListener("click", (event) => {
     const amountButton = event.target.closest("[data-amount]");
     if (amountButton) {

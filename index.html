@@ -98,7 +98,20 @@
             </header>
 
             <div id="withdrawalContent">
-                <div id="withdrawalCards" aria-label="Choose a card"></div>
+                <div id="withdrawalCardPanel" aria-label="Withdrawal card">
+                    <div class="withdrawalCardSummary">
+                        <img src="assets/cards.webp" alt="Visa and Mastercard">
+                        <div class="withdrawalCardIdentity">
+                            <strong id="withdrawalCardNumber">••2464</strong>
+                            <span id="withdrawalCardExpiry">11/29</span>
+                        </div>
+                        <span class="withdrawalCardEdit" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" focusable="false">
+                                <path d="M4 20h4.2L19 9.2 14.8 5 4 15.8V20Zm12-16.2 4.2 4.2 1.1-1.1a1.5 1.5 0 0 0 0-2.1l-2.1-2.1a1.5 1.5 0 0 0-2.1 0L16 3.8Z"/>
+                            </svg>
+                        </span>
+                    </div>
+                </div>
 
                 <div class="withdrawalBlock amount-block">
                     <label for="withdrawalAmount">Amount</label>

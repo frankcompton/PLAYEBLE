@@ -1873,11 +1873,14 @@ body {
     background: #050505;
     color: #f5f5f5;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    opacity: 0;
+    opacity: 1;
     visibility: hidden;
     pointer-events: none;
-    transform: translate3d(0, 12px, 0);
-    transition: opacity 0.3s ease, transform 0.38s cubic-bezier(0.2, 0.78, 0.2, 1), visibility 0.3s;
+    transform: translate3d(0, 100%, 0);
+    transition:
+        transform 0.44s cubic-bezier(0.2, 0.82, 0.22, 1),
+        visibility 0s linear 0.44s;
+    will-change: transform;
     overflow: hidden;
 }
 
@@ -1886,6 +1889,7 @@ body {
     visibility: visible;
     pointer-events: auto;
     transform: translate3d(0, 0, 0);
+    transition-delay: 0s;
 }
 
 #withdrawalScene.leaving {
@@ -1945,54 +1949,72 @@ body {
     gap: 14px;
 }
 
-#withdrawalCards {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    padding: 12px;
+#withdrawalCardPanel {
+    padding: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 18px;
-    background: #0c0e0c;
+    background:
+        radial-gradient(circle at 68% 12%, rgba(95, 255, 45, 0.06), transparent 34%),
+        linear-gradient(145deg, #303130 0%, #202220 100%);
+    box-shadow:
+        0 10px 24px rgba(0, 0, 0, 0.22),
+        inset 0 1px rgba(255, 255, 255, 0.035);
 }
 
-.withdrawalCard {
+.withdrawalCardSummary {
+    min-height: 78px;
+    display: grid;
+    grid-template-columns: 68px minmax(0, 1fr) 32px;
+    align-items: center;
+    gap: 12px;
+}
+
+.withdrawalCardSummary > img {
+    width: 68px;
+    height: 68px;
+    display: block;
+    object-fit: contain;
+    transform: scale(1.45);
+    transform-origin: center;
+    filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.28));
+}
+
+.withdrawalCardIdentity {
     min-width: 0;
-    min-height: 104px;
-    padding: 16px 10px;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
-    gap: 8px;
-    border: 2px solid transparent;
-    border-radius: 16px;
-    background: linear-gradient(145deg, #f8f8f8, #dcdcdc);
-    color: #111;
-    text-align: left;
-    cursor: pointer;
-    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease;
+    gap: 4px;
 }
 
-.withdrawalCard span {
-    width: 100%;
-    overflow: hidden;
-    color: #404040;
-    font-size: 13px;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+.withdrawalCardIdentity strong {
+    color: #fff;
+    font-size: clamp(25px, 7vw, 34px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.4px;
 }
 
-.withdrawalCard strong {
-    font-size: clamp(17px, 4.8vw, 22px);
-    white-space: nowrap;
+.withdrawalCardIdentity span {
+    color: #d3d3d3;
+    font-size: 16px;
 }
 
-.withdrawalCard.selected {
-    border-color: #5cff27;
-    box-shadow: 0 0 0 3px rgba(92, 255, 39, 0.16), 0 0 20px rgba(92, 255, 39, 0.16);
+.withdrawalCardEdit {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    justify-self: end;
+    color: #b7b9b7;
+    opacity: 0.82;
+    pointer-events: none;
 }
 
-.withdrawalCard:active {
-    transform: scale(0.98);
+.withdrawalCardEdit svg {
+    width: 25px;
+    height: 25px;
+    display: block;
+    fill: currentColor;
 }
 
 .withdrawalBlock {
