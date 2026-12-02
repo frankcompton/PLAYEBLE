@@ -4,7 +4,7 @@
 :root { color-scheme: dark; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0a0c11; color: #f7f8fb; }
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 1080px; min-height: 100vh; background: radial-gradient(circle at 75% 0%, #27203a 0, transparent 34%), #090b10; }
-button, input, textarea { font: inherit; }
+button, input, textarea, select { font: inherit; }
 button { cursor: pointer; }
 .builderTopbar { height: 76px; padding: 12px 22px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #292d38; background: rgba(12, 14, 20, .92); position: sticky; top: 0; z-index: 20; backdrop-filter: blur(16px); }
 .builderTopbar > div:first-child { display: grid; gap: 4px; }
@@ -26,8 +26,11 @@ button.danger { border-color: #693342; color: #ff9aaf; }
 .editorSection h2 { margin: 17px 0 10px; font-size: 14px; }
 .editorSection p { color: #969dac; font-size: 12px; line-height: 1.5; }
 label { display: grid; gap: 6px; margin: 12px 0; color: #aab0be; font-size: 11px; font-weight: 700; }
-input, textarea { width: 100%; padding: 10px 11px; border: 1px solid #303541; border-radius: 8px; outline: none; background: #171a21; color: #fff; resize: vertical; }
-input:focus, textarea:focus { border-color: #7651ed; box-shadow: 0 0 0 3px rgba(118,81,237,.12); }
+input, textarea, select { width: 100%; padding: 10px 11px; border: 1px solid #303541; border-radius: 8px; outline: none; background: #171a21; color: #fff; resize: vertical; }
+input:focus, textarea:focus, select:focus { border-color: #7651ed; box-shadow: 0 0 0 3px rgba(118,81,237,.12); }
+.flowSummary { margin: 14px 0 18px; padding: 11px 12px; border: 1px solid #303643; border-radius: 9px; background: #141821; color: #aeb5c5; font-size: 11px; line-height: 1.5; }
+.flowSummary strong { color: #fff; }
+#withdrawActionField.is-hidden { display: none; }
 .fieldGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
 .colorGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
 .colorGrid input[type="color"] { height: 42px; padding: 4px; cursor: pointer; }

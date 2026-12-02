@@ -33,6 +33,33 @@
             </nav>
 
             <div class="editorSection active" data-editor-panel="scenario">
+                <h2>Маршрут сценария</h2>
+                <label>Начальный экран
+                    <select data-path="flow.entry">
+                        <option value="casino">Лобби казино</option>
+                        <option value="game">Сразу игра</option>
+                    </select>
+                </label>
+                <label>После большого выигрыша
+                    <select data-path="flow.afterWin">
+                        <option value="casino">Вернуться в лобби казино</option>
+                        <option value="withdraw">Показать кнопку WITHDRAW</option>
+                        <option value="push">Сразу показать пуш</option>
+                    </select>
+                </label>
+                <label id="withdrawActionField">Нажатие WITHDRAW / баланса
+                    <select data-path="flow.withdrawAction">
+                        <option value="screen">Открыть экран вывода</option>
+                        <option value="push">Сразу показать пуш</option>
+                    </select>
+                </label>
+                <label>Нажатие на пуш
+                    <select data-path="flow.pushAction">
+                        <option value="bank">Открыть банк</option>
+                        <option value="end">Оставить пуш финальным экраном</option>
+                    </select>
+                </label>
+                <div id="flowSummary" class="flowSummary"></div>
                 <h2>Игра и суммы</h2>
                 <label>Название казино<input data-path="meta.casinoName"></label>
                 <div class="fieldGrid">

@@ -13,6 +13,12 @@ export const DEFAULT_PROJECT = {
         smallWinBalance: 300,
         finalBalance: 11525
     },
+    flow: {
+        entry: "casino",
+        afterWin: "casino",
+        withdrawAction: "screen",
+        pushAction: "bank"
+    },
     casino: {
         theme: {
             primary: "#7d171b",

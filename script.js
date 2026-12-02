@@ -78,6 +78,15 @@ let withdrawalReady = false;
 let withdrawalSubmitting = false;
 let casinoGameOpened = false;
 let casinoWinComplete = false;
+const flowConfig = {
+    entry: window.playableProject?.flow?.entry || "casino",
+    afterWin: window.playableProject?.flow?.afterWin || "casino",
+    withdrawAction: window.playableProject?.flow?.withdrawAction || "screen",
+    pushAction: window.playableProject?.flow?.pushAction || "bank"
+};
+if (flowConfig.entry === "game" && flowConfig.afterWin === "casino") {
+    flowConfig.afterWin = "withdraw";
+}
 
 // Settings
 const CTA_DELAY = gameConfig.timings.ctaDelay;
@@ -312,6 +321,18 @@ function openBullRushFromLobby() {
     }, 1700);
 }
 
+function openGameDirectly() {
+    casinoGameOpened = true;
+    removeClasses(casinoLobby, "visible", "leaving");
+    addClasses(gameScaler, "experience-active", "experience-ready");
+    addClasses(experienceFxLayer, "experience-active");
+    updateGameScale();
+
+    if (window.startMusic) {
+        window.startMusic();
+    }
+}
+
 function returnToCasinoLobby() {
     if (!casinoGameOpened || !casinoWinComplete) {
         return;
@@ -391,6 +412,19 @@ function showWithdrawalScene() {
     withdrawalScene.classList.add("visible");
 }
 
+function handleWithdrawAction() {
+    if (!withdrawalReady || isSpinning) return;
+    hideTapHand();
+
+    if (flowConfig.withdrawAction === "push") {
+        setWithdrawalReady(false);
+        showPaymentPush();
+        return;
+    }
+
+    showWithdrawalScene();
+}
+
 async function confirmWithdrawal() {
     if (withdrawalSubmitting || !validateWithdrawalAmount()) {
         return;
@@ -429,6 +463,10 @@ function showPaymentPush() {
 }
 
 async function openBankFromPush() {
+    if (flowConfig.pushAction !== "bank") {
+        return;
+    }
+
     if (bankState !== "hidden") {
         return;
     }
@@ -1731,18 +1769,25 @@ function finishOutcome(outcome) {
         animateFreeSpinsTo(getOutcomeFreeSpins(outcome), outcome.balanceCountDuration);
 
         setTimeout(() => {
-            const hasWithdrawableWin = outcome.type === "smallWin" || outcome.type === "jackpot";
-
             if (outcome.type === "jackpot") {
                 isSpinning = false;
                 showPostSpinActions();
-            }
+                const needsWithdrawal = flowConfig.afterWin !== "push";
+                setWithdrawalReady(needsWithdrawal);
 
-            setWithdrawalReady(hasWithdrawableWin);
-
-            if (outcome.type === "jackpot") {
-                hideTapHand();
-                setCasinoExitReady(true);
+                if (flowConfig.afterWin === "casino") {
+                    hideTapHand();
+                    setCasinoExitReady(true);
+                } else if (flowConfig.afterWin === "withdraw") {
+                    setCasinoExitReady(false);
+                    showTapHand("withdraw");
+                } else {
+                    hideTapHand();
+                    setCasinoExitReady(false);
+                    setTimeout(showPaymentPush, 550);
+                }
+            } else {
+                setWithdrawalReady(false);
             }
         }, outcome.balanceCountDuration || 0);
     }, delay);
@@ -2129,7 +2174,10 @@ function getPreloadSoundSources() {
 }
 
 async function bootstrap() {
-    document.body.classList.add("casino-flow");
+    document.body.classList.toggle("casino-flow", flowConfig.entry === "casino");
+    document.body.classList.toggle("direct-game-flow", flowConfig.entry === "game");
+    document.body.classList.toggle("flow-withdraw-button", flowConfig.afterWin === "withdraw");
+    document.body.classList.toggle("flow-casino-return", flowConfig.entry === "casino" && flowConfig.afterWin === "casino");
     await ensureLocalFontsLoaded();
 
     updateGameScale();
@@ -2153,7 +2201,11 @@ async function bootstrap() {
     initGame();
     startAmbientLightning();
     gameReady = true;
-    showCasinoLobby(false);
+    if (flowConfig.entry === "casino") {
+        showCasinoLobby(false);
+    } else {
+        openGameDirectly();
+    }
 
     await wait(60);
     hidePreloader();
@@ -2172,12 +2224,12 @@ window.addEventListener("pointerdown", unlockSfxOnFirstInteraction, {
     passive: true
 });
 spinBtn.addEventListener("click", handleSpinButtonClick);
-withdrawBtn.addEventListener("click", showWithdrawalScene);
+withdrawBtn.addEventListener("click", handleWithdrawAction);
 tryAgainBtn.addEventListener("click", handleSpinButtonClick);
 ctaButton.addEventListener("click", handleCtaClick);
 bullRushLobbyCard.addEventListener("click", openBullRushFromLobby);
 gameExitButton.addEventListener("click", returnToCasinoLobby);
-casinoBalanceButton.addEventListener("click", showWithdrawalScene);
+casinoBalanceButton.addEventListener("click", handleWithdrawAction);
 casinoCategoryButtons.forEach((button) => {
     button.addEventListener("click", () => {
         casinoCategoryButtons.forEach((categoryButton) => categoryButton.classList.remove("active"));

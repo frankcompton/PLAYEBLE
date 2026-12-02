@@ -25,13 +25,20 @@ const ASSET_OPTIONS = [
 
 renderAssetFields();
 renderCasinoGameFields();
+normalizeFlow();
 fillInputs();
+renderFlowSummary();
 renderPreview();
 
 document.addEventListener("input", (event) => {
     const path = event.target.dataset.path;
     if (!path) return;
     setPath(project, path, event.target.type === "number" ? Number(event.target.value) : event.target.value);
+    if (path.startsWith("flow.")) {
+        normalizeFlow();
+        fillInputs();
+        renderFlowSummary();
+    }
     queueSave();
     renderPreview();
 });
@@ -106,8 +113,10 @@ projectFile.addEventListener("change", async () => {
     if (!file) return;
     try {
         project = mergeProject(JSON.parse(await file.text()));
+        normalizeFlow();
         saveNow();
         fillInputs();
+        renderFlowSummary();
         renderAssetFields();
         renderCasinoGameFields();
         renderPreview();
@@ -237,11 +246,39 @@ function fillInputs() {
     });
 }
 
+function normalizeFlow() {
+    project.flow ||= mergeProject(DEFAULT_PROJECT).flow;
+    if (project.flow.entry === "game" && project.flow.afterWin === "casino") {
+        project.flow.afterWin = "withdraw";
+    }
+}
+
+function renderFlowSummary() {
+    const summary = document.getElementById("flowSummary");
+    const withdrawField = document.getElementById("withdrawActionField");
+    if (!summary || !withdrawField) return;
+
+    const entry = project.flow.entry === "casino" ? "Лобби казино" : "Игра";
+    const afterWin = project.flow.afterWin === "casino"
+        ? "лобби и баланс"
+        : project.flow.afterWin === "push"
+            ? "пуш"
+            : "кнопка WITHDRAW";
+    const withdraw = project.flow.withdrawAction === "push" ? "пуш" : "экран вывода → пуш";
+    const push = project.flow.pushAction === "bank" ? "банк" : "финал";
+    const usesWithdrawAction = project.flow.afterWin !== "push";
+
+    withdrawField.classList.toggle("is-hidden", !usesWithdrawAction);
+    summary.innerHTML = `<strong>Итоговый маршрут:</strong><br>${entry} → 3 спина → ${afterWin}${usesWithdrawAction ? ` → ${withdraw}` : ""} → ${push}`;
+}
+
 function saveAndRefresh(fill = false) {
+    normalizeFlow();
     saveNow();
     if (fill) fillInputs(); else fillInputs();
     if (fill) renderAssetFields();
     if (fill) renderCasinoGameFields();
+    renderFlowSummary();
     renderPreview();
 }
 
