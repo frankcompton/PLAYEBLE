@@ -65,7 +65,9 @@ export const DEFAULT_PROJECT = {
         gameLogo: "assets/logo.webp",
         background: "assets/background.webp",
         slotFrame: "assets/slot-frame.webp",
+        bill: "assets/bill.webp",
         cards: "assets/cards.webp",
+        notificationIcon: "assets/imessage.webp",
         symbols: {
             s1: "assets/symbols/cherry.webp",
             s2: "assets/symbols/lemon.webp",
@@ -85,6 +87,10 @@ export const mergeProject = function mergeProject(source = {}) {
 };
 
 export const loadStoredProject = function loadStoredProject() {
+    if (globalThis.__PLAYABLE_PROJECT__) {
+        return mergeProject(globalThis.__PLAYABLE_PROJECT__);
+    }
+
     try {
         const source = JSON.parse(localStorage.getItem(PROJECT_STORAGE_KEY) || "null");
         return source ? mergeProject(source) : null;

@@ -11,11 +11,16 @@ const assetFields = document.getElementById("assetFields");
 const casinoGameFields = document.getElementById("casinoGameFields");
 
 const ASSET_OPTIONS = [
-    ["preloader", "Прелоадер"], ["casinoLogo", "Логотип казино"],
-    ["gameLogo", "Логотип игры"], ["background", "Фон игры"], ["slotFrame", "Рамка слота"], ["cards", "Visa / Mastercard"],
-    ["symbols.s1", "Символ 1"], ["symbols.s2", "Символ 2"], ["symbols.s3", "Символ 3"],
-    ["symbols.s4", "Символ 4"], ["symbols.s5", "Символ 5"], ["symbols.s6", "Символ 6"],
-    ["symbols.s7", "Символ 7"], ["symbols.coin", "Символ малого выигрыша"], ["symbols.bonus", "Символ джекпота"]
+    ["assets.preloader", "Прелоадер"], ["assets.casinoLogo", "Логотип казино"],
+    ["assets.gameLogo", "Логотип игры"], ["assets.background", "Фон игры"], ["assets.slotFrame", "Рамка слота"],
+    ["assets.bill", "Купюра"], ["assets.cards", "Visa / Mastercard"], ["assets.notificationIcon", "Иконка пуша"],
+    ["casino.games.0.image", "Игра: Coin Strike"], ["casino.games.1.image", "Игра: Joker's Jewels"],
+    ["casino.games.2.image", "Игра: Gates of Olympus"], ["casino.games.3.image", "Игра: Sugar Rush"],
+    ["casino.games.4.image", "Игра: Bull Rush"], ["casino.games.5.image", "Игра: Coin Volcano 2"],
+    ["casino.games.6.image", "Игра: Wild West Riches"], ["casino.games.7.image", "Игра: Chili Coins XXXL"],
+    ["assets.symbols.s1", "Символ 1"], ["assets.symbols.s2", "Символ 2"], ["assets.symbols.s3", "Символ 3"],
+    ["assets.symbols.s4", "Символ 4"], ["assets.symbols.s5", "Символ 5"], ["assets.symbols.s6", "Символ 6"],
+    ["assets.symbols.s7", "Символ 7"], ["assets.symbols.coin", "Символ малого выигрыша"], ["assets.symbols.bonus", "Символ джекпота"]
 ];
 
 renderAssetFields();
@@ -46,9 +51,43 @@ document.querySelectorAll("[data-preview]").forEach((button) => {
     });
 });
 
-document.getElementById("openActor").addEventListener("click", () => {
+document.getElementById("openActor").addEventListener("click", async () => {
     saveNow();
-    window.open(`index.html?project=${Date.now()}`, "_blank", "noopener");
+    const popup = window.open("about:blank", "_blank");
+    if (popup) popup.document.body.innerHTML = "<p style='font:16px system-ui;padding:24px'>Собираю предпросмотр…</p>";
+
+    try {
+        const documentSource = await buildScenarioDocument();
+        const url = URL.createObjectURL(new Blob([documentSource], { type: "text/html" }));
+        if (popup) popup.location.replace(url);
+        else window.open(url, "_blank", "noopener");
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (error) {
+        if (popup) popup.close();
+        alert(error.message || "Не удалось собрать предпросмотр.");
+    }
+});
+
+document.getElementById("buildScenario").addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    const originalText = button.textContent;
+    button.disabled = true;
+    button.textContent = "Собираю…";
+    saveNow();
+
+    try {
+        const documentSource = await buildScenarioDocument();
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob([documentSource], { type: "text/html" }));
+        link.download = `${slug(project.meta.name) || "playable"}-scenario.html`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    } catch (error) {
+        alert(error.message || "Не удалось собрать сценарий.");
+    } finally {
+        button.disabled = false;
+        button.textContent = originalText;
+    }
 });
 
 document.getElementById("exportProject").addEventListener("click", () => {
@@ -91,19 +130,34 @@ document.getElementById("syncBankBalance").addEventListener("click", () => {
 });
 
 document.getElementById("resetProject").addEventListener("click", () => {
-    if (!confirm("Сбросить все настройки и загруженные изображения?")) return;
+    if (!confirm("Восстановить исходный шаблон? Все изменённые настройки и загруженные изображения будут сброшены.")) return;
     project = mergeProject(DEFAULT_PROJECT);
     saveAndRefresh(true);
 });
 
 function renderAssetFields() {
     assetFields.innerHTML = ASSET_OPTIONS.map(([path, label]) => {
-        const src = getPath(project.assets, path);
-        return `<div class="assetField"><img src="${escapeAttr(src)}" alt=""><span>${escapeHtml(label)}</span><label>Заменить<input type="file" accept="image/png,image/jpeg,image/webp" data-asset-path="${path}"></label></div>`;
+        const src = getPath(project, path);
+        return `<div class="assetField"><img src="${escapeAttr(src)}" alt=""><span><b>${escapeHtml(label)}</b><small data-asset-meta="${path}">Определяю размер…</small></span><label>Заменить<input type="file" accept="image/png,image/jpeg,image/webp" data-asset-path="${path}"></label></div>`;
     }).join("");
 
     assetFields.querySelectorAll("[data-asset-path]").forEach((input) => {
         input.addEventListener("change", () => readAsset(input));
+    });
+    renderAssetMetadata();
+}
+
+function renderAssetMetadata() {
+    ASSET_OPTIONS.forEach(([path]) => {
+        const recommendedSource = getPath(DEFAULT_PROJECT, path);
+        const metadata = assetFields.querySelector(`[data-asset-meta="${path}"]`);
+        if (!metadata || !recommendedSource) return;
+        const image = new Image();
+        image.onload = () => {
+            metadata.textContent = `${image.naturalWidth} × ${image.naturalHeight} px · ${imageFormat(recommendedSource)}`;
+        };
+        image.onerror = () => { metadata.textContent = imageFormat(recommendedSource); };
+        image.src = recommendedSource;
     });
 }
 
@@ -112,12 +166,69 @@ function readAsset(input) {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-        setPath(project.assets, input.dataset.assetPath, reader.result);
+        setPath(project, input.dataset.assetPath, reader.result);
         saveNow();
         renderAssetFields();
         renderPreview();
     };
     reader.readAsDataURL(file);
+}
+
+async function buildScenarioDocument() {
+    const template = await loadScenarioTemplate();
+    const portableProject = await inlineProjectAssets(structuredClone(project));
+    const serialized = JSON.stringify(portableProject).replace(/</g, "\\u003c");
+    const bootstrap = `<script>window.__PLAYABLE_PROJECT__=${serialized};<\/script>`;
+    return template.replace("</head>", `${bootstrap}\n</head>`);
+}
+
+async function loadScenarioTemplate() {
+    const candidates = ["scenario-template.html", "dist/scenario-template.html"];
+
+    for (const candidate of candidates) {
+        try {
+            const response = await fetch(candidate, { cache: "no-store" });
+            if (response.ok) return response.text();
+        } catch {
+            // Try the next location (deployed constructor or local dev build).
+        }
+    }
+
+    throw new Error("Шаблон сценария не найден. Выполните npm run build:constructor и обновите страницу.");
+}
+
+async function inlineProjectAssets(value) {
+    const cache = new Map();
+
+    async function visit(node) {
+        if (Array.isArray(node)) {
+            return Promise.all(node.map(visit));
+        }
+
+        if (node && typeof node === "object") {
+            const output = {};
+            for (const [key, child] of Object.entries(node)) output[key] = await visit(child);
+            return output;
+        }
+
+        if (typeof node !== "string" || !/^assets\//i.test(node)) return node;
+        if (!cache.has(node)) cache.set(node, assetToDataUrl(node));
+        return cache.get(node);
+    }
+
+    return visit(value);
+}
+
+async function assetToDataUrl(source) {
+    const response = await fetch(source);
+    if (!response.ok) throw new Error(`Не удалось загрузить ассет: ${source}`);
+    const blob = await response.blob();
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error(`Не удалось встроить ассет: ${source}`));
+        reader.readAsDataURL(blob);
+    });
 }
 
 function fillInputs() {
@@ -181,7 +292,7 @@ function readCasinoGameImage(input) {
 
 function casinoPreview() {
     const theme = project.casino.theme;
-    return `<div class="pvCasino" style="--pv-primary:${escapeAttr(theme.primary)};--pv-accent:${escapeAttr(theme.accent)};--pv-surface:${escapeAttr(theme.surface)};background:${escapeAttr(theme.background)}"><header class="pvCasinoHeader"><img src="${escapeAttr(project.assets.casinoLogo)}" alt=""><strong>${money(project.money.startBalance)}</strong></header><div class="pvCasinoScroll"><section class="pvCasinoHero"><small>${escapeHtml(project.casino.hero.eyebrow)}</small><strong>${escapeHtml(project.casino.hero.title)}</strong><span>${escapeHtml(project.casino.hero.subtitle)}</span></section><div class="pvCasinoCategories"><span>TOP</span><span>NEW</span><span>POPULAR</span><span>EXCLUSIVE</span></div><div class="pvCasinoTitle"><strong>TOP GAMES</strong><span>SEE ALL</span></div><div class="pvCasinoGames">${project.casino.games.slice(0, 6).map((game) => `<article class="pvCasinoCard"><img src="${escapeAttr(game.image)}" alt=""><strong>${escapeHtml(game.name)}</strong><span>${escapeHtml(game.provider)}</span></article>`).join("")}</div></div></div>`;
+    return `<div class="pvCasino" style="--pv-primary:${escapeAttr(theme.primary)};--pv-accent:${escapeAttr(theme.accent)};--pv-surface:${escapeAttr(theme.surface)};background:${escapeAttr(theme.background)}"><header class="pvCasinoHeader"><span class="pvCasinoMenu">☰</span><img src="${escapeAttr(project.assets.casinoLogo)}" alt=""><strong><small>BALANCE</small>${money(project.money.startBalance)}</strong></header><div class="pvCasinoScroll"><section class="pvCasinoHero" style="background-image:linear-gradient(90deg,rgba(20,11,12,.98),rgba(58,12,16,.91) 53%,rgba(103,23,22,.24)),url('${escapeAttr(project.assets.background)}')"><div><small>${escapeHtml(project.casino.hero.eyebrow)}</small><strong>${escapeHtml(project.casino.hero.title)}</strong><span>${escapeHtml(project.casino.hero.subtitle)}</span><button>${escapeHtml(project.casino.hero.button)}</button></div><img class="pvHeroCoin pvHeroCoinOne" src="${escapeAttr(project.assets.symbols.coin)}" alt=""><img class="pvHeroCoin pvHeroCoinTwo" src="${escapeAttr(project.assets.symbols.bonus)}" alt=""></section><div class="pvCasinoCategories"><span>TOP</span><span>NEW</span><span>POPULAR</span><span>EXCLUSIVE</span></div><div class="pvCasinoTitle"><strong>TOP GAMES</strong><span>SEE ALL</span></div><div class="pvCasinoGames">${project.casino.games.slice(0, 6).map((game) => `<article class="pvCasinoCard"><img src="${escapeAttr(game.image)}" alt=""><strong>${escapeHtml(game.name)}</strong><span>${escapeHtml(game.provider)}</span></article>`).join("")}</div></div></div>`;
 }
 
 function gamePreview() {
@@ -190,7 +301,7 @@ function gamePreview() {
 }
 
 function pushPreview() {
-    return `<div class="pvPushBackdrop" style="background-image:url('${escapeAttr(project.assets.background)}')"></div><div class="pvPush"><div class="pvPushHead"><i>●</i><b>${escapeHtml(project.notification.appName)}</b><span>${escapeHtml(project.notification.time)}</span></div><strong>${escapeHtml(project.notification.sender)}</strong><span>${escapeHtml(project.notification.message)}</span></div>`;
+    return `<div class="pvPushBackdrop" style="background-image:url('${escapeAttr(project.assets.background)}')"></div><div class="pvPush"><div class="pvPushHead"><img src="${escapeAttr(project.assets.notificationIcon)}" alt=""><b>${escapeHtml(project.notification.appName)}</b><span>${escapeHtml(project.notification.time)}</span></div><strong>${escapeHtml(project.notification.sender)}</strong><span>${escapeHtml(project.notification.message)}</span></div>`;
 }
 
 function bankPreview(after) {
@@ -207,3 +318,10 @@ function setPath(object, path, value) { const keys = path.split("."); const last
 function slug(value) { return String(value).toLowerCase().replace(/[^a-z0-9а-я]+/gi, "-").replace(/^-|-$/g, ""); }
 function escapeHtml(value) { return String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char])); }
 function escapeAttr(value) { return escapeHtml(value).replace(/`/g, "&#96;"); }
+function imageFormat(source) {
+    if (String(source).startsWith("data:")) {
+        return (String(source).match(/^data:image\/([^;,]+)/i)?.[1] || "image").toUpperCase();
+    }
+    const extension = String(source).split("?")[0].split(".").pop();
+    return (extension || "image").toUpperCase();
+}

@@ -20,6 +20,7 @@ const mimeTypes = new Map([
     [".wav", "audio/wav"],
     [".ogg", "audio/ogg"],
     [".ttf", "font/ttf"],
+    [".otf", "font/otf"],
     [".woff", "font/woff"],
     [".woff2", "font/woff2"]
 ]);
@@ -190,7 +191,7 @@ function minifyHtmlShell(source) {
 }
 
 async function inlineAssetReferences(source) {
-    const assetPattern = /assets\/[A-Za-z0-9_./-]+\.(?:webp|png|jpe?g|gif|svg|mp3|wav|ogg|ttf|woff2?|js)/gi;
+    const assetPattern = /assets\/[A-Za-z0-9_./-]+\.(?:webp|png|jpe?g|gif|svg|mp3|wav|ogg|ttf|otf|woff2?|js)/gi;
     const matches = Array.from(new Set(source.match(assetPattern) || []));
     let output = source;
 

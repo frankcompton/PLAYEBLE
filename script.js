@@ -1975,10 +1975,12 @@ function updateGameScale() {
 
 function getPreloadImageSources() {
     const sources = [];
+    const editableAssets = window.playableProject?.assets;
+    const editableGames = window.playableProject?.casino?.games || [];
 
     sources.push(gameConfig.assets.background);
     sources.push(gameConfig.assets.logo);
-    sources.push("assets/preloader.webp");
+    sources.push(editableAssets?.preloader || "assets/preloader.webp");
     sources.push("assets/bull-rush-icon.webp");
     sources.push("assets/bullnew.webp");
     sources.push("assets/coinnew.webp");
@@ -1990,7 +1992,9 @@ function getPreloadImageSources() {
     sources.push("assets/chilinew.webp");
     sources.push(gameConfig.assets.bill);
     sources.push(gameConfig.assets.slotFrame);
-    sources.push("assets/cards.webp");
+    sources.push(editableAssets?.cards || "assets/cards.webp");
+    sources.push(editableAssets?.notificationIcon || "assets/imessage.webp");
+    editableGames.forEach((game) => sources.push(game.image));
     sources.push("assets/payment-push.webp");
     sources.push("assets/bank-loading.webp");
     sources.push("assets/bank-account-before.webp");
@@ -2056,10 +2060,10 @@ async function startPreloader() {
     const soundSources = getPreloadSoundSources();
     const totalSources = imageSources.length + soundSources.length;
 
-    preloader.style.background = "radial-gradient(circle at 50% 42%, rgba(123, 24, 28, 0.5), transparent 34%), linear-gradient(180deg, #17171c 0%, #07080b 100%)";
+    preloader.style.background = "radial-gradient(circle at 50% 42%, var(--casino-primary-glow, rgba(125, 23, 27, 0.58)), transparent 34%), linear-gradient(180deg, var(--casino-surface, #17171c) 0%, var(--casino-background, #07080b) 100%)";
 
     if (preloaderLogo) {
-        preloaderLogo.src = "assets/preloader.webp";
+        preloaderLogo.src = window.playableProject?.assets?.preloader || "assets/preloader.webp";
     }
 
     updatePreloaderProgress(0.06);

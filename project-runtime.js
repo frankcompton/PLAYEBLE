@@ -36,6 +36,7 @@ function applyProjectToConfig(value) {
     gameConfig.assets.background = value.assets.background;
     gameConfig.assets.logo = value.assets.gameLogo;
     gameConfig.assets.slotFrame = value.assets.slotFrame;
+    gameConfig.assets.bill = value.assets.bill;
     Object.assign(gameConfig.assets.symbols, value.assets.symbols);
 }
 
@@ -46,6 +47,8 @@ function applyProjectToDocument(value) {
     const theme = value.casino.theme;
     document.documentElement.style.setProperty("--casino-primary", theme.primary);
     document.documentElement.style.setProperty("--casino-primary-dark", shadeHex(theme.primary, -34));
+    document.documentElement.style.setProperty("--casino-primary-glow", rgbaHex(theme.primary, 0.58));
+    document.documentElement.style.setProperty("--casino-primary-soft", rgbaHex(theme.primary, 0.38));
     document.documentElement.style.setProperty("--casino-accent", theme.accent);
     document.documentElement.style.setProperty("--casino-background", theme.background);
     document.documentElement.style.setProperty("--casino-surface", theme.surface);
@@ -75,6 +78,7 @@ function applyProjectToDocument(value) {
     setImage("preloaderLogo", value.assets.preloader);
     setImageBySelector(".casinoHeaderLogo", value.assets.casinoLogo);
     setImageBySelector("#withdrawalCardPanel img", value.assets.cards);
+    setImage("projectPushIcon", value.assets.notificationIcon);
     renderCasinoGames(value.casino.games);
 }
 
@@ -128,4 +132,11 @@ function shadeHex(hex, amount) {
     if (!/^[0-9a-f]{6}$/i.test(clean)) return hex;
     const channels = [0, 2, 4].map((offset) => Math.max(0, Math.min(255, parseInt(clean.slice(offset, offset + 2), 16) + amount)));
     return `#${channels.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
+}
+
+function rgbaHex(hex, alpha) {
+    const clean = String(hex || "").replace("#", "");
+    if (!/^[0-9a-f]{6}$/i.test(clean)) return `rgba(125, 23, 27, ${alpha})`;
+    const channels = [0, 2, 4].map((offset) => parseInt(clean.slice(offset, offset + 2), 16));
+    return `rgba(${channels.join(", ")}, ${alpha})`;
 }

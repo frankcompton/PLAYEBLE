@@ -951,6 +951,30 @@ body {
     to { transform: rotate(360deg); }
 }
 
+@font-face {
+    font-family: "SF Pro Display Embedded";
+    src: url("assets/SF-Pro-Display-Light.otf") format("opentype");
+    font-style: normal;
+    font-weight: 300;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "SF Pro Display Embedded";
+    src: url("assets/SFPRODISPLAYMEDIUM.OTF") format("opentype");
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "SF Pro Display Embedded";
+    src: url("assets/SF-Pro-Display-Semibold.otf") format("opentype");
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+}
+
 /* === CONSTRUCTOR: EDITABLE NOTIFICATION + BANK TEMPLATE === */
 .projectPush,
 #projectBankScreen {
@@ -977,7 +1001,7 @@ body {
     gap: 3px;
     width: 100%;
     padding: 10px 15px 14px;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    font-family: "SF Pro Display Embedded", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
 }
 
 .projectPushHeader {
@@ -986,37 +1010,38 @@ body {
     gap: 7px;
     color: #626267;
     font-size: clamp(11px, 3.2vw, 15px);
-    font-weight: 500;
+    font-weight: 300;
 }
 
 .projectPushHeader strong {
-    font-weight: 500;
+    font-weight: 300;
 }
 
 .projectPushHeader > span:last-child {
     margin-left: auto;
 }
 
-.projectPushIcon {
+#paymentPush .projectPushIcon {
     width: 25px;
     height: 25px;
-    display: grid;
-    place-items: center;
+    min-width: 25px;
+    flex: 0 0 25px;
+    display: block;
+    object-fit: contain;
     border-radius: 7px;
-    background: #20d956;
-    color: #fff;
-    font-size: 11px;
 }
 
 .projectPush > strong {
     margin-top: 5px;
     font-size: clamp(17px, 5vw, 24px);
     line-height: 1.08;
+    font-weight: 600;
 }
 
 .projectPush > span:last-child {
     font-size: clamp(15px, 4.4vw, 21px);
     line-height: 1.12;
+    font-weight: 500;
 }
 
 .has-constructor-project #bankScreen {
@@ -1541,7 +1566,8 @@ body {
     align-items: center;
 
     background:
-        radial-gradient(circle at 50% 40%, #8f220d 0%, #4d0d06 38%, #210403 76%);
+        radial-gradient(circle at 50% 42%, var(--casino-primary-glow, rgba(125, 23, 27, 0.58)), transparent 34%),
+        linear-gradient(180deg, var(--casino-surface, #17171c) 0%, var(--casino-background, #07080b) 100%);
 
     opacity: 1;
     visibility: visible;
@@ -2821,7 +2847,7 @@ body {
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background: radial-gradient(circle at 82% 10%, color-mix(in srgb, var(--casino-primary, #7d171b) 38%, transparent), transparent 34%), linear-gradient(180deg, var(--casino-surface, #17171d) 0%, var(--casino-background, #08090d) 48%, #050609 100%);
+    background: radial-gradient(circle at 82% 10%, var(--casino-primary-soft, rgba(125, 23, 27, 0.38)), transparent 34%), linear-gradient(180deg, var(--casino-surface, #17171d) 0%, var(--casino-background, #08090d) 48%, #050609 100%);
     color: #fff;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
     opacity: 0;
@@ -3259,7 +3285,7 @@ body {
 body.casino-flow #withdrawBtn { display: none !important; }
 body.casino-flow #bottomControls { height: 50px; gap: 0; }
 body.casino-flow #preloader {
-    background: radial-gradient(circle at 50% 42%, rgba(123, 24, 28, 0.5), transparent 34%), linear-gradient(180deg, #17171c 0%, #07080b 100%) !important;
+    background: radial-gradient(circle at 50% 42%, var(--casino-primary-glow, rgba(125, 23, 27, 0.58)), transparent 34%), linear-gradient(180deg, var(--casino-surface, #17171c) 0%, var(--casino-background, #07080b) 100%) !important;
 }
 body.casino-flow #preloaderLogo { width: min(84vw, 360px); filter: drop-shadow(0 7px 8px rgba(0, 0, 0, 0.42)); }
 body.casino-flow #preloaderBar { width: min(58vw, 230px); height: 7px; border: 1px solid rgba(255, 194, 35, 0.62); }

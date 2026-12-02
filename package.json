@@ -6,6 +6,7 @@
     "scripts": {
         "dev": "vite",
         "build": "node build.mjs",
+        "build:constructor": "node build-constructor.mjs",
         "single": "node single.mjs",
         "unity": "node unity.mjs",
         "snapchat": "node snapchat.mjs",

@@ -17,6 +17,7 @@
             <button id="importProject" class="ghost" type="button">Импорт JSON</button>
             <button id="exportProject" class="ghost" type="button">Экспорт JSON</button>
             <button id="openActor" class="primary" type="button">Открыть сценарий</button>
+            <button id="buildScenario" class="primary" type="button">Собрать сценарий</button>
             <input id="projectFile" type="file" accept="application/json" hidden>
         </div>
     </header>
@@ -34,7 +35,6 @@
             <div class="editorSection active" data-editor-panel="scenario">
                 <h2>Игра и суммы</h2>
                 <label>Название казино<input data-path="meta.casinoName"></label>
-                <label>Название игры<input data-path="meta.gameName"></label>
                 <div class="fieldGrid">
                     <label>Валюта<input data-path="money.currency" maxlength="6"></label>
                     <label>Старт<input data-path="money.startBalance" type="number"></label>
@@ -93,7 +93,7 @@
                 <h2>Заменяемые изображения</h2>
                 <p>Файл сохраняется внутри проекта как data URL. Для теста можно использовать PNG, WebP или JPG.</p>
                 <div id="assetFields"></div>
-                <button id="resetProject" class="wide danger" type="button">Сбросить тестовый проект</button>
+                <button id="resetProject" class="wide danger" type="button">Восстановить исходный шаблон</button>
             </div>
         </aside>
 

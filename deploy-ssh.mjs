@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, renameSync, readFileSync } from "node:fs";
-import { buildSingle } from "./single.mjs";
+import { existsSync, readFileSync } from "node:fs";
+import { buildConstructor } from "./build-constructor.mjs";
 import { secureSshKey } from "./ssh-key-permissions.mjs";
 
 loadLocalEnv();
@@ -26,8 +26,7 @@ const remoteTemp = `/tmp/playeble-local-${Date.now()}`;
 const remoteTarget = `${targetRoot}/${safeBranch}`;
 
 if (dryRun) {
-    console.log("Would build dist/index.single.html.");
-    console.log("Would publish dist/index.single.html as dist/index.html.");
+    console.log("Would build the hosted constructor and its scenario template.");
     console.log(keyPath ? `Would authenticate with SSH key ${keyPath}.` : "Would authenticate with SSH key agent or password.");
     console.log(`Would upload dist to ${remote}:${remoteTemp}`);
     console.log(`Would publish ${remoteTemp} to ${remoteTarget}`);
@@ -39,8 +38,7 @@ if (!user) {
     fail("Set VPS_USER in .env.local or in the terminal environment.");
 }
 
-await buildSingle();
-renameSync("dist/index.single.html", "dist/index.html");
+await buildConstructor();
 
 runRemote(`rm -rf ${quote(remoteTemp)} && mkdir -p ${quote(remoteTemp)}`);
 runUpload();
