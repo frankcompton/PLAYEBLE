@@ -951,6 +951,271 @@ body {
     to { transform: rotate(360deg); }
 }
 
+/* === CONSTRUCTOR: EDITABLE NOTIFICATION + BANK TEMPLATE === */
+.projectPush,
+#projectBankScreen {
+    display: none;
+}
+
+.has-constructor-project #paymentPush .legacyPaymentPush {
+    display: none;
+}
+
+.has-constructor-project #paymentPush {
+    overflow: visible;
+    border-radius: 21px;
+    background: rgba(238, 238, 241, 0.97);
+    color: #101012;
+    text-align: left;
+    box-shadow: 0 9px 28px rgba(0, 0, 0, 0.34);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+}
+
+.has-constructor-project .projectPush {
+    display: grid;
+    gap: 3px;
+    width: 100%;
+    padding: 10px 15px 14px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
+
+.projectPushHeader {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #626267;
+    font-size: clamp(11px, 3.2vw, 15px);
+    font-weight: 500;
+}
+
+.projectPushHeader strong {
+    font-weight: 500;
+}
+
+.projectPushHeader > span:last-child {
+    margin-left: auto;
+}
+
+.projectPushIcon {
+    width: 25px;
+    height: 25px;
+    display: grid;
+    place-items: center;
+    border-radius: 7px;
+    background: #20d956;
+    color: #fff;
+    font-size: 11px;
+}
+
+.projectPush > strong {
+    margin-top: 5px;
+    font-size: clamp(17px, 5vw, 24px);
+    line-height: 1.08;
+}
+
+.projectPush > span:last-child {
+    font-size: clamp(15px, 4.4vw, 21px);
+    line-height: 1.12;
+}
+
+.has-constructor-project #bankScreen {
+    display: none;
+}
+
+.has-constructor-project #projectBankScreen {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: block;
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.3s cubic-bezier(0.2, 0.72, 0.3, 1);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
+
+.projectBankLoading,
+.projectBankApp {
+    position: absolute;
+    inset: 0;
+}
+
+.projectBankLoading {
+    display: none;
+    place-items: center;
+    align-content: center;
+    gap: 18px;
+    background: #ffdf00;
+    color: #111;
+}
+
+.projectBankLoading span {
+    width: 56px;
+    height: 56px;
+    border: 7px solid rgba(0, 0, 0, 0.2);
+    border-top-color: #111;
+    border-radius: 50%;
+    animation: bankRefreshSpin 0.75s linear infinite;
+}
+
+.projectBankLoading strong {
+    font-size: 24px;
+}
+
+.has-constructor-project #bankScene.loading .projectBankLoading {
+    display: grid;
+}
+
+.projectBankApp {
+    display: none;
+    flex-direction: column;
+    padding: max(45px, env(safe-area-inset-top)) 0 max(36px, env(safe-area-inset-bottom));
+    overflow: hidden;
+    background: #fff;
+    color: #111;
+}
+
+.has-constructor-project #bankScene.ready .projectBankApp,
+.has-constructor-project #bankScene.updated .projectBankApp {
+    display: flex;
+}
+
+.projectBankApp > header {
+    padding: 9px 22px 5px;
+    display: grid;
+    grid-template-columns: 46px 1fr 46px;
+    align-items: center;
+    gap: 12px;
+    font-size: 25px;
+}
+
+.projectBankApp > header strong {
+    font-size: 30px;
+}
+
+.projectBankAvatar {
+    width: 45px;
+    height: 45px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #073a3c;
+    color: #fff;
+}
+
+.projectBankApp main {
+    padding-top: 26px;
+}
+
+.projectBankAccount {
+    min-height: 250px;
+    padding: 24px 24px 32px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 18px;
+    border-bottom: 1px solid #d7d7d7;
+}
+
+.projectBankAccount > div:first-child,
+.projectBankBalance {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.projectBankAccount > div:first-child strong {
+    font-size: 25px;
+}
+
+.projectBankAccount > div:first-child span,
+.projectBankBalance small {
+    color: #777;
+    font-size: 16px;
+}
+
+.projectBankBalance {
+    align-items: flex-end;
+    text-align: right;
+}
+
+.projectBankBalance strong {
+    font-size: 25px;
+}
+
+#projectBankAfter {
+    display: none;
+}
+
+#projectBankTotalAfter {
+    display: none;
+}
+
+#bankScene.updated #projectBankBefore {
+    display: none;
+}
+
+#bankScene.updated #projectBankAfter {
+    display: block;
+}
+
+#bankScene.updated #projectBankTotalBefore {
+    display: none;
+}
+
+#bankScene.updated #projectBankTotalAfter {
+    display: block;
+}
+
+.projectBankTotal {
+    padding: 19px 24px;
+    display: flex;
+    justify-content: space-between;
+    background: #ffe600;
+    font-size: 26px;
+}
+
+.projectBankTransaction {
+    margin: 30px 20px;
+    padding: 18px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+}
+
+#bankScene.updated .projectBankTransaction {
+    display: flex;
+}
+
+.projectBankTransaction > div {
+    display: grid;
+    gap: 5px;
+}
+
+.projectBankTransaction span {
+    color: #777;
+}
+
+.projectBankTransaction > strong {
+    color: #178153;
+}
+
+.projectBankApp > nav {
+    margin-top: auto;
+    min-height: 67px;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    border-top: 1px solid #ddd;
+    background: #fafafa;
+    color: #333;
+}
+
+.has-constructor-project #bankScene.pulling #projectBankScreen {
+    transition: none;
+}
+
 /* === GAME SCALER ADAPTIVE SYSTEM === */
 
 html,
@@ -2556,7 +2821,7 @@ body {
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background: radial-gradient(circle at 82% 10%, rgba(132, 25, 30, 0.3), transparent 34%), linear-gradient(180deg, #17171d 0%, #08090d 42%, #050609 100%);
+    background: radial-gradient(circle at 82% 10%, color-mix(in srgb, var(--casino-primary, #7d171b) 38%, transparent), transparent 34%), linear-gradient(180deg, var(--casino-surface, #17171d) 0%, var(--casino-background, #08090d) 48%, #050609 100%);
     color: #fff;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
     opacity: 0;
@@ -2656,8 +2921,8 @@ body {
     align-items: center;
     gap: 10px;
     flex: 0 0 auto;
-    border-bottom: 1px solid rgba(255, 195, 43, 0.26);
-    background: linear-gradient(180deg, #7d171b 0%, #4f0e13 100%);
+    border-bottom: 1px solid color-mix(in srgb, var(--casino-accent, #ffc32c) 32%, transparent);
+    background: linear-gradient(180deg, var(--casino-primary, #7d171b) 0%, var(--casino-primary-dark, #4f0e13) 100%);
     box-shadow: 0 7px 22px rgba(0, 0, 0, 0.42);
     z-index: 5;
 }
@@ -2781,7 +3046,7 @@ body {
     border: 1px solid rgba(255, 202, 44, 0.54);
     border-radius: 4px;
     background: rgba(14, 14, 18, 0.78);
-    color: #ffbd23;
+    color: var(--casino-accent, #ffbd23);
     font-size: 9px;
     font-weight: 900;
 }
@@ -2797,7 +3062,7 @@ body {
 
 .casinoHeroCopy > span {
     margin-top: 5px;
-    color: #ffd45a;
+    color: var(--casino-accent, #ffd45a);
     font-size: 16px;
     font-weight: 900;
 }
@@ -2806,7 +3071,7 @@ body {
     min-width: 120px;
     margin-top: 12px;
     padding: 9px 16px;
-    border: 2px solid #ffc52c;
+    border: 2px solid var(--casino-accent, #ffc52c);
     border-radius: 5px;
     background: linear-gradient(#ffbd28, #e46b05);
     color: #270c00;
@@ -2858,15 +3123,15 @@ body {
 }
 
 .casinoCategories button.active {
-    border-color: #ffc633;
-    color: #ffca39;
-    box-shadow: inset 0 -2px #ffc633;
+    border-color: var(--casino-accent, #ffc633);
+    color: var(--casino-accent, #ffca39);
+    box-shadow: inset 0 -2px var(--casino-accent, #ffc633);
 }
 
 .casinoGamesSection { margin-top: 14px; }
 .casinoSectionHeading { margin-bottom: 9px; display: flex; align-items: center; justify-content: space-between; }
 .casinoSectionHeading h2 { margin: 0; font-family: "Arial Black", Impact, sans-serif; font-size: 18px; letter-spacing: 0.2px; }
-.casinoSectionHeading span { color: #f7bd2c; font-size: 11px; font-weight: 900; }
+.casinoSectionHeading span { color: var(--casino-accent, #f7bd2c); font-size: 11px; font-weight: 900; }
 .casinoGameGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
 
 .casinoGameCard {
@@ -2880,7 +3145,7 @@ body {
     overflow: hidden;
     border: 1px solid #333641;
     border-radius: 7px;
-    background: #17181e;
+    background: var(--casino-surface, #17181e);
     color: #fff;
     text-align: left;
     box-shadow: 0 6px 15px rgba(0, 0, 0, 0.28);
@@ -2966,7 +3231,7 @@ body {
 }
 
 .casinoBottomNav button > span { color: inherit; font-size: 21px; line-height: 1; }
-.casinoBottomNav button.active { color: #ffc32c; }
+.casinoBottomNav button.active { color: var(--casino-accent, #ffc32c); }
 
 #gameExitButton {
     position: absolute;

@@ -48,10 +48,10 @@
         <div id="casinoLobbyScroll">
             <section class="casinoHero" aria-label="Welcome offer">
                 <div class="casinoHeroCopy">
-                    <small>WINTINO WELCOME BONUS</small>
-                    <strong>125% UP TO<br>A$ 1,333</strong>
-                    <span>+ 250 FREE SPINS</span>
-                    <button type="button" tabindex="-1">JOIN NOW</button>
+                    <small id="casinoHeroEyebrow">WINTINO WELCOME BONUS</small>
+                    <strong id="casinoHeroTitle">125% UP TO<br>A$ 1,333</strong>
+                    <span id="casinoHeroSubtitle">+ 250 FREE SPINS</span>
+                    <button id="casinoHeroButton" type="button" tabindex="-1">JOIN NOW</button>
                 </div>
                 <div class="casinoHeroCoins" aria-hidden="true">
                     <img src="assets/symbols/coin.webp" alt="">
@@ -212,7 +212,7 @@
                 <div class="withdrawalBlock amount-block">
                     <label for="withdrawalAmount">Amount</label>
                     <div class="withdrawalAmountField">
-                        <span>A$</span>
+                        <span id="withdrawalCurrency">A$</span>
                         <input id="withdrawalAmount" type="text" inputmode="decimal" autocomplete="off" aria-label="Withdrawal amount">
                         <button id="withdrawalMaxBtn" type="button">MAX</button>
                     </div>
@@ -224,7 +224,7 @@
                         </div>
                         <div>
                             <span>Bonus money</span>
-                            <strong>A$ 0</strong>
+                            <strong id="withdrawalBonus">A$ 0</strong>
                         </div>
                     </div>
                 </div>
@@ -240,8 +240,13 @@
         </div>
     </section>
 
-    <button id="paymentPush" type="button" aria-label="Open CommBank notification">
-        <img src="assets/payment-push.webp" alt="CommBank credit notification">
+    <button id="paymentPush" type="button" aria-label="Open bank notification">
+        <img class="legacyPaymentPush" src="assets/payment-push.webp" alt="CommBank credit notification">
+        <span class="projectPush">
+            <span class="projectPushHeader"><span class="projectPushIcon">●</span><strong id="projectPushApp">MESSAGES</strong><span id="projectPushTime">now</span></span>
+            <strong id="projectPushSender">CommBank</strong>
+            <span id="projectPushMessage">Credit of AUD 11,525.00 to account *2994 on 17 Oct.</span>
+        </span>
     </button>
 
     <section id="bankScene" aria-label="CommBank">
@@ -249,6 +254,24 @@
             <span></span>
         </div>
         <img id="bankScreen" src="assets/bank-loading.webp" alt="CommBank loading">
+        <div id="projectBankScreen">
+            <div class="projectBankLoading"><span></span><strong id="projectBankName">CommBank</strong></div>
+            <div class="projectBankApp">
+                <header><span class="projectBankAvatar">●</span><strong>Accounts</strong><span>⚙</span></header>
+                <main>
+                    <section class="projectBankAccount">
+                        <div><strong id="projectBankAccountName">Smart Access</strong><span id="projectBankAccountNumber">062-000 1724 2994</span></div>
+                        <div class="projectBankBalance"><small>Available</small><strong id="projectBankBefore">A$ 0</strong><strong id="projectBankAfter">A$ 11,525</strong></div>
+                    </section>
+                    <section class="projectBankTotal"><span>Total</span><strong id="projectBankTotalBefore">A$ 0</strong><strong id="projectBankTotalAfter">A$ 11,525</strong></section>
+                    <section class="projectBankTransaction">
+                        <div><strong id="projectBankTransactionLabel">Cash deposit</strong><span id="projectBankTransactionDate">17 Oct</span></div>
+                        <strong id="projectBankTransactionAmount">+A$ 11,525</strong>
+                    </section>
+                </main>
+                <nav><span>◇</span><span>Accounts</span><span>↻</span><span>Pay</span></nav>
+            </div>
+        </div>
     </section>
 
     <div id="overlay"></div>

@@ -368,7 +368,7 @@ function renderWithdrawalCard() {
 function renderWithdrawalQuickAmounts() {
     const amounts = gameConfig.withdrawal?.quickAmounts || [50, 100, 200, 500];
     withdrawalQuickAmounts.innerHTML = amounts.map((amount) => `
-        <button type="button" data-amount="${amount}">A$ ${formatWithdrawalValue(amount)}</button>
+        <button type="button" data-amount="${amount}">${gameConfig.balance.currency} ${formatWithdrawalValue(amount)}</button>
     `).join("");
 }
 
@@ -460,6 +460,10 @@ async function openBankFromPush() {
 function setBankPullDistance(distance) {
     bankDragDistance = Math.max(0, Math.min(120, distance));
     bankScreen.style.transform = `translate3d(0, ${bankDragDistance * 0.48}px, 0)`;
+    const projectBankScreen = document.getElementById("projectBankScreen");
+    if (projectBankScreen) {
+        projectBankScreen.style.transform = `translate3d(0, ${bankDragDistance * 0.48}px, 0)`;
+    }
     bankRefreshIndicator.style.setProperty("--pull-progress", Math.min(1, bankDragDistance / 72));
     bankRefreshIndicator.style.transform = `translate3d(-50%, ${Math.min(54, bankDragDistance * 0.52) - 26}px, 0)`;
 }
@@ -502,6 +506,10 @@ async function finishBankPull(event) {
     bankState = "refreshing";
     addClasses(bankScene, "refreshing");
     bankScreen.style.transform = "translate3d(0, 34px, 0)";
+    const projectBankScreen = document.getElementById("projectBankScreen");
+    if (projectBankScreen) {
+        projectBankScreen.style.transform = "translate3d(0, 34px, 0)";
+    }
     bankRefreshIndicator.style.transform = "translate3d(-50%, 12px, 0)";
 
     await wait(850);
@@ -511,6 +519,9 @@ async function finishBankPull(event) {
 
     await wait(180);
     bankScreen.style.transform = "translate3d(0, 0, 0)";
+    if (projectBankScreen) {
+        projectBankScreen.style.transform = "translate3d(0, 0, 0)";
+    }
     bankRefreshIndicator.style.setProperty("--pull-progress", 0);
     bankRefreshIndicator.style.transform = "translate3d(-50%, -40px, 0)";
     removeClasses(bankScene, "refreshing");

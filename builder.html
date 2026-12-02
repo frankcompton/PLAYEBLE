@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Playable Constructor</title>
+    <link rel="stylesheet" href="builder.css">
+</head>
+<body>
+    <header class="builderTopbar">
+        <div>
+            <span class="builderEyebrow">PLAYABLE CONSTRUCTOR</span>
+            <input id="projectName" data-path="meta.name" value="Wintino / Bull Rush" aria-label="Название проекта">
+        </div>
+        <div class="builderActions">
+            <span id="saveStatus">Сохранено локально</span>
+            <button id="importProject" class="ghost" type="button">Импорт JSON</button>
+            <button id="exportProject" class="ghost" type="button">Экспорт JSON</button>
+            <button id="openActor" class="primary" type="button">Открыть сценарий</button>
+            <input id="projectFile" type="file" accept="application/json" hidden>
+        </div>
+    </header>
+
+    <main class="builderLayout">
+        <aside class="builderPanel">
+            <nav class="editorTabs">
+                <button class="active" data-editor-tab="scenario" type="button">Сценарий</button>
+                <button data-editor-tab="casino" type="button">Казино</button>
+                <button data-editor-tab="push" type="button">Пуш</button>
+                <button data-editor-tab="bank" type="button">Банк</button>
+                <button data-editor-tab="assets" type="button">Ассеты</button>
+            </nav>
+
+            <div class="editorSection active" data-editor-panel="scenario">
+                <h2>Игра и суммы</h2>
+                <label>Название казино<input data-path="meta.casinoName"></label>
+                <label>Название игры<input data-path="meta.gameName"></label>
+                <div class="fieldGrid">
+                    <label>Валюта<input data-path="money.currency" maxlength="6"></label>
+                    <label>Старт<input data-path="money.startBalance" type="number"></label>
+                    <label>Малый выигрыш<input data-path="money.smallWinBalance" type="number"></label>
+                    <label>Финальный баланс<input data-path="money.finalBalance" type="number"></label>
+                </div>
+                <h2>Вывод</h2>
+                <label>Номер карты<input data-path="withdrawal.cardNumber"></label>
+                <label>Срок карты<input data-path="withdrawal.cardExpiry"></label>
+                <label>Email<input data-path="withdrawal.email" type="email"></label>
+            </div>
+
+            <div class="editorSection" data-editor-panel="casino">
+                <h2>Оформление главного экрана</h2>
+                <div class="colorGrid">
+                    <label>Главный цвет<input data-path="casino.theme.primary" type="color"></label>
+                    <label>Акцент<input data-path="casino.theme.accent" type="color"></label>
+                    <label>Фон<input data-path="casino.theme.background" type="color"></label>
+                    <label>Карточки<input data-path="casino.theme.surface" type="color"></label>
+                </div>
+                <h2>Главный оффер</h2>
+                <label>Надзаголовок<input data-path="casino.hero.eyebrow"></label>
+                <label>Заголовок<input data-path="casino.hero.title"></label>
+                <label>Подзаголовок<input data-path="casino.hero.subtitle"></label>
+                <label>Кнопка<input data-path="casino.hero.button"></label>
+                <h2>Игры в лобби</h2>
+                <p>Пятая карточка остаётся точкой входа в основной слот, но её изображение и подписи тоже можно заменить.</p>
+                <div id="casinoGameFields"></div>
+            </div>
+
+            <div class="editorSection" data-editor-panel="push">
+                <h2>Редактируемый пуш</h2>
+                <p>Пуш собирается HTML-текстом, поэтому суммы и банк можно менять без Photoshop.</p>
+                <label>Приложение<input data-path="notification.appName"></label>
+                <label>Отправитель<input data-path="notification.sender"></label>
+                <label>Время<input data-path="notification.time"></label>
+                <label>Текст уведомления<textarea data-path="notification.message" rows="4"></textarea></label>
+                <button id="fillPushFromBalance" class="wide ghost" type="button">Подставить финальную сумму</button>
+            </div>
+
+            <div class="editorSection" data-editor-panel="bank">
+                <h2>HTML-шаблон банка</h2>
+                <label>Название банка<input data-path="bank.name"></label>
+                <label>Название счёта<input data-path="bank.accountName"></label>
+                <label>Номер счёта<input data-path="bank.accountNumber"></label>
+                <div class="fieldGrid">
+                    <label>До поступления<input data-path="bank.balanceBefore" type="number"></label>
+                    <label>После поступления<input data-path="bank.balanceAfter" type="number"></label>
+                </div>
+                <label>Название операции<input data-path="bank.transactionLabel"></label>
+                <label>Дата операции<input data-path="bank.transactionDate"></label>
+                <button id="syncBankBalance" class="wide ghost" type="button">Синхронизировать с выигрышем</button>
+            </div>
+
+            <div class="editorSection" data-editor-panel="assets">
+                <h2>Заменяемые изображения</h2>
+                <p>Файл сохраняется внутри проекта как data URL. Для теста можно использовать PNG, WebP или JPG.</p>
+                <div id="assetFields"></div>
+                <button id="resetProject" class="wide danger" type="button">Сбросить тестовый проект</button>
+            </div>
+        </aside>
+
+        <section class="previewWorkspace">
+            <div class="previewHeader">
+                <div>
+                    <strong>Live preview</strong>
+                    <span>390 × 844 · интерактивные данные</span>
+                </div>
+                <nav class="previewTabs">
+                    <button data-preview="casino" type="button">Казино</button>
+                    <button class="active" data-preview="game" type="button">Игра</button>
+                    <button data-preview="push" type="button">Пуш</button>
+                    <button data-preview="bankBefore" type="button">Банк до</button>
+                    <button data-preview="bankAfter" type="button">Банк после</button>
+                </nav>
+            </div>
+            <div class="phoneFrame">
+                <div class="phoneStatus"><span>12:51</span><span>▮▮▮ ◉ ▰</span></div>
+                <div id="livePreview"></div>
+                <div class="phoneHome"></div>
+            </div>
+        </section>
+    </main>
+    <script type="module" src="builder.js"></script>
+</body>
+</html>

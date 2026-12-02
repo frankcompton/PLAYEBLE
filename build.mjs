@@ -36,6 +36,13 @@ async function main() {
         );
 
     await writeFile(path.join(distDir, "index.html"), htmlOutput, "utf8");
+
+    await Promise.all([
+        cp(path.join(rootDir, "builder.html"), path.join(distDir, "builder.html")),
+        cp(path.join(rootDir, "builder.css"), path.join(distDir, "builder.css")),
+        cp(path.join(rootDir, "builder.js"), path.join(distDir, "builder.js")),
+        cp(path.join(rootDir, "project-schema.js"), path.join(distDir, "project-schema.js"))
+    ]);
 }
 
 main().catch((error) => {
