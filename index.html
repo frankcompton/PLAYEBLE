@@ -254,21 +254,16 @@
         </div>
         <img id="bankScreen" src="assets/bank-loading.webp" alt="CommBank loading">
         <div id="projectBankScreen">
-            <div class="projectBankLoading"><span></span><strong id="projectBankName">CommBank</strong></div>
+            <div class="projectBankLoading"><img id="projectBankLoadingImage" src="assets/au-loading.png" alt="CommBank loading"></div>
             <div class="projectBankApp">
-                <header><span class="projectBankAvatar">●</span><strong>Accounts</strong><span>⚙</span></header>
-                <main>
-                    <section class="projectBankAccount">
-                        <div><strong id="projectBankAccountName">Smart Access</strong><span id="projectBankAccountNumber">062-000 1724 2994</span></div>
-                        <div class="projectBankBalance"><small>Available</small><strong id="projectBankBefore">A$ 0</strong><strong id="projectBankAfter">A$ 11,525</strong></div>
-                    </section>
-                    <section class="projectBankTotal"><span>Total</span><strong id="projectBankTotalBefore">A$ 0</strong><strong id="projectBankTotalAfter">A$ 11,525</strong></section>
-                    <section class="projectBankTransaction">
-                        <div><strong id="projectBankTransactionLabel">Cash deposit</strong><span id="projectBankTransactionDate">17 Oct</span></div>
-                        <strong id="projectBankTransactionAmount">+A$ 11,525</strong>
-                    </section>
-                </main>
-                <nav><span>◇</span><span>Accounts</span><span>↻</span><span>Pay</span></nav>
+                <img id="projectBankAccountImage" src="assets/au-guide.png" alt="CommBank accounts">
+                <div class="projectBankFields">
+                    <span class="projectBankValue projectBankAvailable"><i id="projectBankAvailableBefore">$0.00</i><i id="projectBankAvailableAfter">$11,525.00</i></span>
+                    <span class="projectBankValue projectBankBalanceValue"><i id="projectBankBefore">$0.00</i><i id="projectBankAfter">$11,525.00</i></span>
+                    <strong class="projectBankValue projectBankTotalValue"><i id="projectBankTotalBefore">$0.00</i><i id="projectBankTotalAfter">$11,525.00</i></strong>
+                    <span class="projectBankValue projectBankCreditsValue"><i id="projectBankCreditsBefore">$0.00</i><i id="projectBankCreditsAfter">$11,525.00</i></span>
+                    <strong id="projectBankUSCreditCard">$0.00</strong>
+                </div>
             </div>
         </div>
     </section>

@@ -42,6 +42,7 @@ function applyProjectToConfig(value) {
 
 function applyProjectToDocument(value) {
     document.documentElement.classList.add("has-constructor-project");
+    document.documentElement.dataset.bankTemplate = value.bank.template || "commbank-au";
     document.title = value.meta.casinoName;
 
     const theme = value.casino.theme;
@@ -67,10 +68,16 @@ function applyProjectToDocument(value) {
     setText("projectBankName", value.bank.name);
     setText("projectBankAccountName", value.bank.accountName);
     setText("projectBankAccountNumber", value.bank.accountNumber);
-    setText("projectBankBefore", formatMoney(value.bank.balanceBefore, value.money.currency));
-    setText("projectBankAfter", formatMoney(value.bank.balanceAfter, value.money.currency));
-    setText("projectBankTotalBefore", formatMoney(value.bank.balanceBefore, value.money.currency));
-    setText("projectBankTotalAfter", formatMoney(value.bank.balanceAfter, value.money.currency));
+    const bankCurrency = value.bank.currencySymbol || value.money.currency;
+    setText("projectBankAvailableBefore", formatBankMoney(value.bank.balanceBefore, bankCurrency));
+    setText("projectBankAvailableAfter", formatBankMoney(value.bank.balanceAfter, bankCurrency));
+    setText("projectBankBefore", formatBankMoney(value.bank.balanceBefore, bankCurrency));
+    setText("projectBankAfter", formatBankMoney(value.bank.balanceAfter, bankCurrency));
+    setText("projectBankTotalBefore", formatBankMoney(value.bank.balanceBefore, bankCurrency));
+    setText("projectBankTotalAfter", formatBankMoney(value.bank.balanceAfter, bankCurrency));
+    setText("projectBankCreditsBefore", formatBankMoney(value.bank.balanceBefore, bankCurrency));
+    setText("projectBankCreditsAfter", formatBankMoney(value.bank.balanceAfter, bankCurrency));
+    setText("projectBankUSCreditCard", formatBankMoney(value.bank.creditCardBalance, bankCurrency));
     setText("projectBankTransactionLabel", value.bank.transactionLabel);
     setText("projectBankTransactionDate", value.bank.transactionDate);
     setText("projectBankTransactionAmount", `+${formatMoney(value.bank.balanceAfter - value.bank.balanceBefore, value.money.currency)}`);
@@ -79,6 +86,8 @@ function applyProjectToDocument(value) {
     setImageBySelector(".casinoHeaderLogo", value.assets.casinoLogo);
     setImageBySelector("#withdrawalCardPanel img", value.assets.cards);
     setImage("projectPushIcon", value.assets.notificationIcon);
+    setImage("projectBankLoadingImage", value.assets.bankLoading);
+    setImage("projectBankAccountImage", value.assets.bankAccount);
     renderCasinoGames(value.casino.games);
 }
 
@@ -125,6 +134,10 @@ function number(value) {
 
 function formatMoney(value, currency) {
     return `${currency} ${new Intl.NumberFormat("en-AU", { maximumFractionDigits: 2 }).format(number(value))}`;
+}
+
+function formatBankMoney(value, currency) {
+    return `${currency}${new Intl.NumberFormat("en-AU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(number(value))}`;
 }
 
 function shadeHex(hex, amount) {

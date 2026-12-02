@@ -14,6 +14,7 @@ const ASSET_OPTIONS = [
     ["assets.preloader", "Прелоадер"], ["assets.casinoLogo", "Логотип казино"],
     ["assets.gameLogo", "Логотип игры"], ["assets.background", "Фон игры"], ["assets.slotFrame", "Рамка слота"],
     ["assets.bill", "Купюра"], ["assets.cards", "Visa / Mastercard"], ["assets.notificationIcon", "Иконка пуша"],
+    ["assets.bankLoading", "Банк: загрузочный экран"], ["assets.bankAccount", "Банк: экран счетов"],
     ["casino.games.0.image", "Игра: Coin Strike"], ["casino.games.1.image", "Игра: Joker's Jewels"],
     ["casino.games.2.image", "Игра: Gates of Olympus"], ["casino.games.3.image", "Игра: Sugar Rush"],
     ["casino.games.4.image", "Игра: Bull Rush"], ["casino.games.5.image", "Игра: Coin Volcano 2"],
@@ -23,17 +24,39 @@ const ASSET_OPTIONS = [
     ["assets.symbols.s7", "Символ 7"], ["assets.symbols.coin", "Символ малого выигрыша"], ["assets.symbols.bonus", "Символ джекпота"]
 ];
 
+const BANK_TEMPLATES = {
+    "commbank-au": {
+        name: "CommBank",
+        currencySymbol: "$",
+        loading: "assets/au-loading.png",
+        account: "assets/au-guide.png"
+    },
+    "bankofamerica-us": {
+        name: "Bank of America",
+        currencySymbol: "$",
+        loading: "assets/us-loading.png",
+        account: "assets/us-guide.png"
+    }
+};
+
 renderAssetFields();
 renderCasinoGameFields();
 normalizeFlow();
 fillInputs();
 renderFlowSummary();
+renderBankTemplateControls();
 renderPreview();
 
 document.addEventListener("input", (event) => {
     const path = event.target.dataset.path;
     if (!path) return;
     setPath(project, path, event.target.type === "number" ? Number(event.target.value) : event.target.value);
+    if (path === "bank.template") {
+        applyBankTemplate(event.target.value);
+        fillInputs();
+        renderAssetFields();
+        renderBankTemplateControls();
+    }
     if (path.startsWith("flow.")) {
         normalizeFlow();
         fillInputs();
@@ -117,6 +140,7 @@ projectFile.addEventListener("change", async () => {
         saveNow();
         fillInputs();
         renderFlowSummary();
+        renderBankTemplateControls();
         renderAssetFields();
         renderCasinoGameFields();
         renderPreview();
@@ -253,6 +277,22 @@ function normalizeFlow() {
     }
 }
 
+function applyBankTemplate(templateId) {
+    const template = BANK_TEMPLATES[templateId];
+    if (!template) return;
+    project.bank.name = template.name;
+    project.bank.currencySymbol = template.currencySymbol;
+    project.assets.bankLoading = template.loading;
+    project.assets.bankAccount = template.account;
+}
+
+function renderBankTemplateControls() {
+    const creditCardField = document.getElementById("bankCreditCardField");
+    if (creditCardField) {
+        creditCardField.classList.toggle("is-hidden", project.bank.template !== "bankofamerica-us");
+    }
+}
+
 function renderFlowSummary() {
     const summary = document.getElementById("flowSummary");
     const withdrawField = document.getElementById("withdrawActionField");
@@ -279,6 +319,7 @@ function saveAndRefresh(fill = false) {
     if (fill) renderAssetFields();
     if (fill) renderCasinoGameFields();
     renderFlowSummary();
+    renderBankTemplateControls();
     renderPreview();
 }
 
@@ -343,7 +384,15 @@ function pushPreview() {
 
 function bankPreview(after) {
     const balance = after ? project.bank.balanceAfter : project.bank.balanceBefore;
-    return `<div class="pvBank"><div class="pvBankHeader"><i>●</i><span>⚙　⌕　?</span></div><h1>Accounts</h1><section class="pvAccount"><div><strong>${escapeHtml(project.bank.accountName)}</strong><span>${escapeHtml(project.bank.accountNumber)}</span><span>Available<br>Balance</span></div><div><span>•••</span><strong>${money(balance)}</strong><span>${money(balance)}</span></div></section><div class="pvTotal"><span>Total</span><strong>${money(balance)}</strong></div>${after ? `<section class="pvTransaction"><div><strong>${escapeHtml(project.bank.transactionLabel)}</strong><span>${escapeHtml(project.bank.transactionDate)}</span></div><strong>+${money(project.bank.balanceAfter - project.bank.balanceBefore)}</strong></section>` : ""}</div>`;
+    const bankMoney = formatBankMoney(balance);
+    const fields = project.bank.template === "bankofamerica-us"
+        ? `<strong class="pvBankUSBalance">${bankMoney}</strong><strong class="pvBankUSCreditCard">${formatBankMoney(project.bank.creditCardBalance)}</strong>`
+        : `<span class="pvBankAvailable">${bankMoney}</span><span class="pvBankBalance">${bankMoney}</span><strong class="pvBankTotalAmount">${bankMoney}</strong><span class="pvBankCredits">${bankMoney}</span>`;
+    return `<div class="pvBank pvBankImage pvBank-${escapeAttr(project.bank.template)}"><img src="${escapeAttr(project.assets.bankAccount)}" alt="">${fields}</div>`;
+}
+
+function formatBankMoney(value) {
+    return `${escapeHtml(project.bank.currencySymbol || project.money.currency)}${new Intl.NumberFormat("en-AU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(value) || 0)}`;
 }
 
 function money(value) {

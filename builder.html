@@ -103,16 +103,20 @@
             </div>
 
             <div class="editorSection" data-editor-panel="bank">
-                <h2>HTML-шаблон банка</h2>
-                <label>Название банка<input data-path="bank.name"></label>
-                <label>Название счёта<input data-path="bank.accountName"></label>
-                <label>Номер счёта<input data-path="bank.accountNumber"></label>
+                <h2>Шаблон банка</h2>
+                <label>Интерфейс банка
+                    <select data-path="bank.template">
+                        <option value="commbank-au">CommBank Australia</option>
+                        <option value="bankofamerica-us">Bank of America USA</option>
+                    </select>
+                </label>
+                <p>Название счёта и номер уже находятся в выбранном HUD. Редактируемые суммы отрисовываются поверх изображения.</p>
+                <label>Символ валюты в банке<input data-path="bank.currencySymbol"></label>
                 <div class="fieldGrid">
                     <label>До поступления<input data-path="bank.balanceBefore" type="number"></label>
                     <label>После поступления<input data-path="bank.balanceAfter" type="number"></label>
                 </div>
-                <label>Название операции<input data-path="bank.transactionLabel"></label>
-                <label>Дата операции<input data-path="bank.transactionDate"></label>
+                <label id="bankCreditCardField">Баланс кредитной карты<input data-path="bank.creditCardBalance" type="number"></label>
                 <button id="syncBankBalance" class="wide ghost" type="button">Синхронизировать с выигрышем</button>
             </div>
 

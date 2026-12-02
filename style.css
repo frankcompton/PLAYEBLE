@@ -1241,6 +1241,143 @@ body {
     transition: none;
 }
 
+/* Image-backed CommBank AU template. Dynamic values stay editable. */
+@font-face {
+    font-family: "CBA Beacon";
+    src: url("assets/CBABeaconSans-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "SF Pro Display Bank";
+    src: url("assets/SFPRODISPLAYBOLD.OTF") format("opentype");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "CBA Beacon";
+    src: url("assets/CBABeaconSans-Bold.ttf") format("truetype");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+.projectBankLoading,
+.projectBankApp {
+    padding: 0;
+    background: #fff;
+}
+
+.projectBankLoading img,
+.projectBankApp > img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+
+.projectBankFields {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    font-family: "CBA Beacon", Arial, sans-serif;
+    font-weight: 400;
+    color: #171717;
+}
+
+.projectBankFields > span,
+.projectBankFields > strong {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    background: transparent;
+    white-space: nowrap;
+}
+
+.projectBankValue {
+    left: 70%;
+    width: 26%;
+    height: 3.35%;
+    justify-content: flex-end;
+    text-align: right;
+    font-size: clamp(16px, 4.7vw, 24px);
+    font-style: normal;
+}
+
+.projectBankValue i {
+    width: 100%;
+    display: block;
+    font: inherit;
+    font-style: normal;
+    text-align: right;
+}
+
+.projectBankAvailable { top: 25.72%; }
+.projectBankBalanceValue { top: 29.3%; color: #69676a; }
+.projectBankTotalValue {
+    left: 60%;
+    top: 72.78%;
+    width: 36%;
+    height: 4.25%;
+    background: transparent !important;
+    font-size: clamp(20px, 5.7vw, 30px);
+    font-weight: 700;
+}
+.projectBankCreditsValue { top: 80.95%; }
+
+#projectBankAvailableAfter,
+#projectBankCreditsAfter { display: none; }
+
+#bankScene.updated #projectBankAvailableBefore,
+#bankScene.updated #projectBankCreditsBefore { display: none; }
+
+#bankScene.updated #projectBankAvailableAfter,
+#bankScene.updated #projectBankCreditsAfter { display: block; }
+
+.projectBankTransaction { display: none !important; }
+
+html[data-bank-template="bankofamerica-us"] .projectBankFields {
+    font-family: "SF Pro Display Bank", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 700;
+}
+
+html[data-bank-template="bankofamerica-us"] .projectBankAvailable {
+    left: 58%;
+    top: 55.45%;
+    width: 35%;
+    height: 3.8%;
+    color: #000;
+    font-size: clamp(18px, 5.3vw, 28px);
+    font-weight: 700;
+}
+
+html[data-bank-template="bankofamerica-us"] .projectBankBalanceValue,
+html[data-bank-template="bankofamerica-us"] .projectBankTotalValue,
+html[data-bank-template="bankofamerica-us"] .projectBankCreditsValue {
+    display: none;
+}
+
+#projectBankUSCreditCard { display: none; }
+
+html[data-bank-template="bankofamerica-us"] #projectBankUSCreditCard {
+    left: 68%;
+    top: 71.45%;
+    width: 25%;
+    height: 3.8%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    color: #000;
+    font-family: "SF Pro Display Bank", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: clamp(18px, 5.3vw, 28px);
+    font-weight: 700;
+    text-align: right;
+}
+
 /* === GAME SCALER ADAPTIVE SYSTEM === */
 
 html,

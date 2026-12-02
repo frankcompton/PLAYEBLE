@@ -56,11 +56,14 @@ export const DEFAULT_PROJECT = {
         message: "Credit of AUD 11,525.00 to account *2994 on 17 Oct."
     },
     bank: {
+        template: "commbank-au",
         name: "CommBank",
         accountName: "Smart Access",
         accountNumber: "062-000 1724 2994",
+        currencySymbol: "$",
         balanceBefore: 0,
         balanceAfter: 11525,
+        creditCardBalance: 0,
         transactionLabel: "Cash deposit",
         transactionDate: "17 Oct"
     },
@@ -74,6 +77,8 @@ export const DEFAULT_PROJECT = {
         bill: "assets/bill.webp",
         cards: "assets/cards.webp",
         notificationIcon: "assets/imessage.webp",
+        bankLoading: "assets/au-loading.png",
+        bankAccount: "assets/au-guide.png",
         symbols: {
             s1: "assets/symbols/cherry.webp",
             s2: "assets/symbols/lemon.webp",

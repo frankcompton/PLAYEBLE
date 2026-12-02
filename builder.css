@@ -1,6 +1,9 @@
 @font-face { font-family: "SF Pro Display Embedded"; src: url("assets/SF-Pro-Display-Light.otf") format("opentype"); font-style: normal; font-weight: 300; font-display: swap; }
 @font-face { font-family: "SF Pro Display Embedded"; src: url("assets/SFPRODISPLAYMEDIUM.OTF") format("opentype"); font-style: normal; font-weight: 500; font-display: swap; }
 @font-face { font-family: "SF Pro Display Embedded"; src: url("assets/SF-Pro-Display-Semibold.otf") format("opentype"); font-style: normal; font-weight: 600; font-display: swap; }
+@font-face { font-family: "CBA Beacon"; src: url("assets/CBABeaconSans-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "CBA Beacon"; src: url("assets/CBABeaconSans-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "SF Pro Display Bank"; src: url("assets/SFPRODISPLAYBOLD.OTF") format("opentype"); font-weight: 700; font-style: normal; font-display: swap; }
 :root { color-scheme: dark; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0a0c11; color: #f7f8fb; }
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 1080px; min-height: 100vh; background: radial-gradient(circle at 75% 0%, #27203a 0, transparent 34%), #090b10; }
@@ -31,6 +34,7 @@ input:focus, textarea:focus, select:focus { border-color: #7651ed; box-shadow: 0
 .flowSummary { margin: 14px 0 18px; padding: 11px 12px; border: 1px solid #303643; border-radius: 9px; background: #141821; color: #aeb5c5; font-size: 11px; line-height: 1.5; }
 .flowSummary strong { color: #fff; }
 #withdrawActionField.is-hidden { display: none; }
+#bankCreditCardField.is-hidden { display: none; }
 .fieldGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
 .colorGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
 .colorGrid input[type="color"] { height: 42px; padding: 4px; cursor: pointer; }
@@ -118,4 +122,14 @@ input:focus, textarea:focus, select:focus { border-color: #7651ed; box-shadow: 0
 .pvTransaction { margin-top: 35px; padding: 17px; display: flex; justify-content: space-between; border: 1px solid #ddd; border-radius: 10px; }
 .pvTransaction div { display: grid; gap: 5px; }
 .pvTransaction > strong { color: #168154; }
+.pvBankImage { padding: 0; overflow: hidden; font-family: "CBA Beacon", Arial, sans-serif; }
+.pvBankImage > img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.pvBankImage > span, .pvBankImage > strong { position: absolute; display: flex; align-items: center; background: transparent; white-space: nowrap; }
+.pvBankAvailable, .pvBankBalance, .pvBankCredits { left: 70%; width: 26%; height: 3.35%; justify-content: flex-end; text-align: right; font-size: 18px; }
+.pvBankAvailable { top: 25.72%; }
+.pvBankBalance { top: 29.3%; color: #69676a; }
+.pvBankTotalAmount { left: 60%; top: 72.78%; width: 36%; height: 4.25%; justify-content: flex-end; background: transparent !important; font-size: 22px; font-weight: 700; }
+.pvBankCredits { top: 80.95%; }
+.pvBankUSBalance { position: absolute; left: 58%; top: 55.45%; width: 35%; height: 3.8%; display: flex; align-items: center; justify-content: flex-end; background: transparent !important; color: #000; font-family: "SF Pro Display Bank", -apple-system, sans-serif; font-size: 21px; font-weight: 700; text-align: right; }
+.pvBankUSCreditCard { position: absolute; left: 68%; top: 71.45%; width: 25%; height: 3.8%; display: flex; align-items: center; justify-content: flex-end; background: transparent !important; color: #000; font-family: "SF Pro Display Bank", -apple-system, sans-serif; font-size: 21px; font-weight: 700; text-align: right; }
 @media (max-height: 950px) { .phoneFrame { transform: scale(.87); transform-origin: top center; margin-bottom: -110px; } }
