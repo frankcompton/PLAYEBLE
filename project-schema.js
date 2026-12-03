@@ -13,6 +13,9 @@ export const DEFAULT_PROJECT = {
         smallWinBalance: 300,
         finalBalance: 11525
     },
+    labels: {
+        spin: "SPIN"
+    },
     flow: {
         entry: "casino",
         afterWin: "casino",

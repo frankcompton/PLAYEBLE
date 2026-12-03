@@ -55,6 +55,8 @@ function applyProjectToDocument(value) {
     document.documentElement.style.setProperty("--casino-surface", theme.surface);
 
     setText("casinoBalanceText", formatMoney(value.money.startBalance, value.money.currency));
+    setText("spinText", value.labels.spin);
+    setTextBySelector("#tryAgainBtn span", value.labels.spin);
     setText("withdrawalCurrency", value.money.currency);
     setText("withdrawalBonus", formatMoney(0, value.money.currency));
     setText("casinoHeroEyebrow", value.casino.hero.eyebrow);
@@ -115,6 +117,11 @@ function renderCasinoGames(games) {
 
 function setText(id, text) {
     const element = document.getElementById(id);
+    if (element) element.textContent = text ?? "";
+}
+
+function setTextBySelector(selector, text) {
+    const element = document.querySelector(selector);
     if (element) element.textContent = text ?? "";
 }
 

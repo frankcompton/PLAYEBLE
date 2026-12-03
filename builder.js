@@ -84,17 +84,22 @@ document.querySelectorAll("[data-preview]").forEach((button) => {
 document.getElementById("openActor").addEventListener("click", async () => {
     saveNow();
     const popup = window.open("about:blank", "_blank");
-    if (popup) popup.document.body.innerHTML = "<p style='font:16px system-ui;padding:24px'>Собираю предпросмотр…</p>";
+
+    if (!popup) {
+        alert("Браузер заблокировал новое окно. Разрешите всплывающие окна для конструктора и попробуйте ещё раз.");
+        return;
+    }
+
+    popup.document.body.innerHTML = "<p style='font:16px system-ui;padding:24px'>Открываю сценарий…</p>";
 
     try {
-        const documentSource = await buildScenarioDocument();
-        const url = URL.createObjectURL(new Blob([documentSource], { type: "text/html" }));
-        if (popup) popup.location.replace(url);
-        else window.open(url, "_blank", "noopener");
-        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        // Transfer the current in-memory project to a regular same-host page.
+        // This avoids blob: module restrictions in Safari and works even when localStorage is full.
+        popup.name = `__PLAYABLE_PROJECT__:${JSON.stringify(project)}`;
+        popup.location.replace(await resolveScenarioTemplateUrl());
     } catch (error) {
-        if (popup) popup.close();
-        alert(error.message || "Не удалось собрать предпросмотр.");
+        popup.close();
+        alert(error.message || "Не удалось открыть сценарий.");
     }
 });
 
@@ -332,9 +337,15 @@ function queueSave() {
 
 function saveNow() {
     clearTimeout(saveTimer);
-    saveStoredProject(project);
-    status.textContent = "Сохранено локально";
-    status.style.color = "#71d99c";
+    try {
+        saveStoredProject(project);
+        status.textContent = "Сохранено локально";
+        status.style.color = "#71d99c";
+    } catch (error) {
+        console.warn("Could not persist constructor project", error);
+        status.textContent = "Открытие доступно · хранилище заполнено";
+        status.style.color = "#f2bd61";
+    }
 }
 
 function renderPreview() {
@@ -375,7 +386,24 @@ function casinoPreview() {
 
 function gamePreview() {
     const symbols = Object.values(project.assets.symbols).slice(0, 9);
-    return `<div class="pvGame" style="background-image:url('${escapeAttr(project.assets.background)}')"><img class="pvLogo" src="${escapeAttr(project.assets.gameLogo)}" alt=""><div class="pvBalance"><span>BALANCE</span><strong>${money(project.money.finalBalance)}</strong></div><div class="pvReels">${symbols.map((src) => `<img src="${escapeAttr(src)}" alt="">`).join("")}</div><div class="pvButton">SPIN</div></div>`;
+    return `<div class="pvGame" style="background-image:url('${escapeAttr(project.assets.background)}')"><img class="pvLogo" src="${escapeAttr(project.assets.gameLogo)}" alt=""><div class="pvBalance"><span>BALANCE</span><strong>${money(project.money.finalBalance)}</strong></div><div class="pvReels">${symbols.map((src) => `<img src="${escapeAttr(src)}" alt="">`).join("")}</div><div class="pvButton">${escapeHtml(project.labels.spin)}</div></div>`;
+}
+
+async function resolveScenarioTemplateUrl() {
+    const candidates = ["scenario-template.html", "dist/scenario-template.html"];
+
+    for (const candidate of candidates) {
+        const url = new URL(candidate, window.location.href);
+        url.searchParams.set("preview", Date.now());
+        try {
+            const response = await fetch(url, { method: "HEAD", cache: "no-store" });
+            if (response.ok) return url.href;
+        } catch {
+            // Try the next local/deployed location.
+        }
+    }
+
+    throw new Error("Страница сценария не найдена. Обновите конструктор и попробуйте ещё раз.");
 }
 
 function pushPreview() {
