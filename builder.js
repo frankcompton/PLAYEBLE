@@ -3,6 +3,7 @@ import { DEFAULT_PROJECT, loadStoredProject, mergeProject, saveStoredProject } f
 let project = loadStoredProject() || mergeProject(DEFAULT_PROJECT);
 let previewMode = "game";
 let saveTimer = null;
+let cachedPublishKey = "";
 
 const preview = document.getElementById("livePreview");
 const status = document.getElementById("saveStatus");
@@ -249,8 +250,7 @@ async function buildScenarioDocument() {
 }
 
 async function publishScenario(documentSource) {
-    const storageKey = "playable-publisher-key";
-    let publishKey = localStorage.getItem(storageKey) || "";
+    let publishKey = cachedPublishKey;
 
     if (!publishKey) {
         publishKey = window.prompt("Введите ключ публикации. Он запрашивается только при первой публикации на этом устройстве.", "")?.trim() || "";
@@ -278,12 +278,12 @@ async function publishScenario(documentSource) {
     }
 
     if (!response.ok) {
-        if (response.status === 401) localStorage.removeItem(storageKey);
+        if (response.status === 401) cachedPublishKey = "";
         throw new Error(result.error || `Сервер публикации ответил с ошибкой ${response.status}.`);
     }
 
     if (!result.url) throw new Error("Сервер не вернул ссылку на сценарий.");
-    localStorage.setItem(storageKey, publishKey);
+    cachedPublishKey = publishKey;
     return result;
 }
 
