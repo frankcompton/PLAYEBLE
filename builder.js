@@ -107,22 +107,50 @@ document.getElementById("buildScenario").addEventListener("click", async (event)
     const button = event.currentTarget;
     const originalText = button.textContent;
     button.disabled = true;
-    button.textContent = "Собираю…";
+    button.textContent = "Публикую…";
     saveNow();
 
     try {
         const documentSource = await buildScenarioDocument();
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(new Blob([documentSource], { type: "text/html" }));
-        link.download = `${slug(project.meta.name) || "playable"}-scenario.html`;
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        const result = await publishScenario(documentSource);
+        showPublishResult(result.url);
+    } catch (error) {
+        alert(error.message || "Не удалось опубликовать сценарий.");
+    } finally {
+        button.disabled = false;
+        button.textContent = originalText;
+    }
+});
+
+document.getElementById("downloadScenario").addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    const originalText = button.textContent;
+    button.disabled = true;
+    button.textContent = "Собираю…";
+    saveNow();
+
+    try {
+        downloadScenarioDocument(await buildScenarioDocument());
     } catch (error) {
         alert(error.message || "Не удалось собрать сценарий.");
     } finally {
         button.disabled = false;
         button.textContent = originalText;
     }
+});
+
+document.getElementById("copyPublishLink").addEventListener("click", async () => {
+    const link = document.getElementById("publishResultLink").href;
+    try {
+        await navigator.clipboard.writeText(link);
+        document.getElementById("copyPublishLink").textContent = "Скопировано";
+    } catch {
+        window.prompt("Скопируйте ссылку:", link);
+    }
+});
+
+document.getElementById("closePublishResult").addEventListener("click", () => {
+    document.getElementById("publishResult").hidden = true;
 });
 
 document.getElementById("exportProject").addEventListener("click", () => {
@@ -218,6 +246,63 @@ async function buildScenarioDocument() {
     const serialized = JSON.stringify(portableProject).replace(/</g, "\\u003c");
     const bootstrap = `<script>window.__PLAYABLE_PROJECT__=${serialized};<\/script>`;
     return template.replace("</head>", `${bootstrap}\n</head>`);
+}
+
+async function publishScenario(documentSource) {
+    const storageKey = "playable-publisher-key";
+    let publishKey = localStorage.getItem(storageKey) || "";
+
+    if (!publishKey) {
+        publishKey = window.prompt("Введите ключ публикации. Он запрашивается только при первой публикации на этом устройстве.", "")?.trim() || "";
+    }
+
+    if (!publishKey) throw new Error("Публикация отменена: не указан ключ публикации.");
+
+    const response = await fetch("api/publish", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-Publish-Key": publishKey
+        },
+        body: JSON.stringify({
+            name: project.meta.name,
+            html: documentSource
+        })
+    });
+
+    let result = {};
+    try {
+        result = await response.json();
+    } catch {
+        // A proxy/server error may return HTML rather than JSON.
+    }
+
+    if (!response.ok) {
+        if (response.status === 401) localStorage.removeItem(storageKey);
+        throw new Error(result.error || `Сервер публикации ответил с ошибкой ${response.status}.`);
+    }
+
+    if (!result.url) throw new Error("Сервер не вернул ссылку на сценарий.");
+    localStorage.setItem(storageKey, publishKey);
+    return result;
+}
+
+function downloadScenarioDocument(documentSource) {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([documentSource], { type: "text/html" }));
+    link.download = `${slug(project.meta.name) || "playable"}-scenario.html`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+function showPublishResult(url) {
+    const result = document.getElementById("publishResult");
+    const link = document.getElementById("publishResultLink");
+    const copyButton = document.getElementById("copyPublishLink");
+    link.href = url;
+    link.textContent = url;
+    copyButton.textContent = "Скопировать ссылку";
+    result.hidden = false;
 }
 
 async function loadScenarioTemplate() {

@@ -18,9 +18,16 @@
             <button id="exportProject" class="ghost" type="button">Экспорт JSON</button>
             <button id="openActor" class="primary" type="button">Открыть сценарий</button>
             <button id="buildScenario" class="primary" type="button">Собрать сценарий</button>
+            <button id="downloadScenario" class="ghost" type="button">Скачать HTML</button>
             <input id="projectFile" type="file" accept="application/json" hidden>
         </div>
     </header>
+    <div id="publishResult" class="publishResult" hidden>
+        <span>Сценарий опубликован:</span>
+        <a id="publishResultLink" href="#" target="_blank" rel="noopener"></a>
+        <button id="copyPublishLink" class="ghost" type="button">Скопировать ссылку</button>
+        <button id="closePublishResult" class="ghost" type="button" aria-label="Закрыть">×</button>
+    </div>
 
     <main class="builderLayout">
         <aside class="builderPanel">
