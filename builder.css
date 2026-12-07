@@ -27,7 +27,7 @@ button.danger { border-color: #693342; color: #ff9aaf; }
 #closePublishResult { width: 34px; font-size: 18px; }
 .builderLayout { height: calc(100vh - 76px); display: grid; grid-template-columns: 390px minmax(620px, 1fr); }
 .builderPanel { overflow-y: auto; padding: 18px; border-right: 1px solid #292d38; background: #0d1016; }
-.editorTabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; padding: 4px; border-radius: 11px; background: #171a22; }
+.editorTabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; padding: 4px; border-radius: 11px; background: #171a22; }
 .editorTabs button { padding: 9px 5px; border: 0; background: transparent; color: #8f96a8; font-size: 12px; }
 .editorTabs button.active { background: #292e3a; color: #fff; }
 .editorSection { display: none; padding: 15px 3px 30px; }
@@ -57,18 +57,46 @@ input:focus, textarea:focus, select:focus { border-color: #7651ed; box-shadow: 0
 .casinoGameField img { width: 60px; height: 72px; border-radius: 7px; object-fit: cover; background: #080a0e; }
 .casinoGameField > label input { display: none; }
 .casinoGameField input[type="text"] { padding: 8px 9px; }
+.pwaLogoUploader { min-height: 92px; padding: 10px; grid-template-columns: 72px 1fr; align-items: center; border: 1px dashed #495164; border-radius: 11px; background: #141820; cursor: pointer; }
+.pwaLogoUploader img { width: 72px; height: 72px; border-radius: 16px; object-fit: cover; background: #090b10; }
+.pwaLogoUploader span { color: #fff; font-size: 13px; }
+.pwaLogoUploader input { display: none; }
+.pwaDropZone { min-height: 112px; padding: 20px; place-content: center; text-align: center; border: 2px dashed #444d61; border-radius: 12px; background: #121721; cursor: pointer; transition: border-color .2s, background .2s; }
+.pwaDropZone strong { color: #fff; font-size: 13px; }
+.pwaDropZone span { color: #8992a6; font-size: 11px; font-weight: 500; }
+.pwaDropZone.is-dragover { border-color: #835eff; background: #201a38; }
+.pwaDropZone input { display: none; }
+.pwaScreenshotFields { margin: 12px 0 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pwaShotEditor { position: relative; min-width: 0; padding: 5px; border: 1px solid #303746; border-radius: 9px; background: #141820; cursor: grab; }
+.pwaShotEditor.is-dragging { opacity: .42; }
+.pwaShotEditor img { width: 100%; aspect-ratio: 1 / 2; display: block; border-radius: 6px; object-fit: cover; pointer-events: none; }
+.pwaShotEditor span { position: absolute; top: 8px; left: 8px; padding: 2px 6px; border-radius: 5px; background: rgba(0,0,0,.68); color: #fff; font-size: 10px; }
+.pwaShotEditor button { position: absolute; top: 7px; right: 7px; width: 26px; height: 26px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(116,22,44,.9); }
+.pwaShotEditor button:disabled { display: none; }
+.pwaReviewEditor { margin: 10px 0; padding: 10px; border: 1px solid #2e3441; border-radius: 10px; background: #141820; }
+.pwaReviewEditorHeader { display: grid; grid-template-columns: 1fr 90px 30px; gap: 7px; }
+.pwaReviewEditorHeader input { margin: 0; padding: 8px; }
+.pwaReviewEditor textarea { margin-top: 7px; }
+.pwaReviewEditor button { width: 30px; height: 36px; padding: 0; color: #ff9aaf; }
 .previewWorkspace { min-width: 0; overflow: auto; padding: 17px 28px 40px; display: flex; flex-direction: column; align-items: center; }
-.previewHeader { width: min(100%, 840px); display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.previewHeader { width: min(100%, 1120px); display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .previewHeader > div { display: grid; gap: 3px; }
 .previewHeader strong { font-size: 14px; }
 .previewHeader span { color: #8990a0; font-size: 11px; }
 .previewTabs { display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #141820; }
 .previewTabs button { padding: 7px 10px; border: 0; background: transparent; color: #9299aa; font-size: 11px; }
 .previewTabs button.active { background: #303644; color: white; }
+.pwaViewportToggle { display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #141820; }
+.pwaViewportToggle[hidden] { display: none; }
+.pwaViewportToggle button { padding: 7px 10px; border: 0; background: transparent; color: #9299aa; font-size: 11px; }
+.pwaViewportToggle button.active { background: #303644; color: #fff; }
 .phoneFrame { position: relative; width: 390px; height: 844px; flex: 0 0 auto; overflow: hidden; border: 7px solid #222630; border-radius: 43px; background: #050608; box-shadow: 0 28px 80px rgba(0,0,0,.5), inset 0 0 0 1px #505766; }
 .phoneStatus { position: absolute; z-index: 20; top: 0; left: 0; right: 0; height: 38px; padding: 12px 21px 0; display: flex; justify-content: space-between; color: white; font-size: 11px; font-weight: 800; text-shadow: 0 1px 5px #000; pointer-events: none; }
 .phoneHome { position: absolute; z-index: 20; left: 50%; bottom: 7px; width: 116px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.92); transform: translateX(-50%); pointer-events: none; }
 #livePreview { position: absolute; inset: 0; overflow: hidden; }
+#livePreview .pwaPreviewFrame { width: 100%; height: 100%; display: block; border: 0; background: #fff; }
+.phoneFrame.pwa-desktop { width: 1100px; height: 760px; border-width: 5px; border-radius: 20px; }
+.phoneFrame.pwa-desktop .phoneStatus, .phoneFrame.pwa-desktop .phoneHome { display: none; }
 .pvGame { position: absolute; inset: 0; padding: 66px 28px 30px; display: flex; flex-direction: column; align-items: center; gap: 14px; background-position: center; background-size: cover; }
 .pvGame::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.05), rgba(45,0,0,.2)); }
 .pvGame > * { position: relative; z-index: 1; }
@@ -138,4 +166,4 @@ input:focus, textarea:focus, select:focus { border-color: #7651ed; box-shadow: 0
 .pvBankCredits { top: 80.95%; }
 .pvBankUSBalance { position: absolute; left: 58%; top: 55.45%; width: 35%; height: 3.8%; display: flex; align-items: center; justify-content: flex-end; background: transparent !important; color: #000; font-family: "SF Pro Display Bank", -apple-system, sans-serif; font-size: 21px; font-weight: 700; text-align: right; }
 .pvBankUSCreditCard { position: absolute; left: 68%; top: 71.45%; width: 25%; height: 3.8%; display: flex; align-items: center; justify-content: flex-end; background: transparent !important; color: #000; font-family: "SF Pro Display Bank", -apple-system, sans-serif; font-size: 21px; font-weight: 700; text-align: right; }
-@media (max-height: 950px) { .phoneFrame { transform: scale(.87); transform-origin: top center; margin-bottom: -110px; } }
+@media (max-height: 950px) { .phoneFrame:not(.pwa-desktop) { transform: scale(.87); transform-origin: top center; margin-bottom: -110px; } }

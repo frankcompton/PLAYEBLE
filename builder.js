@@ -1,15 +1,20 @@
 import { DEFAULT_PROJECT, loadStoredProject, mergeProject, saveStoredProject } from "./project-schema.js";
+import { buildPwaDocument } from "./pwa-builder.js";
 
 let project = loadStoredProject() || mergeProject(DEFAULT_PROJECT);
 let previewMode = "game";
+let pwaViewport = "mobile";
 let saveTimer = null;
 let cachedPublishKey = "";
+let draggedPwaScreenshot = null;
 
 const preview = document.getElementById("livePreview");
 const status = document.getElementById("saveStatus");
 const projectFile = document.getElementById("projectFile");
 const assetFields = document.getElementById("assetFields");
 const casinoGameFields = document.getElementById("casinoGameFields");
+const pwaScreenshotFields = document.getElementById("pwaScreenshotFields");
+const pwaReviewFields = document.getElementById("pwaReviewFields");
 
 const ASSET_OPTIONS = [
     ["assets.preloader", "Прелоадер"], ["assets.casinoLogo", "Логотип казино"],
@@ -42,6 +47,7 @@ const BANK_TEMPLATES = {
 
 renderAssetFields();
 renderCasinoGameFields();
+renderPwaEditors();
 normalizeFlow();
 fillInputs();
 renderFlowSummary();
@@ -71,13 +77,20 @@ document.querySelectorAll("[data-editor-tab]").forEach((button) => {
     button.addEventListener("click", () => {
         document.querySelectorAll("[data-editor-tab]").forEach((item) => item.classList.toggle("active", item === button));
         document.querySelectorAll("[data-editor-panel]").forEach((panel) => panel.classList.toggle("active", panel.dataset.editorPanel === button.dataset.editorTab));
+        if (button.dataset.editorTab === "pwa") setPreviewMode("pwa");
     });
 });
 
 document.querySelectorAll("[data-preview]").forEach((button) => {
     button.addEventListener("click", () => {
-        previewMode = button.dataset.preview;
-        document.querySelectorAll("[data-preview]").forEach((item) => item.classList.toggle("active", item === button));
+        setPreviewMode(button.dataset.preview);
+    });
+});
+
+document.querySelectorAll("[data-pwa-viewport]").forEach((button) => {
+    button.addEventListener("click", () => {
+        pwaViewport = button.dataset.pwaViewport;
+        document.querySelectorAll("[data-pwa-viewport]").forEach((item) => item.classList.toggle("active", item === button));
         renderPreview();
     });
 });
@@ -140,6 +153,78 @@ document.getElementById("downloadScenario").addEventListener("click", async (eve
     }
 });
 
+document.getElementById("publishPwa").addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    const originalText = button.textContent;
+    button.disabled = true;
+    button.textContent = "Публикую…";
+    saveNow();
+
+    try {
+        const portablePwa = await inlineProjectAssets(structuredClone(project.pwa));
+        const result = await publishScenario(buildPwaDocument(portablePwa), `${project.pwa.appName}-pwa`);
+        showPublishResult(result.url);
+    } catch (error) {
+        alert(error.message || "Не удалось опубликовать PWA.");
+    } finally {
+        button.disabled = false;
+        button.textContent = originalText;
+    }
+});
+
+document.getElementById("downloadPwa").addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    const originalText = button.textContent;
+    button.disabled = true;
+    button.textContent = "Собираю…";
+    saveNow();
+
+    try {
+        const portablePwa = await inlineProjectAssets(structuredClone(project.pwa));
+        downloadHtml(buildPwaDocument(portablePwa), `${slug(project.pwa.appName) || "app"}-pwa.html`);
+    } catch (error) {
+        alert(error.message || "Не удалось собрать PWA.");
+    } finally {
+        button.disabled = false;
+        button.textContent = originalText;
+    }
+});
+
+document.getElementById("pwaLogoInput").addEventListener("change", async (event) => {
+    const [file] = event.currentTarget.files;
+    if (!file) return;
+    project.pwa.logo = await fileToDataUrl(file);
+    event.currentTarget.value = "";
+    saveNow();
+    renderPwaEditors();
+    renderPreview();
+});
+
+const pwaScreenshotInput = document.getElementById("pwaScreenshotInput");
+const pwaDropZone = document.getElementById("pwaDropZone");
+pwaScreenshotInput.addEventListener("change", async () => {
+    await addPwaScreenshots(pwaScreenshotInput.files);
+    pwaScreenshotInput.value = "";
+});
+["dragenter", "dragover"].forEach((eventName) => pwaDropZone.addEventListener(eventName, (event) => {
+    event.preventDefault();
+    pwaDropZone.classList.add("is-dragover");
+}));
+["dragleave", "drop"].forEach((eventName) => pwaDropZone.addEventListener(eventName, (event) => {
+    event.preventDefault();
+    pwaDropZone.classList.remove("is-dragover");
+}));
+pwaDropZone.addEventListener("drop", async (event) => {
+    await addPwaScreenshots(event.dataTransfer.files);
+});
+
+document.getElementById("addPwaReview").addEventListener("click", () => {
+    project.pwa.reviews.push({ name: "Новый пользователь", date: "Сегодня", rating: 5, text: "Текст комментария", reply: "" });
+    saveNow();
+    renderPwaEditors();
+    renderPreview();
+});
+
 document.getElementById("copyPublishLink").addEventListener("click", async () => {
     const link = document.getElementById("publishResultLink").href;
     try {
@@ -177,6 +262,7 @@ projectFile.addEventListener("change", async () => {
         renderBankTemplateControls();
         renderAssetFields();
         renderCasinoGameFields();
+        renderPwaEditors();
         renderPreview();
     } catch (error) {
         alert("Не удалось прочитать JSON проекта.");
@@ -249,7 +335,7 @@ async function buildScenarioDocument() {
     return template.replace("</head>", `${bootstrap}\n</head>`);
 }
 
-async function publishScenario(documentSource) {
+async function publishScenario(documentSource, publicationName = project.meta.name) {
     let publishKey = cachedPublishKey;
 
     if (!publishKey) {
@@ -265,7 +351,7 @@ async function publishScenario(documentSource) {
             "X-Publish-Key": publishKey
         },
         body: JSON.stringify({
-            name: project.meta.name,
+            name: publicationName,
             html: documentSource
         })
     });
@@ -288,9 +374,13 @@ async function publishScenario(documentSource) {
 }
 
 function downloadScenarioDocument(documentSource) {
+    downloadHtml(documentSource, `${slug(project.meta.name) || "playable"}-scenario.html`);
+}
+
+function downloadHtml(documentSource, filename) {
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([documentSource], { type: "text/html" }));
-    link.download = `${slug(project.meta.name) || "playable"}-scenario.html`;
+    link.download = filename;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
@@ -408,6 +498,7 @@ function saveAndRefresh(fill = false) {
     if (fill) fillInputs(); else fillInputs();
     if (fill) renderAssetFields();
     if (fill) renderCasinoGameFields();
+    if (fill) renderPwaEditors();
     renderFlowSummary();
     renderBankTemplateControls();
     renderPreview();
@@ -434,7 +525,25 @@ function saveNow() {
 }
 
 function renderPreview() {
+    const frame = document.querySelector(".phoneFrame");
+    const viewportToggle = document.getElementById("pwaViewportToggle");
+    const isPwa = previewMode === "pwa";
+    frame.classList.toggle("pwa-desktop", isPwa && pwaViewport === "desktop");
+    viewportToggle.hidden = !isPwa;
+
+    if (isPwa) {
+        preview.innerHTML = '<iframe class="pwaPreviewFrame" title="PWA preview"></iframe>';
+        preview.querySelector("iframe").srcdoc = buildPwaDocument(project.pwa);
+        return;
+    }
+
     preview.innerHTML = previewMode === "casino" ? casinoPreview() : previewMode === "game" ? gamePreview() : previewMode === "push" ? pushPreview() : bankPreview(previewMode === "bankAfter");
+}
+
+function setPreviewMode(mode) {
+    previewMode = mode;
+    document.querySelectorAll("[data-preview]").forEach((item) => item.classList.toggle("active", item.dataset.preview === mode));
+    renderPreview();
 }
 
 function renderCasinoGameFields() {
@@ -462,6 +571,97 @@ function readCasinoGameImage(input) {
         renderPreview();
     };
     reader.readAsDataURL(file);
+}
+
+function renderPwaEditors() {
+    document.getElementById("pwaLogoPreview").src = project.pwa.logo;
+    renderPwaScreenshotFields();
+    renderPwaReviewFields();
+}
+
+function renderPwaScreenshotFields() {
+    pwaScreenshotFields.innerHTML = project.pwa.screenshots.map((source, index) => `
+        <div class="pwaShotEditor" draggable="true" data-pwa-shot="${index}">
+            <img src="${escapeAttr(source)}" alt="Скриншот ${index + 1}">
+            <span>⋮⋮ ${index + 1}</span>
+            <button type="button" data-remove-pwa-shot="${index}" ${project.pwa.screenshots.length <= 3 ? "disabled" : ""} aria-label="Удалить">×</button>
+        </div>
+    `).join("");
+
+    pwaScreenshotFields.querySelectorAll("[data-remove-pwa-shot]").forEach((button) => {
+        button.addEventListener("click", () => {
+            if (project.pwa.screenshots.length <= 3) return;
+            project.pwa.screenshots.splice(Number(button.dataset.removePwaShot), 1);
+            saveNow();
+            renderPwaScreenshotFields();
+            renderPreview();
+        });
+    });
+
+    pwaScreenshotFields.querySelectorAll("[data-pwa-shot]").forEach((card) => {
+        card.addEventListener("dragstart", () => {
+            draggedPwaScreenshot = Number(card.dataset.pwaShot);
+            card.classList.add("is-dragging");
+        });
+        card.addEventListener("dragend", () => {
+            draggedPwaScreenshot = null;
+            card.classList.remove("is-dragging");
+        });
+        card.addEventListener("dragover", (event) => event.preventDefault());
+        card.addEventListener("drop", (event) => {
+            event.preventDefault();
+            const targetIndex = Number(card.dataset.pwaShot);
+            if (draggedPwaScreenshot === null || draggedPwaScreenshot === targetIndex) return;
+            const [moved] = project.pwa.screenshots.splice(draggedPwaScreenshot, 1);
+            project.pwa.screenshots.splice(targetIndex, 0, moved);
+            draggedPwaScreenshot = null;
+            saveNow();
+            renderPwaScreenshotFields();
+            renderPreview();
+        });
+    });
+}
+
+function renderPwaReviewFields() {
+    pwaReviewFields.innerHTML = project.pwa.reviews.map((review, index) => `
+        <div class="pwaReviewEditor">
+            <div class="pwaReviewEditorHeader">
+                <input data-path="pwa.reviews.${index}.name" value="${escapeAttr(review.name)}" aria-label="Имя автора">
+                <input data-path="pwa.reviews.${index}.rating" value="${escapeAttr(review.rating)}" type="number" min="1" max="5" aria-label="Рейтинг">
+                <button type="button" data-remove-pwa-review="${index}" aria-label="Удалить">×</button>
+            </div>
+            <input data-path="pwa.reviews.${index}.date" value="${escapeAttr(review.date)}" aria-label="Дата">
+            <textarea data-path="pwa.reviews.${index}.text" rows="3" aria-label="Комментарий">${escapeHtml(review.text)}</textarea>
+            <textarea data-path="pwa.reviews.${index}.reply" rows="2" aria-label="Ответ разработчика" placeholder="Ответ разработчика">${escapeHtml(review.reply)}</textarea>
+        </div>
+    `).join("");
+
+    pwaReviewFields.querySelectorAll("[data-remove-pwa-review]").forEach((button) => {
+        button.addEventListener("click", () => {
+            project.pwa.reviews.splice(Number(button.dataset.removePwaReview), 1);
+            saveNow();
+            renderPwaReviewFields();
+            renderPreview();
+        });
+    });
+}
+
+async function addPwaScreenshots(files) {
+    const images = Array.from(files || []).filter((file) => file.type.startsWith("image/"));
+    if (!images.length) return;
+    project.pwa.screenshots.push(...await Promise.all(images.map(fileToDataUrl)));
+    saveNow();
+    renderPwaScreenshotFields();
+    renderPreview();
+}
+
+function fileToDataUrl(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error(`Не удалось прочитать файл ${file.name}.`));
+        reader.readAsDataURL(file);
+    });
 }
 
 function casinoPreview() {

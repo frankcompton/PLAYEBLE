@@ -16,6 +16,52 @@ export const DEFAULT_PROJECT = {
     labels: {
         spin: "SPIN"
     },
+    pwa: {
+        appName: "Jackpot World",
+        provider: "Playson",
+        rating: 4.8,
+        reviewCount: "36 тыс.+",
+        downloads: "1 млн+",
+        ageRating: "18+",
+        updatedDate: "7 декабря 2026 г.",
+        description: "Jackpot World — это яркие игровые автоматы, крупные джекпоты, ежедневные бонусы и быстрый доступ к любимым играм. Установите приложение и играйте с любого устройства.",
+        whatsNew: "Исправления ошибок и небольшие улучшения.",
+        logo: "assets/bull-rush-icon.webp",
+        screenshots: [
+            "assets/au-account.png",
+            "assets/us-account.png",
+            "assets/au-guide.png"
+        ],
+        labels: {
+            storeName: "Google Play",
+            containsAds: "Содержит рекламу",
+            inAppPurchases: "Покупки в приложении",
+            reviews: "Отзывы",
+            downloads: "Загрузки",
+            editorsChoice: "Выбор редакции",
+            ageRating: "Рейтинг для",
+            install: "Установить",
+            installing: "Установка…",
+            open: "Открыть",
+            share: "Поделиться",
+            wishlist: "Добавить в список желаний",
+            devices: "Это приложение доступно для всех ваших устройств",
+            about: "Об этой игре",
+            updated: "Обновлено",
+            dataSafety: "Безопасность данных",
+            ratings: "Оценки и отзывы",
+            seeAllReviews: "Посмотреть все отзывы",
+            whatsNew: "Что нового",
+            helpful: "Вы нашли это полезным?",
+            yes: "Да",
+            no: "Нет"
+        },
+        reviews: [
+            { name: "Brian Scott", date: "23 нояб. 2026 г.", rating: 5, text: "Вывел выигрыш уже три раза за этот месяц — каждый раз меньше чем за час.", reply: "Спасибо за отзыв! Рады, что вам понравилось приложение." },
+            { name: "T. Lee", date: "29 окт. 2026 г.", rating: 5, text: "Не ожидал, но приложение действительно меня удивило. Всё работает быстро.", reply: "Спасибо, что выбрали наше приложение!" },
+            { name: "Steph M.", date: "21 окт. 2026 г.", rating: 4, text: "Красивые игры и удобный интерфейс. Играю каждый день.", reply: "Благодарим за вашу оценку!" }
+        ]
+    },
     flow: {
         entry: "casino",
         afterWin: "casino",
