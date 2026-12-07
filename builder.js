@@ -1,5 +1,5 @@
-import { DEFAULT_PROJECT, loadStoredProject, mergeProject, saveStoredProject } from "./project-schema.js";
-import { buildPwaDocument } from "./pwa-builder.js";
+import { DEFAULT_PROJECT, loadStoredProject, mergeProject, saveStoredProject } from "./project-schema.js?v=__BUILD_VERSION__";
+import { buildPwaDocument } from "./pwa-builder.js?v=__BUILD_VERSION__";
 
 let project = loadStoredProject() || mergeProject(DEFAULT_PROJECT);
 let previewMode = "game";
@@ -84,7 +84,7 @@ document.querySelectorAll("[data-editor-tab]").forEach((button) => {
     });
 });
 
-document.querySelectorAll("[data-workspace]").forEach((button) => {
+document.querySelectorAll(".workspaceSwitcher [data-workspace]").forEach((button) => {
     button.addEventListener("click", () => setWorkspace(button.dataset.workspace));
 });
 
@@ -590,7 +590,7 @@ function setPreviewMode(mode) {
 function setWorkspace(workspace) {
     activeWorkspace = workspace === "pwa" ? "pwa" : "scenario";
     document.body.dataset.workspace = activeWorkspace;
-    document.querySelectorAll("[data-workspace]").forEach((item) => item.classList.toggle("active", item.dataset.workspace === activeWorkspace));
+    document.querySelectorAll(".workspaceSwitcher [data-workspace]").forEach((item) => item.classList.toggle("active", item.dataset.workspace === activeWorkspace));
     document.querySelectorAll(".scenarioAction").forEach((item) => { item.hidden = activeWorkspace !== "scenario"; });
     document.querySelectorAll(".pwaAction").forEach((item) => { item.hidden = activeWorkspace !== "pwa"; });
 
