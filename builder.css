@@ -67,7 +67,9 @@ input:focus, textarea:focus, select:focus { border-color: #7651ed; box-shadow: 0
 .casinoGameField input[type="text"] { padding: 8px 9px; }
 .pwaLogoUploader { min-height: 92px; padding: 10px; grid-template-columns: 72px 1fr; align-items: center; border: 1px dashed #495164; border-radius: 11px; background: #141820; cursor: pointer; }
 .pwaLogoUploader img { width: 72px; height: 72px; border-radius: 16px; object-fit: cover; background: #090b10; }
-.pwaLogoUploader span { color: #fff; font-size: 13px; }
+.pwaLogoUploader span { display: grid; gap: 5px; color: #fff; font-size: 13px; }
+.pwaLogoUploader span small { color: #8992a6; font-size: 11px; font-weight: 500; line-height: 1.35; }
+.pwaLogoUploader.is-dragover { border-color: #835eff; background: #201a38; box-shadow: 0 0 0 3px rgba(131,94,255,.14); }
 .pwaLogoUploader input { display: none; }
 .pwaDropZone { min-height: 112px; padding: 20px; place-content: center; text-align: center; border: 2px dashed #444d61; border-radius: 12px; background: #121721; cursor: pointer; transition: border-color .2s, background .2s; }
 .pwaDropZone strong { color: #fff; font-size: 13px; }

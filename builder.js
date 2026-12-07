@@ -229,15 +229,35 @@ document.getElementById("downloadPwa").addEventListener("click", async (event) =
     }
 });
 
-document.getElementById("pwaLogoInput").addEventListener("change", async (event) => {
-    const [file] = event.currentTarget.files;
+const pwaLogoInput = document.getElementById("pwaLogoInput");
+const pwaLogoDropZone = document.getElementById("pwaLogoDropZone");
+pwaLogoInput.addEventListener("change", async () => {
+    await setPwaLogo(pwaLogoInput.files[0]);
+    pwaLogoInput.value = "";
+});
+["dragenter", "dragover"].forEach((eventName) => pwaLogoDropZone.addEventListener(eventName, (event) => {
+    event.preventDefault();
+    pwaLogoDropZone.classList.add("is-dragover");
+}));
+["dragleave", "drop"].forEach((eventName) => pwaLogoDropZone.addEventListener(eventName, (event) => {
+    event.preventDefault();
+    pwaLogoDropZone.classList.remove("is-dragover");
+}));
+pwaLogoDropZone.addEventListener("drop", async (event) => {
+    await setPwaLogo(event.dataTransfer.files[0]);
+});
+
+async function setPwaLogo(file) {
     if (!file) return;
+    if (!file.type.startsWith("image/")) {
+        alert("Для логотипа выбери изображение PNG, WebP или JPG.");
+        return;
+    }
     project.pwa.logo = await fileToDataUrl(file);
-    event.currentTarget.value = "";
     saveNow();
     renderPwaEditors();
     renderPreview();
-});
+}
 
 const pwaScreenshotInput = document.getElementById("pwaScreenshotInput");
 const pwaDropZone = document.getElementById("pwaDropZone");

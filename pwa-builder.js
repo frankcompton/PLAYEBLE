@@ -7,8 +7,8 @@ export function renderPwaMarkup(pwa) {
     return `
         <div class="pwaStorePage">
             <header class="pwaStoreHeader">
-                <a class="pwaStoreBrand" href="#" aria-label="${attr(labels.storeName)}"><span class="pwaStoreMark" aria-hidden="true"></span><strong>${html(labels.storeName)}</strong></a>
-                <div class="pwaStoreHeaderActions" aria-hidden="true"><span>⌕</span><span>?</span><span class="pwaAvatar"></span></div>
+                <a class="pwaStoreBrand" href="#" aria-label="${attr(labels.storeName)}">${svgIcon("play")}<strong>${html(labels.storeName)}</strong></a>
+                <div class="pwaStoreHeaderActions" aria-hidden="true">${svgIcon("search")}${svgIcon("help")}<span class="pwaAvatar"></span></div>
             </header>
             <main class="pwaStoreMain">
                 <section class="pwaAppHero">
@@ -20,17 +20,17 @@ export function renderPwaMarkup(pwa) {
                         </div>
                         <img class="pwaAppLogo" src="${attr(pwa.logo)}" alt="${attr(pwa.appName)}">
                         <div class="pwaAppStats">
-                            ${stat(rating.toFixed(1), labels.reviews, pwa.reviewCount, "★")}
-                            ${stat(pwa.downloads, labels.downloads, "", "↓")}
-                            ${stat("◆", labels.editorsChoice, "", "")}
-                            ${stat(pwa.ageRating, labels.ageRating, "", "")}
+                            ${stat(rating.toFixed(1), labels.reviews, pwa.reviewCount, svgIcon("star"))}
+                            ${stat(pwa.downloads, labels.downloads)}
+                            ${stat("", labels.editorsChoice, "", svgIcon("editor"))}
+                            ${stat(pwa.ageRating, labels.ageRating, "", svgIcon("age"))}
                         </div>
                         <div class="pwaAppActions">
                             <button class="pwaInstallButton" type="button" data-install="${attr(labels.install)}" data-installing="${attr(labels.installing)}" data-open="${attr(labels.open)}"><span>${html(labels.install)}</span><i class="pwaInstallSpinner" aria-hidden="true"></i></button>
-                            <button class="pwaTextAction" type="button"><b>⌯</b>${html(labels.share)}</button>
-                            <button class="pwaTextAction" type="button"><b>♡</b>${html(labels.wishlist)}</button>
+                            <button class="pwaTextAction" type="button">${svgIcon("share")}${html(labels.share)}</button>
+                            <button class="pwaTextAction" type="button">${svgIcon("wishlist")}${html(labels.wishlist)}</button>
                         </div>
-                        <p class="pwaDevices">▣ ${html(labels.devices)}</p>
+                        <p class="pwaDevices">${svgIcon("devices")}<span>${html(labels.devices)}</span></p>
                     </div>
                 </section>
 
@@ -85,7 +85,7 @@ export function buildPwaDocument(pwa) {
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#ffffff">
     <title>${html(pwa.appName)}</title>
-    <style>${PWA_CSS}</style>
+    <style>${fontFaceCss(pwa)}${PWA_CSS}${PWA_REFERENCE_OVERRIDES}</style>
 </head>
 <body>${markup}<script>${PWA_INSTALL_SCRIPT}<\/script></body>
 </html>`;
@@ -114,8 +114,56 @@ export const PWA_CSS = `
 @media(max-width:760px){.pwaStoreHeader{height:54px;padding:0 16px}.pwaStoreBrand{font-size:19px}.pwaStoreMark{width:25px;height:29px}.pwaStoreHeaderActions{gap:16px;font-size:20px}.pwaStoreMain{width:100%;padding:24px 20px 50px}.pwaAppSummary{grid-template-columns:92px minmax(0,1fr);grid-template-areas:"logo identity" "stats stats" "actions actions" "devices devices";gap:0 18px}.pwaAppLogo{width:92px;height:92px;border-radius:20px}.pwaAppIdentity h1{margin-top:3px;font-size:28px;letter-spacing:-.7px}.pwaAppIdentity a{font-size:14px}.pwaAppIdentity p{font-size:11px;line-height:1.35}.pwaAppStats{margin-top:27px;width:100%;overflow-x:auto}.pwaStat{min-width:96px;padding:0 17px}.pwaStat:first-child{padding-left:5px}.pwaAppActions{margin-top:26px;display:grid;grid-template-columns:1fr auto auto;gap:12px}.pwaInstallButton{width:100%}.pwaInstallButton.is-installing{width:48px;justify-self:start}.pwaTextAction{width:44px;height:44px;padding:0;justify-content:center;font-size:0}.pwaTextAction b{font-size:22px}.pwaDevices{margin-top:20px;font-size:12px;line-height:1.45}.pwaScreenshotRail{margin:38px -20px 0;padding:0 20px 14px;gap:12px}.pwaScreenshotRail img{width:180px;border-radius:8px}.pwaContentGrid{margin-top:38px;display:block}.pwaSideContent{display:none}.pwaSection{padding-bottom:28px;margin-bottom:28px}.pwaSection h2{font-size:20px}.pwaSection>p{font-size:15px}.pwaRatingOverview>strong{font-size:48px}.pwaStoreFooter{padding:24px 20px;display:grid;gap:12px}.pwaStoreFooter span{line-height:1.6}}
 `;
 
-function stat(value, label, subvalue, symbol) {
-    return `<div class="pwaStat"><strong>${html(value)}</strong><span>${html(symbol)}</span><small>${html(subvalue ? `${subvalue} ${label}` : label)}</small></div>`;
+const PWA_REFERENCE_OVERRIDES = `
+:root{font-family:"Google Sans",Roboto,Helvetica,Arial,sans-serif}
+body,button,a{font-family:"Google Sans",Roboto,Helvetica,Arial,sans-serif}
+.pwaStoreMark{width:32px;height:32px;display:block;flex:0 0 auto;background:none;clip-path:none}
+.pwaStoreHeaderActions svg{width:24px;height:24px;display:block;fill:#5f6368}
+.pwaAppIdentity h1{font-family:"Google Sans",Roboto,Arial,sans-serif;font-size:56px;font-weight:500;line-height:64px;letter-spacing:-.7px}
+.pwaAppIdentity a{font-weight:500}
+.pwaAppStats{align-items:stretch}
+.pwaStat{min-width:132px;padding:0 27px;display:grid;align-content:center;gap:8px}
+.pwaStat strong{min-height:22px;display:flex;align-items:center;justify-content:center;gap:2px;font-size:16px;font-weight:500;line-height:22px}
+.pwaStat strong svg{width:18px;height:18px;display:block;fill:currentColor}
+.pwaStat small{margin:0;color:#5f6368;font-family:Roboto,Arial,sans-serif;font-size:14px;line-height:20px}
+.pwaTextAction svg{width:24px;height:24px;display:block;flex:0 0 auto;fill:currentColor}
+.pwaDevices{display:flex;align-items:center;gap:12px;font-family:Roboto,Arial,sans-serif;font-size:16px;line-height:24px}
+.pwaDevices svg{width:24px;height:24px;display:block;flex:0 0 auto;fill:#5f6368}
+.pwaSection>p,.pwaReview,.pwaSafetyCard,.pwaUpdated{font-family:Roboto,Arial,sans-serif}
+@media(max-width:760px){.pwaAppIdentity h1{font-size:30px;line-height:36px;letter-spacing:0}.pwaStoreMark{width:28px;height:28px}.pwaStat{min-width:104px;padding:0 16px}.pwaStat small{font-size:12px;line-height:16px}.pwaDevices{font-size:13px;line-height:18px}.pwaTextAction svg{width:23px;height:23px}}
+`;
+
+function stat(value, label, subvalue = "", icon = "") {
+    return `<div class="pwaStat"><strong>${html(value)}${icon}</strong><small>${html(subvalue ? `${subvalue} ${label}` : label)}</small></div>`;
+}
+
+function fontFaceCss(pwa) {
+    const fonts = pwa.fonts || {};
+    const face = (family, source, weight, range = "") => source
+        ? `@font-face{font-family:${family};src:url("${attr(source)}") format("woff2");font-style:normal;font-weight:${weight};font-display:swap;${range ? `unicode-range:${range};` : ""}}`
+        : "";
+    return [
+        face('"Google Sans"', fonts.googleSansLatin, "400 700", "U+0000-00FF,U+2000-206F,U+20AC,U+2122"),
+        face('"Google Sans"', fonts.googleSansCyrillic, "400 700", "U+0400-052F,U+2116"),
+        face("Roboto", fonts.robotoLatin400, 400, "U+0000-00FF,U+2000-206F,U+20AC,U+2122"),
+        face("Roboto", fonts.robotoCyrillic400, 400, "U+0400-052F,U+2116"),
+        face("Roboto", fonts.robotoLatin500, 500, "U+0000-00FF,U+2000-206F,U+20AC,U+2122")
+    ].join("");
+}
+
+function svgIcon(name) {
+    const icons = {
+        play: '<svg class="pwaStoreMark" viewBox="0 0 40 40" aria-hidden="true"><path d="M19.7 19.2 4.3 35.3a4.2 4.2 0 0 0 6.1 2.4l17.4-9.9-8.1-8.6Z" fill="#EA4335"/><path d="m35.3 16.4-7.5-4.3-8.4 7.4 8.5 8.3 7.5-4.2a4.1 4.1 0 0 0-.1-7.2Z" fill="#FBBC04"/><path d="M4.3 4.7a4 4 0 0 0-.1 1.1v28.5c0 .4 0 .7.1 1.1l16-15.7-16-15Z" fill="#4285F4"/><path d="m19.8 20 8-7.9-17.3-9.8a4.2 4.2 0 0 0-6.2 2.4L19.8 20Z" fill="#34A853"/></svg>',
+        search: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 1 0 13 15.43l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0A4.5 4.5 0 1 1 14 9.5 4.49 4.49 0 0 1 9.5 14Z"/></svg>',
+        help: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18h2v-2h-2v2Zm1-16a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16Zm0-14a4 4 0 0 0-4 4h2a2 2 0 1 1 4 0c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5a4 4 0 0 0-4-4Z"/></svg>',
+        star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 17.27 6.18 3.73-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27Z"/></svg>',
+        editor: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10.54 11.09-1.88-1.87-1.02 1.02 2.9 2.9 5.8-5.8-1.02-1.01-4.78 4.76ZM15.8 16.24H8.2L4.41 9.66 8.2 3h7.6l3.79 6.66-3.79 6.58ZM17 1H7L2 9.66l5 8.64V23l5-2 5 2v-4.69l5-8.64L17 1Z"/></svg>',
+        age: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5V3Zm2 2v14h10V5H7Zm4 3h2v3h3v2h-3v3h-2v-3H8v-2h3V8Z"/></svg>',
+        share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A3 3 0 1 0 15 5c0 .24.04.47.09.7L8.04 9.81A3 3 0 1 0 8.04 14.19l7.12 4.16a2.92 2.92 0 1 0 2.84-2.27Z"/></svg>',
+        wishlist: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M7 3h10a2 2 0 0 1 2 2v16l-7-3-7 3 .01-16A2 2 0 0 1 7 3Zm5 12.824L17 18V5H7v13l5-2.176ZM13 7v2h2v2h-2v2h-2v-2H9V9h2V7h2Z"/></svg>',
+        devices: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h18V4H2v13H0v3h14v-3H4V6Zm20 2h-8v12h8V8Zm-2 9h-4v-7h4v7Z"/></svg>'
+    };
+    return icons[name] || "";
 }
 
 function reviewMarkup(review, labels, provider) {

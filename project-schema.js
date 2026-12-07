@@ -27,6 +27,13 @@ export const DEFAULT_PROJECT = {
         description: "Jackpot World — это яркие игровые автоматы, крупные джекпоты, ежедневные бонусы и быстрый доступ к любимым играм. Установите приложение и играйте с любого устройства.",
         whatsNew: "Исправления ошибок и небольшие улучшения.",
         logo: "assets/bull-rush-icon.webp",
+        fonts: {
+            googleSansLatin: "assets/google-sans-latin.woff2",
+            googleSansCyrillic: "assets/google-sans-cyrillic.woff2",
+            robotoLatin400: "assets/roboto-latin-400.woff2",
+            robotoCyrillic400: "assets/roboto-cyrillic-400.woff2",
+            robotoLatin500: "assets/roboto-latin-500.woff2"
+        },
         screenshots: [
             "assets/au-account.png",
             "assets/us-account.png",
