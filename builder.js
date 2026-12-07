@@ -3,6 +3,9 @@ import { buildPwaDocument } from "./pwa-builder.js";
 
 let project = loadStoredProject() || mergeProject(DEFAULT_PROJECT);
 let previewMode = "game";
+let scenarioPreviewMode = "game";
+let activeWorkspace = "scenario";
+let activeScenarioEditor = "scenario";
 let pwaViewport = "mobile";
 let saveTimer = null;
 let cachedPublishKey = "";
@@ -52,7 +55,7 @@ normalizeFlow();
 fillInputs();
 renderFlowSummary();
 renderBankTemplateControls();
-renderPreview();
+setWorkspace("scenario");
 
 document.addEventListener("input", (event) => {
     const path = event.target.dataset.path;
@@ -75,10 +78,14 @@ document.addEventListener("input", (event) => {
 
 document.querySelectorAll("[data-editor-tab]").forEach((button) => {
     button.addEventListener("click", () => {
+        activeScenarioEditor = button.dataset.editorTab;
         document.querySelectorAll("[data-editor-tab]").forEach((item) => item.classList.toggle("active", item === button));
         document.querySelectorAll("[data-editor-panel]").forEach((panel) => panel.classList.toggle("active", panel.dataset.editorPanel === button.dataset.editorTab));
-        if (button.dataset.editorTab === "pwa") setPreviewMode("pwa");
     });
+});
+
+document.querySelectorAll("[data-workspace]").forEach((button) => {
+    button.addEventListener("click", () => setWorkspace(button.dataset.workspace));
 });
 
 document.querySelectorAll("[data-preview]").forEach((button) => {
@@ -91,6 +98,9 @@ document.querySelectorAll("[data-pwa-viewport]").forEach((button) => {
     button.addEventListener("click", () => {
         pwaViewport = button.dataset.pwaViewport;
         document.querySelectorAll("[data-pwa-viewport]").forEach((item) => item.classList.toggle("active", item === button));
+        document.getElementById("previewSubtitle").textContent = pwaViewport === "desktop"
+            ? "Адаптивный десктопный макет"
+            : "Мобильный макет · интерактивная установка";
         renderPreview();
     });
 });
@@ -147,6 +157,35 @@ document.getElementById("downloadScenario").addEventListener("click", async (eve
         downloadScenarioDocument(await buildScenarioDocument());
     } catch (error) {
         alert(error.message || "Не удалось собрать сценарий.");
+    } finally {
+        button.disabled = false;
+        button.textContent = originalText;
+    }
+});
+
+document.getElementById("openPwa").addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    const originalText = button.textContent;
+    const popup = window.open("about:blank", "_blank");
+
+    if (!popup) {
+        alert("Браузер заблокировал новое окно. Разрешите всплывающие окна и попробуйте ещё раз.");
+        return;
+    }
+
+    popup.document.body.innerHTML = "<p style='font:16px system-ui;padding:24px'>Собираю предпросмотр PWA…</p>";
+    button.disabled = true;
+    button.textContent = "Открываю…";
+    saveNow();
+
+    try {
+        const portablePwa = await inlineProjectAssets(structuredClone(project.pwa));
+        const url = URL.createObjectURL(new Blob([buildPwaDocument(portablePwa)], { type: "text/html" }));
+        popup.location.replace(url);
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (error) {
+        popup.close();
+        alert(error.message || "Не удалось открыть предпросмотр PWA.");
     } finally {
         button.disabled = false;
         button.textContent = originalText;
@@ -527,7 +566,7 @@ function saveNow() {
 function renderPreview() {
     const frame = document.querySelector(".phoneFrame");
     const viewportToggle = document.getElementById("pwaViewportToggle");
-    const isPwa = previewMode === "pwa";
+    const isPwa = activeWorkspace === "pwa";
     frame.classList.toggle("pwa-desktop", isPwa && pwaViewport === "desktop");
     viewportToggle.hidden = !isPwa;
 
@@ -541,8 +580,33 @@ function renderPreview() {
 }
 
 function setPreviewMode(mode) {
+    if (activeWorkspace !== "scenario") return;
     previewMode = mode;
+    scenarioPreviewMode = mode;
     document.querySelectorAll("[data-preview]").forEach((item) => item.classList.toggle("active", item.dataset.preview === mode));
+    renderPreview();
+}
+
+function setWorkspace(workspace) {
+    activeWorkspace = workspace === "pwa" ? "pwa" : "scenario";
+    document.body.dataset.workspace = activeWorkspace;
+    document.querySelectorAll("[data-workspace]").forEach((item) => item.classList.toggle("active", item.dataset.workspace === activeWorkspace));
+    document.querySelectorAll(".scenarioAction").forEach((item) => { item.hidden = activeWorkspace !== "scenario"; });
+    document.querySelectorAll(".pwaAction").forEach((item) => { item.hidden = activeWorkspace !== "pwa"; });
+
+    const isPwa = activeWorkspace === "pwa";
+    document.getElementById("previewTitle").textContent = isPwa ? "Предпросмотр PWA" : "Предпросмотр сценария";
+    document.getElementById("previewSubtitle").textContent = isPwa
+        ? (pwaViewport === "desktop" ? "Адаптивный десктопный макет" : "Мобильный макет · интерактивная установка")
+        : "390 × 844 · интерактивные данные";
+
+    document.querySelectorAll("[data-editor-panel]").forEach((panel) => {
+        panel.classList.toggle("active", panel.dataset.editorPanel === (isPwa ? "pwa" : activeScenarioEditor));
+    });
+    document.querySelectorAll("[data-editor-tab]").forEach((item) => item.classList.toggle("active", item.dataset.editorTab === activeScenarioEditor));
+
+    previewMode = isPwa ? "pwa" : scenarioPreviewMode;
+    document.querySelectorAll("[data-preview]").forEach((item) => item.classList.toggle("active", item.dataset.preview === previewMode));
     renderPreview();
 }
 

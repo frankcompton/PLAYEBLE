@@ -6,19 +6,26 @@
     <title>Playable Constructor</title>
     <link rel="stylesheet" href="builder.css">
 </head>
-<body>
+<body data-workspace="scenario">
     <header class="builderTopbar">
         <div>
             <span class="builderEyebrow">PLAYABLE CONSTRUCTOR</span>
             <input id="projectName" data-path="meta.name" value="Wintino / Bull Rush" aria-label="Название проекта">
         </div>
+        <nav class="workspaceSwitcher" aria-label="Раздел конструктора">
+            <button class="active" data-workspace="scenario" type="button">Сценарий</button>
+            <button data-workspace="pwa" type="button">Макет PWA</button>
+        </nav>
         <div class="builderActions">
             <span id="saveStatus">Сохранено локально</span>
-            <button id="importProject" class="ghost" type="button">Импорт JSON</button>
-            <button id="exportProject" class="ghost" type="button">Экспорт JSON</button>
-            <button id="openActor" class="primary" type="button">Открыть сценарий</button>
-            <button id="buildScenario" class="primary" type="button">Собрать сценарий</button>
-            <button id="downloadScenario" class="ghost" type="button">Скачать HTML</button>
+            <button id="importProject" class="ghost scenarioAction" type="button">Импорт JSON</button>
+            <button id="exportProject" class="ghost scenarioAction" type="button">Экспорт JSON</button>
+            <button id="openActor" class="primary scenarioAction" type="button">Открыть сценарий</button>
+            <button id="buildScenario" class="primary scenarioAction" type="button">Собрать сценарий</button>
+            <button id="downloadScenario" class="ghost scenarioAction" type="button">Скачать HTML</button>
+            <button id="openPwa" class="primary pwaAction" type="button" hidden>Открыть предпросмотр</button>
+            <button id="publishPwa" class="primary pwaAction" type="button" hidden>Опубликовать PWA</button>
+            <button id="downloadPwa" class="ghost pwaAction" type="button" hidden>Скачать PWA HTML</button>
             <input id="projectFile" type="file" accept="application/json" hidden>
         </div>
     </header>
@@ -36,7 +43,6 @@
                 <button data-editor-tab="casino" type="button">Казино</button>
                 <button data-editor-tab="push" type="button">Пуш</button>
                 <button data-editor-tab="bank" type="button">Банк</button>
-                <button data-editor-tab="pwa" type="button">PWA</button>
                 <button data-editor-tab="assets" type="button">Ассеты</button>
             </nav>
 
@@ -184,9 +190,6 @@
                 <div id="pwaReviewFields"></div>
                 <button id="addPwaReview" class="wide ghost" type="button">Добавить комментарий</button>
 
-                <h2>Готовый макет</h2>
-                <button id="publishPwa" class="wide primary" type="button">Опубликовать PWA</button>
-                <button id="downloadPwa" class="wide ghost" type="button">Скачать PWA HTML</button>
             </div>
 
             <div class="editorSection" data-editor-panel="assets">
@@ -200,8 +203,8 @@
         <section class="previewWorkspace">
             <div class="previewHeader">
                 <div>
-                    <strong>Live preview</strong>
-                    <span>390 × 844 · интерактивные данные</span>
+                    <strong id="previewTitle">Предпросмотр сценария</strong>
+                    <span id="previewSubtitle">390 × 844 · интерактивные данные</span>
                 </div>
                 <nav class="previewTabs">
                     <button data-preview="casino" type="button">Казино</button>
@@ -209,7 +212,6 @@
                     <button data-preview="push" type="button">Пуш</button>
                     <button data-preview="bankBefore" type="button">Банк до</button>
                     <button data-preview="bankAfter" type="button">Банк после</button>
-                    <button data-preview="pwa" type="button">PWA</button>
                 </nav>
                 <nav id="pwaViewportToggle" class="pwaViewportToggle" hidden>
                     <button class="active" data-pwa-viewport="mobile" type="button">Мобильный</button>
