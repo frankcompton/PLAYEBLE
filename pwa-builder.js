@@ -119,6 +119,9 @@ const PWA_REFERENCE_OVERRIDES = `
 body,button,a{font-family:"Google Sans",Roboto,Helvetica,Arial,sans-serif}
 .pwaStoreMark{width:32px;height:32px;display:block;flex:0 0 auto;background:none;clip-path:none}
 .pwaStoreHeaderActions svg{width:24px;height:24px;display:block;fill:#5f6368}
+.pwaAvatar{position:relative;display:block;overflow:hidden}
+.pwaAvatar::before{content:"";position:absolute;top:6px;left:11px;width:8px;height:8px;border-radius:50%;background:#bdc1c6}
+.pwaAvatar::after{content:"";position:absolute;left:7px;bottom:5px;width:16px;height:9px;border-radius:50% 50% 44% 44%;background:#bdc1c6}
 .pwaAppIdentity h1{font-family:"Google Sans",Roboto,Arial,sans-serif;font-size:56px;font-weight:500;line-height:64px;letter-spacing:-.7px}
 .pwaAppIdentity a{font-weight:500}
 .pwaAppStats{align-items:stretch}
