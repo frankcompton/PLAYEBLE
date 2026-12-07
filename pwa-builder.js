@@ -73,17 +73,38 @@ export function renderPwaMarkup(pwa) {
                 </div>
             </main>
             <footer class="pwaStoreFooter"><strong>${html(labels.storeName)}</strong><span>Условия обслуживания · Конфиденциальность · Разработчики</span></footer>
+            <nav class="pwaBottomNav" aria-label="Google Play">
+                ${bottomNavItem("games", labels.navGames || "Games", true)}
+                ${bottomNavItem("apps", labels.navApps || "Apps")}
+                ${bottomNavItem("movies", labels.navMovies || "Movies & TV")}
+                ${bottomNavItem("books", labels.navBooks || "Books")}
+            </nav>
         </div>`;
 }
 
 export function buildPwaDocument(pwa) {
     const markup = renderPwaMarkup(pwa);
+    const manifest = {
+        name: pwa.appName || "App",
+        short_name: pwa.appName || "App",
+        display: "standalone",
+        background_color: "#ffffff",
+        theme_color: "#ffffff",
+        icons: pwa.logo ? [{ src: pwa.logo, sizes: "512x512", purpose: "any maskable" }] : []
+    };
+    const manifestHref = `data:application/manifest+json,${encodeURIComponent(JSON.stringify(manifest))}`;
     return `<!doctype html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#ffffff">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="${attr(pwa.appName)}">
+    <link rel="manifest" href="${attr(manifestHref)}">
+    <link rel="apple-touch-icon" sizes="512x512" href="${attr(pwa.logo)}">
     <title>${html(pwa.appName)}</title>
     <style>${fontFaceCss(pwa)}${PWA_CSS}${PWA_REFERENCE_OVERRIDES}</style>
 </head>
@@ -135,8 +156,13 @@ body,button,a{font-family:"Google Sans",Roboto,Helvetica,Arial,sans-serif}
 .pwaDevices{display:flex;align-items:center;gap:12px;font-family:Roboto,Arial,sans-serif;font-size:16px;line-height:24px}
 .pwaDevices svg{width:24px;height:24px;display:block;flex:0 0 auto;fill:#5f6368}
 .pwaSection>p,.pwaReview,.pwaSafetyCard,.pwaUpdated{font-family:Roboto,Arial,sans-serif}
-@media(max-width:760px){.pwaAppIdentity h1{font-size:30px;line-height:36px;letter-spacing:0}.pwaStoreMark{width:28px;height:28px}.pwaStat{min-width:104px;padding:0 16px}.pwaStat small{font-size:12px;line-height:16px}.pwaDevices{font-size:13px;line-height:18px}.pwaTextAction svg{width:23px;height:23px}.pwaInstallButton.is-installing{width:100%;justify-self:stretch}.pwaScreenshotRail{margin:38px 0 0;padding:0 0 14px}}
+.pwaBottomNav{display:none}
+@media(max-width:760px){body{padding-bottom:calc(62px + env(safe-area-inset-bottom))}.pwaStoreHeader{height:calc(54px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}.pwaAppIdentity h1{font-size:30px;line-height:36px;letter-spacing:0}.pwaStoreMark{width:28px;height:28px}.pwaStat{min-width:104px;padding:0 16px}.pwaStat small{font-size:12px;line-height:16px}.pwaDevices{font-size:13px;line-height:18px}.pwaTextAction svg{width:23px;height:23px}.pwaInstallButton.is-installing{width:100%;justify-self:stretch}.pwaScreenshotRail{margin:38px 0 0;padding:0 0 14px}.pwaBottomNav{position:fixed;z-index:30;left:0;right:0;bottom:0;min-height:62px;padding:7px 12px calc(5px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);align-items:start;border-top:1px solid #e4e6e8;background:rgba(255,255,255,.97);box-shadow:0 -1px 5px rgba(60,64,67,.08);backdrop-filter:blur(12px)}.pwaBottomNavItem{min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;color:#5f6368;font-family:Roboto,Arial,sans-serif}.pwaBottomNavItem svg{width:23px;height:23px;display:block;fill:currentColor}.pwaBottomNavItem small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:17px}.pwaBottomNavItem.is-active{color:#01875f}}
 `;
+
+function bottomNavItem(icon, label, active = false) {
+    return `<span class="pwaBottomNavItem${active ? " is-active" : ""}">${svgIcon(icon)}<small>${html(label)}</small></span>`;
+}
 
 function stat(value, label, subvalue = "", icon = "") {
     return `<div class="pwaStat"><strong>${html(value)}${icon}</strong><small>${html(subvalue ? `${subvalue} ${label}` : label)}</small></div>`;
@@ -166,7 +192,11 @@ function svgIcon(name) {
         age: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5V3Zm2 2v14h10V5H7Zm4 3h2v3h3v2h-3v3h-2v-3H8v-2h3V8Z"/></svg>',
         share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A3 3 0 1 0 15 5c0 .24.04.47.09.7L8.04 9.81A3 3 0 1 0 8.04 14.19l7.12 4.16a2.92 2.92 0 1 0 2.84-2.27Z"/></svg>',
         wishlist: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M7 3h10a2 2 0 0 1 2 2v16l-7-3-7 3 .01-16A2 2 0 0 1 7 3Zm5 12.824L17 18V5H7v13l5-2.176ZM13 7v2h2v2h-2v2h-2v-2H9V9h2V7h2Z"/></svg>',
-        devices: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h18V4H2v13H0v3h14v-3H4V6Zm20 2h-8v12h8V8Zm-2 9h-4v-7h4v7Z"/></svg>'
+        devices: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h18V4H2v13H0v3h14v-3H4V6Zm20 2h-8v12h8V8Zm-2 9h-4v-7h4v7Z"/></svg>',
+        games: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 6H14V4h-4v2H8.5A5.5 5.5 0 0 0 3 11.5V18a2 2 0 0 0 3.41 1.41L9.83 16h4.34l3.42 3.41A2 2 0 0 0 21 18v-6.5A5.5 5.5 0 0 0 15.5 6ZM9 12H7v2H5v-2H3v-2h2V8h2v2h2v2Zm6.5 2a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3-3a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/></svg>',
+        apps: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Zm-8-8v2h2V6H6Zm10 0v2h2V6h-2ZM6 16v2h2v-2H6Zm10 0v2h2v-2h-2Z"/></svg>',
+        movies: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 3h3V5H4v1Zm5 0h6V5H9v1Zm8 0h3V5h-3v1ZM4 19h3v-1H4v1Zm5 0h6v-1H9v1Zm8 0h3v-1h-3v1ZM7 8v8h10V8H7Z"/></svg>',
+        books: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2V3Zm2 2v11.17A3 3 0 0 1 8 16h9V5h-2v7l-3-2-3 2V5H7Zm1 13a1 1 0 0 0 0 2h9v-2H8Z"/></svg>'
     };
     return icons[name] || "";
 }

@@ -61,7 +61,11 @@ export const DEFAULT_PROJECT = {
             whatsNew: "Что нового",
             helpful: "Вы нашли это полезным?",
             yes: "Да",
-            no: "Нет"
+            no: "Нет",
+            navGames: "Games",
+            navApps: "Apps",
+            navMovies: "Movies & TV",
+            navBooks: "Books"
         },
         reviews: [
             { name: "Brian Scott", date: "23 нояб. 2026 г.", rating: 5, text: "Вывел выигрыш уже три раза за этот месяц — каждый раз меньше чем за час.", reply: "Спасибо за отзыв! Рады, что вам понравилось приложение." },
