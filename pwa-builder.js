@@ -130,7 +130,7 @@ body,button,a{font-family:"Google Sans",Roboto,Helvetica,Arial,sans-serif}
 .pwaDevices{display:flex;align-items:center;gap:12px;font-family:Roboto,Arial,sans-serif;font-size:16px;line-height:24px}
 .pwaDevices svg{width:24px;height:24px;display:block;flex:0 0 auto;fill:#5f6368}
 .pwaSection>p,.pwaReview,.pwaSafetyCard,.pwaUpdated{font-family:Roboto,Arial,sans-serif}
-@media(max-width:760px){.pwaAppIdentity h1{font-size:30px;line-height:36px;letter-spacing:0}.pwaStoreMark{width:28px;height:28px}.pwaStat{min-width:104px;padding:0 16px}.pwaStat small{font-size:12px;line-height:16px}.pwaDevices{font-size:13px;line-height:18px}.pwaTextAction svg{width:23px;height:23px}}
+@media(max-width:760px){.pwaAppIdentity h1{font-size:30px;line-height:36px;letter-spacing:0}.pwaStoreMark{width:28px;height:28px}.pwaStat{min-width:104px;padding:0 16px}.pwaStat small{font-size:12px;line-height:16px}.pwaDevices{font-size:13px;line-height:18px}.pwaTextAction svg{width:23px;height:23px}.pwaScreenshotRail{margin:38px 0 0;padding:0 0 14px}}
 `;
 
 function stat(value, label, subvalue = "", icon = "") {
