@@ -81,7 +81,12 @@ export const DEFAULT_PROJECT = {
             appleScreenshots: "iPhone Screenshots",
             appleInformation: "Information",
             applePrivacy: "App Privacy",
-            appleDataNotCollected: "Data Not Collected"
+            appleDataNotCollected: "Data Not Collected",
+            appleNavToday: "Today",
+            appleNavGames: "Games",
+            appleNavApps: "Apps",
+            appleNavArcade: "Arcade",
+            appleNavSearch: "Search"
         },
         reviews: [
             { name: "Brian Scott", date: "23 нояб. 2026 г.", rating: 5, text: "Вывел выигрыш уже три раза за этот месяц — каждый раз меньше чем за час.", reply: "Спасибо за отзыв! Рады, что вам понравилось приложение." },

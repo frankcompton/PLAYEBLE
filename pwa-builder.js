@@ -108,6 +108,7 @@ function renderApplePwaMarkup(pwa) {
                 </nav>
             </aside>
             <main class="appleMain">
+                <nav class="appleMobileTopBar" aria-label="App Store navigation"><span aria-hidden="true">‹</span><strong>${html(labels.appleNavApps || "Apps")}</strong></nav>
                 <section class="appleHero" style="--apple-icon:url('${attr(pwa.logo)}')">
                     <div class="appleHeroBackdrop"></div>
                     <div class="appleHeroContent">
@@ -117,13 +118,18 @@ function renderApplePwaMarkup(pwa) {
                             <h2>${html(pwa.subtitle || "")}</h2>
                             <p>${html(pwa.appleDevice || "Only for iPhone")}</p>
                             <p>${html(pwa.applePriceLine || "Free · Designed for iPhone")}</p>
-                            <button class="pwaInstallButton appleInstallButton" type="button" data-install="${attr(install)}" data-installing="${attr(installing)}" data-open="${attr(open)}"><span>${html(install)}</span><i class="pwaInstallSpinner" aria-hidden="true"></i></button>
+                            <div class="appleHeroActions">
+                                <button class="pwaInstallButton appleInstallButton" type="button" data-install="${attr(install)}" data-installing="${attr(installing)}" data-open="${attr(open)}"><span>${html(install)}</span><i class="pwaInstallSpinner" aria-hidden="true"></i></button>
+                                <small>${html(labels.inAppPurchases || "In-App Purchases")}</small>
+                                <span class="appleShareIcon" aria-hidden="true">${svgIcon("appleShare")}</span>
+                            </div>
                         </div>
                     </div>
                 </section>
 
                 <section class="appleFacts" aria-label="App information">
-                    ${appleFact("AGE RATING", pwa.ageRating, "Years")}
+                    ${appleFact(`${pwa.reviewCount} ${labels.reviews || "RATINGS"}`, rating.toFixed(1), stars(rating), "appleRatingFact")}
+                    ${appleFact("AGE", pwa.ageRating, "Years Old")}
                     ${appleFact("CATEGORY", pwa.appleCategory || "Games", "")}
                     ${appleFact("DEVELOPER", pwa.provider, "")}
                     ${appleFact("LANGUAGE", pwa.appleLanguage || "EN", pwa.appleLanguageName || "English")}
@@ -165,6 +171,13 @@ function renderApplePwaMarkup(pwa) {
                     ${appleInfoRow("Age Rating", pwa.ageRating)}
                 </section>
             </main>
+            <nav class="appleBottomNav" aria-label="App Store">
+                ${appleBottomNavItem("appleToday", labels.appleNavToday || "Today")}
+                ${appleBottomNavItem("appleGames", labels.appleNavGames || "Games")}
+                ${appleBottomNavItem("appleApps", labels.appleNavApps || "Apps", true)}
+                ${appleBottomNavItem("appleArcade", labels.appleNavArcade || "Arcade")}
+                ${appleBottomNavItem("appleSearch", labels.appleNavSearch || "Search")}
+            </nav>
         </div>`;
 }
 
@@ -253,25 +266,37 @@ const APPLE_STORE_CSS = `
 .appleSearch{margin:23px 6px 21px;padding:8px 10px;border:1px solid #d1d1d6;border-radius:6px;background:#fff;color:#8e8e93;font-size:12px}
 .appleSidebar nav{display:grid;gap:12px;font-size:15px}.appleSidebar nav span{display:block}.appleSidebar nav .is-active{color:#007aff}.appleSidebar nav small{margin:9px 0 0;color:#6e6e73;font-size:11px}
 .appleMain{min-width:0;background:#fff}
+.appleMobileTopBar,.appleBottomNav{display:none}
 .appleHero{position:relative;height:282px;overflow:hidden;background:#24100b;color:#fff}.appleHeroBackdrop{position:absolute;inset:-45px;background-image:linear-gradient(90deg,rgba(0,0,0,.1),rgba(0,0,0,.55)),var(--apple-icon);background-position:center;background-size:cover;filter:blur(40px) saturate(1.25) brightness(.56);transform:scale(1.25)}
 .appleHeroContent{position:relative;z-index:1;width:min(940px,calc(100% - 64px));height:100%;margin:0 auto;display:flex;align-items:center;gap:28px}.appleAppIcon{width:190px;height:190px;flex:0 0 auto;border-radius:38px;object-fit:cover;box-shadow:0 12px 30px rgba(0,0,0,.26)}
 .appleIdentity h1{margin:0 0 7px;font-size:34px;line-height:1.05;letter-spacing:-.7px}.appleIdentity h2{margin:0 0 11px;font-size:17px;line-height:1.25}.appleIdentity p{margin:4px 0;color:rgba(255,255,255,.82);font-size:13px}
-.appleInstallButton{width:88px;height:34px;margin-top:12px;border-radius:18px;background:rgba(255,255,255,.18);color:#fff;font-size:15px;font-weight:700;box-shadow:none}.appleInstallButton:hover{background:rgba(255,255,255,.26)}.appleInstallButton.is-installing{width:88px;border-radius:18px;background:transparent;box-shadow:none}.appleInstallButton .pwaInstallSpinner{width:25px;height:25px;border:3px solid #0a84ff;border-right-color:transparent}.appleInstallButton.is-installed{background:#0a84ff;color:#fff;box-shadow:none}
+.appleHeroActions{display:flex;align-items:center;gap:12px}.appleHeroActions>small{max-width:76px;color:rgba(255,255,255,.78);font-size:10px;line-height:1.05}.appleShareIcon{margin-left:auto;color:#fff}.appleShareIcon svg{width:29px;height:29px;display:block}.appleInstallButton{width:88px;height:34px;margin-top:12px;border-radius:18px;background:rgba(255,255,255,.18);color:#fff;font-size:15px;font-weight:700;box-shadow:none}.appleInstallButton:hover{background:rgba(255,255,255,.26)}.appleInstallButton.is-installing{width:88px;border-radius:18px;background:transparent;box-shadow:none}.appleInstallButton .pwaInstallSpinner{width:25px;height:25px;border:3px solid #0a84ff;border-right-color:transparent}.appleInstallButton.is-installed{background:#0a84ff;color:#fff;box-shadow:none}
 .appleFacts{padding:27px max(34px,calc((100% - 940px)/2));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;background:#f5f5f7;border-bottom:1px solid #dedee3}.appleFact{text-align:center}.appleFact small,.appleFact strong,.appleFact span{display:block}.appleFact small{color:#6e6e73;font-size:10px;font-weight:600;letter-spacing:.35px}.appleFact strong{margin-top:8px;font-size:22px;line-height:1.1}.appleFact span{margin-top:6px;color:#6e6e73;font-size:12px}
 .appleSection{width:min(940px,calc(100% - 64px));margin:0 auto;padding:34px 0;border-bottom:1px solid #d2d2d7}.appleSection h2{margin:0 0 20px;font-size:24px;line-height:1.2;letter-spacing:-.3px}.appleSection>p{margin:0;color:#3a3a3c;font-size:15px;line-height:1.55;white-space:pre-line}
 .appleScreenshotRail{display:flex;gap:18px;overflow-x:auto;padding-bottom:12px;scroll-snap-type:x proximity}.appleScreenshotRail img{width:220px;aspect-ratio:1/2;flex:0 0 auto;border-radius:19px;object-fit:cover;box-shadow:0 1px 5px rgba(0,0,0,.16);scroll-snap-align:start}.appleMediaSection>small{color:#6e6e73}
 .appleRatingSummary{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"score stars" "score count";column-gap:18px;align-items:center}.appleRatingSummary>strong{grid-area:score;font-size:58px;line-height:1}.appleRatingSummary .appleStars{grid-area:stars;color:#8e8e93;letter-spacing:1px}.appleRatingSummary>small{grid-area:count;color:#6e6e73}
 .appleReviews{margin-top:24px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.appleReview{padding:18px;border-radius:16px;background:#f5f5f7}.appleReview header{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:0 10px}.appleReviewAvatar{grid-row:1/3;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#d9e8fb;color:#0878d1;font-weight:700}.appleReview header strong{font-size:14px}.appleReview header small{color:#8e8e93;font-size:11px}.appleReview>div{margin:12px 0 7px;color:#ff9f0a}.appleReview p{margin:0;font-size:13px;line-height:1.45}
 .appleWhatsNew small{display:block;margin-top:16px;color:#6e6e73}.applePrivacyCard{padding:24px;display:grid;grid-template-columns:48px 1fr;gap:5px 16px;border-radius:16px;background:#f5f5f7}.applePrivacyCard>span{grid-row:1/3;font-size:34px}.applePrivacyCard p{margin:0;color:#6e6e73;font-size:13px}.appleInfoRow{padding:11px 0;display:grid;grid-template-columns:180px 1fr;border-top:1px solid #e5e5ea;font-size:14px}.appleInfoRow span{color:#6e6e73}.appleInfoRow strong{font-weight:400}
-@media(max-width:760px){.appleStorePage{display:block;padding-bottom:env(safe-area-inset-bottom)}.appleSidebar{display:none}.appleHero{height:auto;overflow:visible;background:#fff;color:#1d1d1f}.appleHeroBackdrop{display:none}.appleHeroContent{width:100%;min-height:190px;padding:calc(20px + env(safe-area-inset-top)) 20px 20px;align-items:center;gap:16px}.appleAppIcon{width:116px;height:116px;border-radius:25px;box-shadow:0 5px 18px rgba(0,0,0,.16)}.appleIdentity{min-width:0}.appleIdentity h1{font-size:25px;line-height:1.08;overflow-wrap:anywhere}.appleIdentity h2{margin-bottom:7px;color:#3a3a3c;font-size:15px}.appleIdentity p{color:#6e6e73;font-size:12px}.appleInstallButton,.appleInstallButton.is-installing{width:82px;height:32px;margin-top:10px;border-radius:17px;background:#007aff;color:#fff}.appleInstallButton.is-installing{background:transparent}.appleInstallButton .pwaInstallSpinner{border-color:#007aff;border-right-color:transparent}.appleInstallButton.is-installed{background:#007aff;color:#fff}.appleFacts{padding:18px 0;display:flex;gap:0;overflow-x:auto;border-top:1px solid #e5e5ea;background:#fff}.appleFact{min-width:108px;padding:0 14px;border-right:1px solid #e5e5ea}.appleFact small{font-size:9px}.appleFact strong{font-size:18px}.appleFact span{font-size:11px}.appleSection{width:auto;margin:0 20px;padding:26px 0}.appleSection h2{font-size:21px}.appleScreenshotRail{margin-right:-20px;gap:12px}.appleScreenshotRail img{width:180px;border-radius:16px}.appleReviews{grid-template-columns:1fr;overflow-x:auto}.appleReview{min-width:0}.appleRatingSummary>strong{font-size:50px}.appleInfoRow{grid-template-columns:110px 1fr;gap:12px}.applePrivacyCard{grid-template-columns:40px 1fr;padding:18px}.applePrivacyCard>span{font-size:28px}}
+@media(max-width:760px){
+body{padding-bottom:0}.appleStorePage{display:block;padding-bottom:calc(70px + env(safe-area-inset-bottom));font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Arial,sans-serif}.appleSidebar{display:none}
+.appleMobileTopBar{height:calc(52px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 18px 0;display:flex;align-items:center;border-bottom:1px solid #e5e5ea;background:rgba(255,255,255,.94);color:#007aff;font-size:17px;position:relative;z-index:3}.appleMobileTopBar span{margin:-4px 5px 0 -7px;font-size:42px;font-weight:300;line-height:1}.appleMobileTopBar strong{font-weight:400}
+.appleHero{height:auto;overflow:visible;background:#fff;color:#1d1d1f}.appleHeroBackdrop{display:none}.appleHeroContent{width:100%;min-height:186px;padding:20px;align-items:flex-start;gap:18px;border-bottom:1px solid #e5e5ea}.appleAppIcon{width:124px;height:124px;border:1px solid rgba(0,0,0,.08);border-radius:27px;box-shadow:none}.appleIdentity{min-width:0;flex:1;padding-top:3px}.appleIdentity h1{margin-bottom:4px;font-size:26px;line-height:1.08;font-weight:700;letter-spacing:-.55px;overflow-wrap:anywhere}.appleIdentity h2{margin-bottom:0;color:#8e8e93;font-size:17px;line-height:1.22;font-weight:400}.appleIdentity>p{display:none}.appleHeroActions{position:absolute;left:162px;right:20px;bottom:22px;height:34px;gap:10px}.appleHeroActions>small{max-width:68px;color:#8e8e93;font-size:10px;line-height:1.05}.appleShareIcon{color:#007aff}.appleShareIcon svg{width:30px;height:30px}.appleInstallButton,.appleInstallButton.is-installing{width:86px;height:32px;margin:0;border-radius:17px;background:#007aff;color:#fff;font-size:15px;letter-spacing:.1px}.appleInstallButton.is-installing{background:transparent}.appleInstallButton .pwaInstallSpinner{width:26px;height:26px;border-color:#007aff;border-right-color:transparent}.appleInstallButton.is-installed{background:#007aff;color:#fff}
+.appleFacts{padding:18px 0 16px;display:flex;gap:0;overflow-x:auto;border-top:0;border-bottom:1px solid #e5e5ea;background:#fff;scrollbar-width:none}.appleFacts::-webkit-scrollbar{display:none}.appleFact{min-width:118px;min-height:82px;padding:0 14px;border-right:1px solid #e5e5ea}.appleFact small{color:#8e8e93;font-size:10px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;white-space:nowrap}.appleFact strong{margin-top:8px;color:#8e8e93;font-size:22px;font-weight:500}.appleFact span{margin-top:4px;color:#8e8e93;font-size:12px}.appleRatingFact{min-width:138px}.appleRatingFact strong{font-size:27px}.appleRatingFact span{font-size:13px;letter-spacing:-1px}
+.appleSection{width:auto;margin:0 20px;padding:24px 0}.appleSection h2{margin-bottom:16px;font-size:22px;letter-spacing:-.35px}.appleSection>p{font-size:16px;line-height:1.45}.appleScreenshotRail{margin-right:-20px;gap:12px}.appleScreenshotRail img{width:188px;border-radius:17px}.appleReviews{grid-template-columns:1fr;overflow-x:auto}.appleReview{min-width:0}.appleRatingSummary>strong{font-size:50px}.appleInfoRow{grid-template-columns:110px 1fr;gap:12px}.applePrivacyCard{grid-template-columns:40px 1fr;padding:18px}.applePrivacyCard>span{font-size:28px}
+.appleBottomNav{position:fixed;z-index:50;left:0;right:0;bottom:0;min-height:calc(57px + env(safe-area-inset-bottom));padding:5px 7px calc(4px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);align-items:start;border-top:1px solid rgba(60,60,67,.2);background:rgba(249,249,249,.94);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}.appleBottomNavItem{min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;color:#8e8e93}.appleBottomNavItem svg{width:27px;height:27px;display:block}.appleBottomNavItem small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;line-height:14px}.appleBottomNavItem.is-active{color:#007aff}
+}
 `;
 
 function bottomNavItem(icon, label, active = false) {
     return `<span class="pwaBottomNavItem${active ? " is-active" : ""}">${svgIcon(icon)}<small>${html(label)}</small></span>`;
 }
 
-function appleFact(label, value, detail) {
-    return `<div class="appleFact"><small>${html(label)}</small><strong>${html(value)}</strong>${detail ? `<span>${html(detail)}</span>` : ""}</div>`;
+function appleFact(label, value, detail, className = "") {
+    return `<div class="appleFact${className ? ` ${className}` : ""}"><small>${html(label)}</small><strong>${html(value)}</strong>${detail ? `<span>${html(detail)}</span>` : ""}</div>`;
+}
+
+function appleBottomNavItem(icon, label, active = false) {
+    return `<span class="appleBottomNavItem${active ? " is-active" : ""}">${svgIcon(icon)}<small>${html(label)}</small></span>`;
 }
 
 function appleInfoRow(label, value) {
@@ -304,6 +329,12 @@ function fontFaceCss(pwa) {
 function svgIcon(name) {
     const icons = {
         apple: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.7 12.9c0-2.8 2.3-4.1 2.4-4.2a5.2 5.2 0 0 0-4.1-2.2c-1.7-.2-3.4 1-4.3 1-.9 0-2.3-1-3.8-1-1.9 0-3.7 1.1-4.7 2.8-2 3.5-.5 8.7 1.4 11.5.9 1.4 2.1 3 3.6 2.9 1.4-.1 2-1 3.7-1s2.2 1 3.7 1c1.5 0 2.5-1.4 3.5-2.8 1.1-1.6 1.6-3.2 1.6-3.3-.1 0-3-.9-3-4.7ZM13.9 4.7A4.9 4.9 0 0 0 15.1 1a5.1 5.1 0 0 0-3.4 1.7 4.7 4.7 0 0 0-1.2 3.5 4.2 4.2 0 0 0 3.4-1.5Z"/></svg>',
+        appleShare: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15V3m0 0L8.7 6.3M12 3l3.3 3.3M8 9H5.8A1.8 1.8 0 0 0 4 10.8v8.4A1.8 1.8 0 0 0 5.8 21h12.4a1.8 1.8 0 0 0 1.8-1.8v-8.4A1.8 1.8 0 0 0 18.2 9H16"/></svg>',
+        appleToday: '<svg viewBox="0 0 28 28" aria-hidden="true"><rect x="5" y="3.5" width="18" height="21" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 8h10M9 12h10M9 16h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+        appleGames: '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M18.5 4.2c2.2-.5 4.6-.6 5.3.1.7.7.6 3.1.1 5.3l-5.3 5.3-5.5-5.5 5.4-5.2Z" fill="currentColor"/><path d="m12.2 10.3-4.8 1.1-3.1 3.1 6.5 1.1 1.4-5.3Zm5.5 5.5-1.1 4.8 1.1 3.1 3.1-3.1 1.1-4.8-4.2 0Z" fill="currentColor"/><path d="m7.4 20.6 3.1-1.1-2-2-1.1 3.1Zm5.6-7.5 1.9 1.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+        appleApps: '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="m14 4 10 5.1L14 14 4 9.1 14 4Zm-8.5 9.3L14 17.5l8.5-4.2M5.5 17.8 14 22l8.5-4.2" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        appleArcade: '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7 10.2c1.6-1.6 3.8-2.3 7-2.3s5.4.7 7 2.3c1.8 1.8 3.5 8.9 1.4 10.3-1.7 1.1-4.2-2.3-5.8-3.1h-5.2c-1.6.8-4.1 4.2-5.8 3.1C3.5 19.1 5.2 12 7 10.2Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 11.5v4M7.5 13.5h4M18.5 12.5h.01M20.5 15h.01" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>',
+        appleSearch: '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m17.5 17.5 6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
         play: '<svg class="pwaStoreMark" viewBox="0 0 40 40" aria-hidden="true"><path d="M19.7 19.2 4.3 35.3a4.2 4.2 0 0 0 6.1 2.4l17.4-9.9-8.1-8.6Z" fill="#EA4335"/><path d="m35.3 16.4-7.5-4.3-8.4 7.4 8.5 8.3 7.5-4.2a4.1 4.1 0 0 0-.1-7.2Z" fill="#FBBC04"/><path d="M4.3 4.7a4 4 0 0 0-.1 1.1v28.5c0 .4 0 .7.1 1.1l16-15.7-16-15Z" fill="#4285F4"/><path d="m19.8 20 8-7.9-17.3-9.8a4.2 4.2 0 0 0-6.2 2.4L19.8 20Z" fill="#34A853"/></svg>',
         search: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 1 0 13 15.43l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0A4.5 4.5 0 1 1 14 9.5 4.49 4.49 0 0 1 9.5 14Z"/></svg>',
         help: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18h2v-2h-2v2Zm1-16a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16Zm0-14a4 4 0 0 0-4 4h2a2 2 0 1 1 4 0c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5a4 4 0 0 0-4-4Z"/></svg>',
