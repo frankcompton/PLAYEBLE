@@ -140,14 +140,28 @@
 
             <div class="editorSection" data-editor-panel="pwa">
                 <h2>Карточка приложения</h2>
+                <label>Магазин приложений
+                    <select data-path="pwa.storeType">
+                        <option value="google">Google Play</option>
+                        <option value="apple">App Store</option>
+                    </select>
+                </label>
                 <label>Название приложения<input data-path="pwa.appName"></label>
                 <label>Провайдер<input data-path="pwa.provider"></label>
+                <label>Подзаголовок App Store<input data-path="pwa.subtitle"></label>
                 <div class="fieldGrid">
                     <label>Рейтинг<input data-path="pwa.rating" type="number" min="0" max="5" step="0.1"></label>
                     <label>Количество отзывов<input data-path="pwa.reviewCount"></label>
                     <label>Загрузки<input data-path="pwa.downloads"></label>
                     <label>Возрастной рейтинг<input data-path="pwa.ageRating"></label>
+                    <label>Категория App Store<input data-path="pwa.appleCategory"></label>
+                    <label>Язык App Store<input data-path="pwa.appleLanguage"></label>
+                    <label>Название языка<input data-path="pwa.appleLanguageName"></label>
+                    <label>Размер приложения<input data-path="pwa.appleSize"></label>
+                    <label>Версия<input data-path="pwa.appleVersion"></label>
                 </div>
+                <label>Совместимость App Store<input data-path="pwa.appleDevice"></label>
+                <label>Строка цены App Store<input data-path="pwa.applePriceLine"></label>
                 <label>Описание<textarea data-path="pwa.description" rows="7"></textarea></label>
                 <label>Дата обновления<input data-path="pwa.updatedDate"></label>
                 <label>Что нового<textarea data-path="pwa.whatsNew" rows="3"></textarea></label>
@@ -185,6 +199,13 @@
                     <label>Нижнее меню: Приложения<input data-path="pwa.labels.navApps"></label>
                     <label>Нижнее меню: Фильмы<input data-path="pwa.labels.navMovies"></label>
                     <label>Нижнее меню: Книги<input data-path="pwa.labels.navBooks"></label>
+                    <label>App Store: Install<input data-path="pwa.labels.appleInstall"></label>
+                    <label>App Store: установка<input data-path="pwa.labels.appleInstalling"></label>
+                    <label>App Store: Open<input data-path="pwa.labels.appleOpen"></label>
+                    <label>App Store: скриншоты<input data-path="pwa.labels.appleScreenshots"></label>
+                    <label>App Store: информация<input data-path="pwa.labels.appleInformation"></label>
+                    <label>App Store: приватность<input data-path="pwa.labels.applePrivacy"></label>
+                    <label>App Store: данные не собираются<input data-path="pwa.labels.appleDataNotCollected"></label>
                 </div>
                 <label>Доступность на устройствах<input data-path="pwa.labels.devices"></label>
                 <div class="fieldGrid">

@@ -17,8 +17,17 @@ export const DEFAULT_PROJECT = {
         spin: "SPIN"
     },
     pwa: {
+        storeType: "google",
         appName: "Jackpot World",
         provider: "Playson",
+        subtitle: "Play, win and enjoy every day",
+        appleCategory: "Games",
+        appleLanguage: "EN",
+        appleLanguageName: "English",
+        appleSize: "19.1 MB",
+        appleVersion: "1.1",
+        appleDevice: "Only for iPhone",
+        applePriceLine: "Free · Designed for iPhone",
         rating: 4.8,
         reviewCount: "36 тыс.+",
         downloads: "1 млн+",
@@ -65,7 +74,14 @@ export const DEFAULT_PROJECT = {
             navGames: "Games",
             navApps: "Apps",
             navMovies: "Movies & TV",
-            navBooks: "Books"
+            navBooks: "Books",
+            appleInstall: "Install",
+            appleInstalling: "Installing…",
+            appleOpen: "Open",
+            appleScreenshots: "iPhone Screenshots",
+            appleInformation: "Information",
+            applePrivacy: "App Privacy",
+            appleDataNotCollected: "Data Not Collected"
         },
         reviews: [
             { name: "Brian Scott", date: "23 нояб. 2026 г.", rating: 5, text: "Вывел выигрыш уже три раза за этот месяц — каждый раз меньше чем за час.", reply: "Спасибо за отзыв! Рады, что вам понравилось приложение." },
