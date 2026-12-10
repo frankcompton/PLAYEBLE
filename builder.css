@@ -136,7 +136,7 @@ input:focus, textarea:focus, select:focus { border-color: #7651ed; box-shadow: 0
 .pvGame::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.05), rgba(45,0,0,.2)); }
 .pvGame > * { position: relative; z-index: 1; }
 .pvLogo { width: 260px; height: 150px; object-fit: contain; }
-.pvBalance { width: 290px; padding: 10px; border: 2px solid #ffd550; border-radius: 14px; background: linear-gradient(#9b2710, #3e0803); text-align: center; box-shadow: 0 0 20px #ff5b184c; }
+.pvBalance { width: 330px; aspect-ratio:2345 / 670; padding:20px 38px 18px; display:flex; flex-direction:column; align-items:center; justify-content:center; background-position:center; background-size:100% 100%; background-repeat:no-repeat; text-align:center; }
 .pvBalance span { display: block; font-size: 11px; font-weight: 900; letter-spacing: .1em; }
 .pvBalance strong { font-size: 27px; color: #fff0b0; }
 .pvReels { width: 330px; height: 310px; padding: 17px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; border: 4px solid #e8ab26; border-radius: 12px; background: rgba(56,7,3,.92); }

@@ -160,6 +160,7 @@ export const DEFAULT_PROJECT = {
         casinoLogo: "assets/preloader.webp",
         casinoGameCard: "assets/bullnew.webp",
         gameLogo: "assets/logo.webp",
+        balancePanel: "assets/balance.png",
         background: "assets/background.webp",
         slotFrame: "assets/slot-frame.webp",
         bill: "assets/bill.webp",

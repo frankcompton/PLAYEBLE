@@ -95,7 +95,7 @@
         slotFrame: "assets/slot-frame.webp",
 
         ui: {
-            balancePanel: "assets/ui/balance-panel.webp",
+            balancePanel: "assets/balance.png",
             spinButton: "assets/ui/spin-button.webp"
         },
 

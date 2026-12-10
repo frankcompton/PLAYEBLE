@@ -24,7 +24,7 @@ const pwaReviewFields = document.getElementById("pwaReviewFields");
 const ASSET_OPTIONS = [
     ["assets.preloader", "Прелоадер"], ["assets.casinoLogo", "Логотип казино"],
     ["assets.lockscreen", "Телефон: обои экрана блокировки"],
-    ["assets.gameLogo", "Логотип игры"], ["assets.background", "Фон игры"], ["assets.slotFrame", "Рамка слота"],
+    ["assets.gameLogo", "Логотип игры"], ["assets.balancePanel", "Панель баланса"], ["assets.background", "Фон игры"], ["assets.slotFrame", "Рамка слота"],
     ["assets.bill", "Купюра"], ["assets.cards", "Visa / Mastercard"], ["assets.notificationIcon", "Иконка пуша"],
     ["assets.bankLoading", "Банк: загрузочный экран"], ["assets.bankAccount", "Банк: экран счетов"],
     ["casino.games.0.image", "Игра: Coin Strike"], ["casino.games.1.image", "Игра: Joker's Jewels"],
@@ -880,7 +880,7 @@ function casinoPreview() {
 
 function gamePreview() {
     const symbols = Object.values(project.assets.symbols).slice(0, 9);
-    return `<div class="pvGame" style="background-image:url('${escapeAttr(project.assets.background)}')"><img class="pvLogo" src="${escapeAttr(project.assets.gameLogo)}" alt=""><div class="pvBalance"><span>BALANCE</span><strong>${money(project.money.finalBalance)}</strong></div><div class="pvReels">${symbols.map((src) => `<img src="${escapeAttr(src)}" alt="">`).join("")}</div><div class="pvButton">${escapeHtml(project.labels.spin)}</div></div>`;
+    return `<div class="pvGame" style="background-image:url('${escapeAttr(project.assets.background)}')"><img class="pvLogo" src="${escapeAttr(project.assets.gameLogo)}" alt=""><div class="pvBalance" style="background-image:url('${escapeAttr(project.assets.balancePanel)}')"><span>BALANCE</span><strong>${money(project.money.finalBalance)}</strong></div><div class="pvReels">${symbols.map((src) => `<img src="${escapeAttr(src)}" alt="">`).join("")}</div><div class="pvButton">${escapeHtml(project.labels.spin)}</div></div>`;
 }
 
 async function resolveScenarioTemplateUrl() {
