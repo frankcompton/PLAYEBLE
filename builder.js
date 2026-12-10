@@ -27,6 +27,7 @@ const ASSET_OPTIONS = [
     ["assets.gameLogo", "Логотип игры"], ["assets.balancePanel", "Панель баланса"], ["assets.background", "Фон игры"], ["assets.slotFrame", "Рамка слота"],
     ["assets.bill", "Купюра"], ["assets.cards", "Visa / Mastercard"], ["assets.notificationIcon", "Иконка пуша"],
     ["assets.bankLoading", "Банк: загрузочный экран"], ["assets.bankAccount", "Банк: экран счетов"],
+    ["assets.bankAccountBefore", "CommBank: экран до"], ["assets.bankAccountAfter", "CommBank: экран после"],
     ["casino.games.0.image", "Игра: Coin Strike"], ["casino.games.1.image", "Игра: Joker's Jewels"],
     ["casino.games.2.image", "Игра: Gates of Olympus"], ["casino.games.3.image", "Игра: Sugar Rush"],
     ["casino.games.4.image", "Игра: Bull Rush"], ["casino.games.5.image", "Игра: Coin Volcano 2"],
@@ -40,8 +41,10 @@ const BANK_TEMPLATES = {
     "commbank-au": {
         name: "CommBank",
         currencySymbol: "$",
-        loading: "assets/au-loading.png",
-        account: "assets/au-guide.png"
+        loading: "assets/bank-loading.webp",
+        account: "assets/bank-account-after.webp",
+        accountBefore: "assets/bank-account-before.webp",
+        accountAfter: "assets/bank-account-after.webp"
     },
     "bankofamerica-us": {
         name: "Bank of America",
@@ -645,6 +648,8 @@ function applyBankTemplate(templateId) {
     project.bank.currencySymbol = template.currencySymbol;
     project.assets.bankLoading = template.loading;
     project.assets.bankAccount = template.account;
+    project.assets.bankAccountBefore = template.accountBefore || template.account;
+    project.assets.bankAccountAfter = template.accountAfter || template.account;
 }
 
 function renderBankTemplateControls() {
@@ -912,10 +917,14 @@ function desktopPreview() {
 function bankPreview(after) {
     const balance = after ? project.bank.balanceAfter : project.bank.balanceBefore;
     const bankMoney = formatBankMoney(balance);
+    const isCommBank = project.bank.template === "commbank-au";
+    const accountImage = isCommBank
+        ? (after ? project.assets.bankAccountAfter : project.assets.bankAccountBefore)
+        : project.assets.bankAccount;
     const fields = project.bank.template === "bankofamerica-us"
         ? `<strong class="pvBankUSBalance">${bankMoney}</strong><strong class="pvBankUSCreditCard">${formatBankMoney(project.bank.creditCardBalance)}</strong>`
-        : `<span class="pvBankAvailable">${bankMoney}</span><span class="pvBankBalance">${bankMoney}</span><strong class="pvBankTotalAmount">${bankMoney}</strong><span class="pvBankCredits">${bankMoney}</span>`;
-    return `<div class="pvBank pvBankImage pvBank-${escapeAttr(project.bank.template)}"><img src="${escapeAttr(project.assets.bankAccount)}" alt="">${fields}</div>`;
+        : "";
+    return `<div class="pvBank pvBankImage pvBank-${escapeAttr(project.bank.template)}"><img src="${escapeAttr(accountImage)}" alt="">${fields}</div>`;
 }
 
 function formatBankMoney(value) {

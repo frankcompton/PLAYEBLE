@@ -160,14 +160,16 @@ export const DEFAULT_PROJECT = {
         casinoLogo: "assets/preloader.webp",
         casinoGameCard: "assets/bullnew.webp",
         gameLogo: "assets/logo.webp",
-        balancePanel: "assets/balance.png",
+        balancePanel: "assets/balance.webp",
         background: "assets/background.webp",
         slotFrame: "assets/slot-frame.webp",
         bill: "assets/bill.webp",
         cards: "assets/cards.webp",
         notificationIcon: "assets/imessage.webp",
-        bankLoading: "assets/au-loading.png",
-        bankAccount: "assets/au-guide.png",
+        bankLoading: "assets/bank-loading.webp",
+        bankAccount: "assets/bank-account-after.webp",
+        bankAccountBefore: "assets/bank-account-before.webp",
+        bankAccountAfter: "assets/bank-account-after.webp",
         symbols: {
             s1: "assets/symbols/cherry.webp",
             s2: "assets/symbols/lemon.webp",
@@ -183,7 +185,28 @@ export const DEFAULT_PROJECT = {
 };
 
 export const mergeProject = function mergeProject(source = {}) {
-    return deepMerge(JSON.parse(JSON.stringify(DEFAULT_PROJECT)), source);
+    const project = deepMerge(JSON.parse(JSON.stringify(DEFAULT_PROJECT)), source);
+
+    // Keep older locally saved projects on the current bundled artwork.
+    if (project.assets.balancePanel === "assets/balance.png") {
+        project.assets.balancePanel = "assets/balance.webp";
+    }
+    if (project.bank.template === "commbank-au") {
+        if (project.assets.bankLoading === "assets/au-loading.png") {
+            project.assets.bankLoading = "assets/bank-loading.webp";
+        }
+        if (!project.assets.bankAccountBefore || project.assets.bankAccountBefore === "assets/au-guide.png") {
+            project.assets.bankAccountBefore = "assets/bank-account-before.webp";
+        }
+        if (!project.assets.bankAccountAfter || project.assets.bankAccountAfter === "assets/au-guide.png") {
+            project.assets.bankAccountAfter = "assets/bank-account-after.webp";
+        }
+        if (project.assets.bankAccount === "assets/au-guide.png") {
+            project.assets.bankAccount = project.assets.bankAccountAfter;
+        }
+    }
+
+    return project;
 };
 
 export const loadStoredProject = function loadStoredProject() {
