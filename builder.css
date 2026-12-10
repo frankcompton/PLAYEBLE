@@ -140,8 +140,9 @@ input:focus, textarea:focus, select:focus { border-color: #7651ed; box-shadow: 0
 .pvBalance span,.pvBalance strong { position:relative; z-index:1; }
 .pvBalance span { display: block; font-size: 11px; font-weight: 900; letter-spacing: .1em; }
 .pvBalance strong { font-size: 27px; color: #fff0b0; }
-.pvReels { width: 330px; height: 310px; padding: 17px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; border: 4px solid #e8ab26; border-radius: 12px; background: transparent; }
-.pvReels img { width: 100%; height: 84px; object-fit: contain; }
+.pvReels { position:relative; isolation:isolate; width:330px; height:310px; padding:17px; display:grid; grid-template-columns:repeat(3,1fr); gap:7px; border:0; border-radius:0; background-position:center; background-size:100% 100%; background-repeat:no-repeat; }
+.pvReels img:not(.pvSlotFrame) { position:relative; z-index:1; width:100%; height:84px; object-fit:contain; }
+.pvReels .pvSlotFrame { position:absolute; z-index:2; inset:0; width:100%; height:100%; object-fit:fill; pointer-events:none; }
 .pvButton { width: 270px; padding: 16px; border: 2px solid #ffd550; border-radius: 12px; background: linear-gradient(#bd3d18, #4a0903); color: #fff1b2; text-align: center; font-size: 22px; font-weight: 900; }
 .pvCasino { position: absolute; inset: 0; padding: 45px 11px 54px; overflow: hidden; color: white; }
 .pvCasinoHeader { height: 58px; margin: -7px -11px 10px; padding: 7px 12px; display: grid; grid-template-columns: 39px 1fr auto; align-items: center; gap: 9px; background: linear-gradient(180deg,var(--pv-primary),color-mix(in srgb,var(--pv-primary) 70%,#000)); }

@@ -7,6 +7,7 @@ const topWinPanel = document.getElementById("topWinPanel");
 const topWinPanelArt = document.getElementById("topWinPanelArt");
 const slotArea = document.getElementById("slotArea");
 const slotFrameImg = document.getElementById("slotFrameImg");
+const slotFrameBackgroundImg = document.getElementById("slotFrameBackgroundImg");
 const gameLogo = document.getElementById("gameLogo");
 const ctaPopup = document.getElementById("ctaPopup");
 const ctaTitle = document.getElementById("ctaTitle");
@@ -1911,6 +1912,10 @@ function applyGameAssets() {
         addClasses(slotArea, "asset-slot-frame");
     }
 
+    if (gameConfig.assets.frameBackground && slotFrameBackgroundImg) {
+        slotFrameBackgroundImg.src = gameConfig.assets.frameBackground;
+    }
+
     if (gameConfig.assets.ui.balancePanel) {
         document.documentElement.style.setProperty(
             "--balance-panel-image",
@@ -2037,6 +2042,7 @@ function getPreloadImageSources() {
     sources.push("assets/chilinew.webp");
     sources.push(gameConfig.assets.bill);
     sources.push(gameConfig.assets.slotFrame);
+    sources.push(gameConfig.assets.frameBackground);
     sources.push(editableAssets?.cards || "assets/cards.webp");
     sources.push(editableAssets?.notificationIcon || "assets/imessage.webp");
     editableGames.forEach((game) => sources.push(game.image));

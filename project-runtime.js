@@ -37,6 +37,7 @@ function applyProjectToConfig(value) {
     gameConfig.assets.logo = value.assets.gameLogo;
     gameConfig.assets.ui.balancePanel = value.assets.balancePanel;
     gameConfig.assets.slotFrame = value.assets.slotFrame;
+    gameConfig.assets.frameBackground = value.assets.frameBackground;
     gameConfig.assets.bill = value.assets.bill;
     Object.assign(gameConfig.assets.symbols, value.assets.symbols);
 }

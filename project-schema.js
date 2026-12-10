@@ -163,6 +163,7 @@ export const DEFAULT_PROJECT = {
         balancePanel: "assets/balance.webp",
         background: "assets/background.webp",
         slotFrame: "assets/slot-frame.webp",
+        frameBackground: "assets/frame-bg.png",
         bill: "assets/bill.webp",
         cards: "assets/cards.webp",
         notificationIcon: "assets/imessage.webp",

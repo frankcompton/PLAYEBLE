@@ -25,6 +25,7 @@ const ASSET_OPTIONS = [
     ["assets.preloader", "Прелоадер"], ["assets.casinoLogo", "Логотип казино"],
     ["assets.lockscreen", "Телефон: обои экрана блокировки"],
     ["assets.gameLogo", "Логотип игры"], ["assets.balancePanel", "Панель баланса"], ["assets.background", "Фон игры"], ["assets.slotFrame", "Рамка слота"],
+    ["assets.frameBackground", "Фон внутри рамки слота"],
     ["assets.bill", "Купюра"], ["assets.cards", "Visa / Mastercard"], ["assets.notificationIcon", "Иконка пуша"],
     ["assets.bankLoading", "Банк: загрузочный экран"], ["assets.bankAccount", "Банк: экран счетов"],
     ["assets.bankAccountBefore", "CommBank: экран до"], ["assets.bankAccountAfter", "CommBank: экран после"],
@@ -885,7 +886,7 @@ function casinoPreview() {
 
 function gamePreview() {
     const symbols = Object.values(project.assets.symbols).slice(0, 9);
-    return `<div class="pvGame" style="background-image:url('${escapeAttr(project.assets.background)}')"><img class="pvLogo" src="${escapeAttr(project.assets.gameLogo)}" alt=""><div class="pvBalance" style="background-image:url('${escapeAttr(project.assets.balancePanel)}')"><span>BALANCE</span><strong>${money(project.money.finalBalance)}</strong></div><div class="pvReels">${symbols.map((src) => `<img src="${escapeAttr(src)}" alt="">`).join("")}</div><div class="pvButton">${escapeHtml(project.labels.spin)}</div></div>`;
+    return `<div class="pvGame" style="background-image:url('${escapeAttr(project.assets.background)}')"><img class="pvLogo" src="${escapeAttr(project.assets.gameLogo)}" alt=""><div class="pvBalance" style="background-image:url('${escapeAttr(project.assets.balancePanel)}')"><span>BALANCE</span><strong>${money(project.money.finalBalance)}</strong></div><div class="pvReels" style="background-image:url('${escapeAttr(project.assets.frameBackground)}')"><img class="pvSlotFrame" src="${escapeAttr(project.assets.slotFrame)}" alt="">${symbols.map((src) => `<img src="${escapeAttr(src)}" alt="">`).join("")}</div><div class="pvButton">${escapeHtml(project.labels.spin)}</div></div>`;
 }
 
 async function resolveScenarioTemplateUrl() {

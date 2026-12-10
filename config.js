@@ -93,6 +93,7 @@
         logo: "assets/logo.webp",
         bill: "assets/bill.webp",
         slotFrame: "assets/slot-frame.webp",
+        frameBackground: "assets/frame-bg.png",
 
         ui: {
             balancePanel: "assets/balance.webp",
