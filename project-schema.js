@@ -2,6 +2,7 @@ export const PROJECT_STORAGE_KEY = "playable-constructor-project-v1";
 
 export const DEFAULT_PROJECT = {
     version: 1,
+    scenarioType: "game",
     meta: {
         name: "Wintino / Bull Rush",
         casinoName: "Wintino",
@@ -149,6 +150,7 @@ export const DEFAULT_PROJECT = {
         transactionDate: "17 Oct"
     },
     assets: {
+        desktop: "assets/desktop.png",
         preloader: "assets/preloader.webp",
         casinoLogo: "assets/preloader.webp",
         casinoGameCard: "assets/bullnew.webp",

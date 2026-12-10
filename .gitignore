@@ -4,3 +4,6 @@ dist
 handoff
 .vscode/settings.json
 .env.local
+publisher-test/
+publisher/__pycache__/
+.tmp-publisher-test/

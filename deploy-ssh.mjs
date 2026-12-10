@@ -40,6 +40,12 @@ if (!user) {
 
 await buildConstructor();
 
+try {
+    runPublisherUpload();
+    runRemote("sudo -n bash /tmp/playable-publisher-install.sh && rm -f /tmp/playable-publisher-install.sh /tmp/playable-publisher-server.py");
+} catch (error) {
+    console.warn("Publisher service update requires one-time root activation; continuing with constructor deployment.");
+}
 runRemote(`rm -rf ${quote(remoteTemp)} && mkdir -p ${quote(remoteTemp)}`);
 runUpload();
 runRemote(buildPublishScript());
@@ -129,6 +135,21 @@ function runUpload() {
         "-r",
         "dist/.",
         `${remote}:${remoteTemp}/`
+    ]);
+}
+
+function runPublisherUpload() {
+    runWithPassword(resolveSshCommand("scp"), [
+        "-P", port,
+        "-o", "StrictHostKeyChecking=accept-new",
+        ...keyArgs(),
+        "publisher/server.py", `${remote}:/tmp/playable-publisher-server.py`
+    ]);
+    runWithPassword(resolveSshCommand("scp"), [
+        "-P", port,
+        "-o", "StrictHostKeyChecking=accept-new",
+        ...keyArgs(),
+        "publisher/install.sh", `${remote}:/tmp/playable-publisher-install.sh`
     ]);
 }
 

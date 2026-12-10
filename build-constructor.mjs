@@ -21,6 +21,7 @@ export async function buildConstructor() {
         cp(path.join(rootDir, "builder.css"), path.join(distDir, "builder.css")),
         writeVersioned("builder.js"),
         cp(path.join(rootDir, "pwa-builder.js"), path.join(distDir, "pwa-builder.js")),
+        cp(path.join(rootDir, "phone-scenario.js"), path.join(distDir, "phone-scenario.js")),
         cp(path.join(rootDir, "project-schema.js"), path.join(distDir, "project-schema.js")),
         cp(path.join(rootDir, "assets"), path.join(distDir, "assets"), { recursive: true })
     ]);

@@ -18,6 +18,7 @@
         <nav class="workspaceSwitcher" aria-label="Раздел конструктора">
             <button class="active" data-workspace="scenario" type="button">Сценарий</button>
             <button data-workspace="pwa" type="button">Макет PWA</button>
+            <button data-workspace="admin" type="button">Администрирование</button>
         </nav>
         <div class="builderActions">
             <span id="saveStatus">Сохранено локально</span>
@@ -51,6 +52,13 @@
 
             <div class="editorSection active" data-editor-panel="scenario">
                 <h2>Маршрут сценария</h2>
+                <label>Тип сценария
+                    <select data-path="scenarioType">
+                        <option value="game">Игровой сценарий</option>
+                        <option value="phone">Телефон: рабочий стол → пуш → банк</option>
+                    </select>
+                </label>
+                <div id="gameFlowFields">
                 <label>Начальный экран
                     <select data-path="flow.entry">
                         <option value="casino">Лобби казино</option>
@@ -77,6 +85,8 @@
                     </select>
                 </label>
                 <div id="flowSummary" class="flowSummary"></div>
+                </div>
+                <div id="phoneFlowInfo" class="flowSummary" hidden><strong>Телефонный режим:</strong> после публикации PWA показывает рабочий стол и ждёт удалённой команды. Команда из админ-панели показывает пуш, нажатие открывает CommBank.</div>
                 <h2>Игра и суммы</h2>
                 <label>Название казино<input data-path="meta.casinoName"></label>
                 <div class="fieldGrid">
@@ -258,6 +268,14 @@
             </div>
         </section>
     </main>
+    <section id="adminWorkspace" class="adminWorkspace" hidden>
+        <div class="adminHeader">
+            <div><span class="builderEyebrow">CONTROL CENTER</span><h1>Опубликованные сценарии</h1><p>Все публикации хранятся на сервере. Телефонные сценарии можно запускать и сбрасывать удалённо.</p></div>
+            <button id="refreshAdmin" class="primary" type="button">Обновить список</button>
+        </div>
+        <div id="adminSummary" class="adminSummary"></div>
+        <div id="adminScenarioList" class="adminScenarioList"><div class="adminEmpty">Открой раздел, чтобы загрузить список сценариев.</div></div>
+    </section>
     <script type="module" src="builder.js?v=__BUILD_VERSION__"></script>
 </body>
 </html>

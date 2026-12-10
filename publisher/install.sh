@@ -60,15 +60,19 @@ server {
     server_name 132.243.19.25 vm4436712.firstbyte.club;
     root /var/www/playeble;
 
-    location = /global_constructor/api/publish {
+    location ^~ /global_constructor/api/ {
         client_max_body_size 100m;
-        proxy_pass http://127.0.0.1:8787/publish;
+        proxy_pass http://127.0.0.1:8787/;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-Host $host;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_read_timeout 120s;
+    }
+
+    location ~ /scenarios/[^/]+/\.publisher\.json$ {
+        deny all;
     }
 
     location / {
@@ -78,7 +82,8 @@ server {
 EOF
 
 systemctl daemon-reload
-systemctl enable --now playable-publisher.service
+systemctl enable playable-publisher.service
+systemctl restart playable-publisher.service
 nginx -t
 systemctl reload nginx
 

@@ -1,5 +1,6 @@
 import { DEFAULT_PROJECT, loadStoredProject, mergeProject, saveStoredProject } from "./project-schema.js?v=__BUILD_VERSION__";
 import { buildPwaDocument } from "./pwa-builder.js?v=__BUILD_VERSION__";
+import { buildPhoneScenarioDocument } from "./phone-scenario.js?v=__BUILD_VERSION__";
 
 let project = loadStoredProject() || mergeProject(DEFAULT_PROJECT);
 let previewMode = "game";
@@ -10,6 +11,7 @@ let pwaViewport = "mobile";
 let saveTimer = null;
 let cachedPublishKey = "";
 let draggedPwaScreenshot = null;
+const API_BASE = "/global_constructor/api";
 
 const preview = document.getElementById("livePreview");
 const status = document.getElementById("saveStatus");
@@ -21,6 +23,7 @@ const pwaReviewFields = document.getElementById("pwaReviewFields");
 
 const ASSET_OPTIONS = [
     ["assets.preloader", "Прелоадер"], ["assets.casinoLogo", "Логотип казино"],
+    ["assets.desktop", "Телефон: рабочий стол"],
     ["assets.gameLogo", "Логотип игры"], ["assets.background", "Фон игры"], ["assets.slotFrame", "Рамка слота"],
     ["assets.bill", "Купюра"], ["assets.cards", "Visa / Mastercard"], ["assets.notificationIcon", "Иконка пуша"],
     ["assets.bankLoading", "Банк: загрузочный экран"], ["assets.bankAccount", "Банк: экран счетов"],
@@ -55,6 +58,7 @@ normalizeFlow();
 fillInputs();
 renderFlowSummary();
 renderBankTemplateControls();
+renderScenarioType();
 setWorkspace("scenario");
 
 document.addEventListener("input", (event) => {
@@ -72,6 +76,7 @@ document.addEventListener("input", (event) => {
         fillInputs();
         renderFlowSummary();
     }
+    if (path === "scenarioType") renderScenarioType();
     queueSave();
     renderPreview();
 });
@@ -117,6 +122,13 @@ document.getElementById("openActor").addEventListener("click", async () => {
     popup.document.body.innerHTML = "<p style='font:16px system-ui;padding:24px'>Открываю сценарий…</p>";
 
     try {
+        if (project.scenarioType === "phone") {
+            const source = (await buildScenarioDocument()).replaceAll("__PHONE_SCENARIO_ID__", "preview");
+            const url = URL.createObjectURL(new Blob([source], { type: "text/html" }));
+            popup.location.replace(url);
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+            return;
+        }
         // Transfer the current in-memory project to a regular same-host page.
         // This avoids blob: module restrictions in Safari and works even when localStorage is full.
         popup.name = `__PLAYABLE_PROJECT__:${JSON.stringify(project)}`;
@@ -136,7 +148,7 @@ document.getElementById("buildScenario").addEventListener("click", async (event)
 
     try {
         const documentSource = await buildScenarioDocument();
-        const result = await publishScenario(documentSource);
+        const result = await publishScenario(documentSource, project.meta.name, project.scenarioType === "phone" ? "phone" : "game");
         showPublishResult(result.url);
     } catch (error) {
         alert(error.message || "Не удалось опубликовать сценарий.");
@@ -201,7 +213,7 @@ document.getElementById("publishPwa").addEventListener("click", async (event) =>
 
     try {
         const portablePwa = await inlineProjectAssets(structuredClone(project.pwa));
-        const result = await publishScenario(buildPwaDocument(portablePwa), `${project.pwa.appName}-pwa`);
+        const result = await publishScenario(buildPwaDocument(portablePwa), `${project.pwa.appName}-pwa`, "pwa");
         showPublishResult(result.url);
     } catch (error) {
         alert(error.message || "Не удалось опубликовать PWA.");
@@ -298,6 +310,8 @@ document.getElementById("closePublishResult").addEventListener("click", () => {
     document.getElementById("publishResult").hidden = true;
 });
 
+document.getElementById("refreshAdmin").addEventListener("click", loadAdminScenarios);
+
 document.getElementById("exportProject").addEventListener("click", () => {
     saveNow();
     const blob = new Blob([JSON.stringify(project, null, 2)], { type: "application/json" });
@@ -322,6 +336,7 @@ projectFile.addEventListener("change", async () => {
         renderAssetFields();
         renderCasinoGameFields();
         renderPwaEditors();
+        renderScenarioType();
         renderPreview();
     } catch (error) {
         alert("Не удалось прочитать JSON проекта.");
@@ -346,6 +361,10 @@ document.getElementById("resetProject").addEventListener("click", () => {
     project = mergeProject(DEFAULT_PROJECT);
     saveAndRefresh(true);
 });
+
+window.setInterval(() => {
+    if (activeWorkspace === "admin" && cachedPublishKey) loadAdminScenarios();
+}, 3500);
 
 function renderAssetFields() {
     assetFields.innerHTML = ASSET_OPTIONS.map(([path, label]) => {
@@ -387,6 +406,10 @@ function readAsset(input) {
 }
 
 async function buildScenarioDocument() {
+    if (project.scenarioType === "phone") {
+        const portableProject = await inlineProjectAssets(structuredClone(project));
+        return buildPhoneScenarioDocument(portableProject);
+    }
     const template = await loadScenarioTemplate();
     const portableProject = await inlineProjectAssets(structuredClone(project));
     const serialized = JSON.stringify(portableProject).replace(/</g, "\\u003c");
@@ -394,7 +417,7 @@ async function buildScenarioDocument() {
     return template.replace("</head>", `${bootstrap}\n</head>`);
 }
 
-async function publishScenario(documentSource, publicationName = project.meta.name) {
+async function publishScenario(documentSource, publicationName = project.meta.name, kind = "game") {
     let publishKey = cachedPublishKey;
 
     if (!publishKey) {
@@ -403,7 +426,7 @@ async function publishScenario(documentSource, publicationName = project.meta.na
 
     if (!publishKey) throw new Error("Публикация отменена: не указан ключ публикации.");
 
-    const response = await fetch("api/publish", {
+    const response = await fetch(`${API_BASE}/publish`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -411,7 +434,8 @@ async function publishScenario(documentSource, publicationName = project.meta.na
         },
         body: JSON.stringify({
             name: publicationName,
-            html: documentSource
+            html: documentSource,
+            kind
         })
     });
 
@@ -430,6 +454,87 @@ async function publishScenario(documentSource, publicationName = project.meta.na
     if (!result.url) throw new Error("Сервер не вернул ссылку на сценарий.");
     cachedPublishKey = publishKey;
     return result;
+}
+
+function renderScenarioType() {
+    const isPhone = project.scenarioType === "phone";
+    document.getElementById("gameFlowFields").hidden = isPhone;
+    document.getElementById("phoneFlowInfo").hidden = !isPhone;
+    const casinoButton = document.querySelector('[data-preview="casino"]');
+    const gameButton = document.querySelector('[data-preview="game"]');
+    casinoButton.hidden = isPhone;
+    gameButton.textContent = isPhone ? "Рабочий стол" : "Игра";
+    if (isPhone && previewMode === "casino") previewMode = scenarioPreviewMode = "game";
+    renderPreview();
+}
+
+async function ensurePublishKey() {
+    if (cachedPublishKey) return cachedPublishKey;
+    cachedPublishKey = window.prompt("Введите ключ публикации для доступа к серверу.", "")?.trim() || "";
+    if (!cachedPublishKey) throw new Error("Не указан ключ публикации.");
+    return cachedPublishKey;
+}
+
+async function apiRequest(path, options = {}) {
+    const key = await ensurePublishKey();
+    const response = await fetch(`${API_BASE}${path}`, {
+        ...options,
+        headers: { "X-Publish-Key": key, ...(options.headers || {}) }
+    });
+    let data = {};
+    try { data = await response.json(); } catch {}
+    if (!response.ok) {
+        if (response.status === 401) cachedPublishKey = "";
+        throw new Error(data.error || `Ошибка сервера ${response.status}`);
+    }
+    return data;
+}
+
+async function loadAdminScenarios() {
+    const list = document.getElementById("adminScenarioList");
+    list.innerHTML = '<div class="adminEmpty">Загружаю список…</div>';
+    try {
+        const data = await apiRequest("/scenarios");
+        renderAdminScenarios(data.scenarios || []);
+    } catch (error) {
+        list.innerHTML = `<div class="adminEmpty">${escapeHtml(error.message || "Не удалось загрузить список.")}</div>`;
+    }
+}
+
+function renderAdminScenarios(scenarios) {
+    const summary = document.getElementById("adminSummary");
+    const phones = scenarios.filter((item) => item.kind === "phone");
+    const ready = phones.filter((item) => item.online).length;
+    summary.innerHTML = `<div class="adminMetric"><strong>${scenarios.length}</strong><span>Всего публикаций</span></div><div class="adminMetric"><strong>${phones.length}</strong><span>Телефонных сценариев</span></div><div class="adminMetric"><strong>${ready}</strong><span>Телефонов онлайн</span></div>`;
+    const list = document.getElementById("adminScenarioList");
+    if (!scenarios.length) { list.innerHTML = '<div class="adminEmpty">Пока нет опубликованных сценариев.</div>'; return; }
+    list.innerHTML = scenarios.map((item) => {
+        const stateClass = item.online ? (item.clientStatus === "ready" ? "is-ready" : "is-live") : "";
+        const stateText = item.kind !== "phone" ? "Опубликован" : item.online ? statusLabel(item.clientStatus) : "Телефон не подключён";
+        const controls = item.kind === "phone" ? `<button class="trigger" data-admin-command="push" data-scenario-id="${escapeAttr(item.id)}">Показать пуш</button><button data-admin-command="reset" data-scenario-id="${escapeAttr(item.id)}">Сбросить</button>` : "";
+        return `<article class="adminScenario"><div><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(item.kind === "phone" ? "Телефонный сценарий" : item.kind === "pwa" ? "PWA-макет" : item.kind === "legacy" ? "Ранее опубликованный" : "Игровой сценарий")} · ${escapeHtml(formatAdminDate(item.createdAt))}</p></div><div><div class="adminState ${stateClass}"><i></i><span>${escapeHtml(stateText)}</span></div><a href="${escapeAttr(item.url)}" target="_blank" rel="noopener">${escapeHtml(item.url)}</a></div><div class="adminActions"><a href="${escapeAttr(item.url)}" target="_blank" rel="noopener">Открыть</a>${controls}</div></article>`;
+    }).join("");
+    list.querySelectorAll("[data-admin-command]").forEach((button) => button.addEventListener("click", () => sendAdminCommand(button)));
+}
+
+async function sendAdminCommand(button) {
+    const text = button.textContent;
+    button.disabled = true;
+    button.textContent = "Отправляю…";
+    try {
+        await apiRequest(`/scenarios/${encodeURIComponent(button.dataset.scenarioId)}/command`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: button.dataset.adminCommand }) });
+        setTimeout(loadAdminScenarios, 350);
+    } catch (error) { alert(error.message); }
+    finally { button.disabled = false; button.textContent = text; }
+}
+
+function statusLabel(status) {
+    return ({ ready: "Телефон готов", "push-visible": "Пуш показан", "bank-loading": "Открывается банк", "bank-open": "Банк открыт" })[status] || "Телефон подключён";
+}
+
+function formatAdminDate(value) {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "дата неизвестна" : date.toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short" });
 }
 
 function downloadScenarioDocument(documentSource) {
@@ -560,6 +665,7 @@ function saveAndRefresh(fill = false) {
     if (fill) renderPwaEditors();
     renderFlowSummary();
     renderBankTemplateControls();
+    renderScenarioType();
     renderPreview();
 }
 
@@ -596,7 +702,7 @@ function renderPreview() {
         return;
     }
 
-    preview.innerHTML = previewMode === "casino" ? casinoPreview() : previewMode === "game" ? gamePreview() : previewMode === "push" ? pushPreview() : bankPreview(previewMode === "bankAfter");
+    preview.innerHTML = previewMode === "casino" ? casinoPreview() : previewMode === "game" ? (project.scenarioType === "phone" ? desktopPreview() : gamePreview()) : previewMode === "push" ? pushPreview() : bankPreview(previewMode === "bankAfter");
 }
 
 function setPreviewMode(mode) {
@@ -608,11 +714,13 @@ function setPreviewMode(mode) {
 }
 
 function setWorkspace(workspace) {
-    activeWorkspace = workspace === "pwa" ? "pwa" : "scenario";
+    activeWorkspace = ["pwa", "admin"].includes(workspace) ? workspace : "scenario";
     document.body.dataset.workspace = activeWorkspace;
     document.querySelectorAll(".workspaceSwitcher [data-workspace]").forEach((item) => item.classList.toggle("active", item.dataset.workspace === activeWorkspace));
     document.querySelectorAll(".scenarioAction").forEach((item) => { item.hidden = activeWorkspace !== "scenario"; });
     document.querySelectorAll(".pwaAction").forEach((item) => { item.hidden = activeWorkspace !== "pwa"; });
+    document.getElementById("adminWorkspace").hidden = activeWorkspace !== "admin";
+    if (activeWorkspace === "admin") { loadAdminScenarios(); return; }
 
     const isPwa = activeWorkspace === "pwa";
     document.getElementById("previewTitle").textContent = isPwa ? "Предпросмотр PWA" : "Предпросмотр сценария";
@@ -776,7 +884,12 @@ async function resolveScenarioTemplateUrl() {
 }
 
 function pushPreview() {
-    return `<div class="pvPushBackdrop" style="background-image:url('${escapeAttr(project.assets.background)}')"></div><div class="pvPush"><div class="pvPushHead"><img src="${escapeAttr(project.assets.notificationIcon)}" alt=""><b>${escapeHtml(project.notification.appName)}</b><span>${escapeHtml(project.notification.time)}</span></div><strong>${escapeHtml(project.notification.sender)}</strong><span>${escapeHtml(project.notification.message)}</span></div>`;
+    const backdrop = project.scenarioType === "phone" ? project.assets.desktop : project.assets.background;
+    return `<div class="pvPushBackdrop" style="background-image:url('${escapeAttr(backdrop)}')"></div><div class="pvPush"><div class="pvPushHead"><img src="${escapeAttr(project.assets.notificationIcon)}" alt=""><b>${escapeHtml(project.notification.appName)}</b><span>${escapeHtml(project.notification.time)}</span></div><strong>${escapeHtml(project.notification.sender)}</strong><span>${escapeHtml(project.notification.message)}</span></div>`;
+}
+
+function desktopPreview() {
+    return `<img class="pvDesktop" src="${escapeAttr(project.assets.desktop)}" alt="Рабочий стол">`;
 }
 
 function bankPreview(after) {
