@@ -889,7 +889,7 @@ function pushPreview() {
 }
 
 function desktopPreview() {
-    return `<div class="pvLockscreen" style="background-image:url('${escapeAttr(project.assets.lockscreen)}')"><span class="pvLockIcon">▣</span><span class="pvLockDate">Monday, July 3</span><strong class="pvLockTime">14:58</strong><i class="pvLockAction">⌁</i><i class="pvLockAction pvLockCamera">◉</i></div>`;
+    return `<div class="pvLockscreen" style="background-image:url('${escapeAttr(project.assets.lockscreen)}')"><svg class="pvLockIcon" viewBox="0 0 24 32" aria-hidden="true"><path d="M6.5 13V8.2C6.5 4.8 8.7 2.5 12 2.5s5.5 2.3 5.5 5.7V13"/><rect x="3.5" y="12" width="17" height="16" rx="3"/></svg><span class="pvLockDate">Monday, July 3</span><strong class="pvLockTime">14:58</strong><i class="pvLockAction"><svg viewBox="0 0 32 32"><path d="M10.5 4.5h11l-1.2 5.2-2.7 3.1v12.7a2.1 2.1 0 0 1-2.1 2.1h-1a2.1 2.1 0 0 1-2.1-2.1V12.8L9.7 9.7l.8-5.2ZM10 9.7h10M13.5 15.5h3"/></svg></i><i class="pvLockAction pvLockCamera"><svg viewBox="0 0 32 32"><path d="M9.3 8.2 11 5.8h10l1.7 2.4h3.1a3.7 3.7 0 0 1 3.7 3.7v11.6a3.7 3.7 0 0 1-3.7 3.7H6.2a3.7 3.7 0 0 1-3.7-3.7V11.9a3.7 3.7 0 0 1 3.7-3.7h3.1Z"/><circle cx="16" cy="17.7" r="6.1"/></svg></i></div>`;
 }
 
 function bankPreview(after) {
