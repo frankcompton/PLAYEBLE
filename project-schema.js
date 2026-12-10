@@ -151,6 +151,9 @@ export const DEFAULT_PROJECT = {
     },
     assets: {
         desktop: "assets/desktop.png",
+        lockscreen: "assets/lockscreen.png",
+        lockscreenFontRegular: "assets/SF-Pro-Display-Regular.otf",
+        lockscreenFontSemibold: "assets/SF-Pro-Display-Semibold.otf",
         preloader: "assets/preloader.webp",
         casinoLogo: "assets/preloader.webp",
         casinoGameCard: "assets/bullnew.webp",

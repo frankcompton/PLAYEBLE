@@ -23,7 +23,7 @@ const pwaReviewFields = document.getElementById("pwaReviewFields");
 
 const ASSET_OPTIONS = [
     ["assets.preloader", "Прелоадер"], ["assets.casinoLogo", "Логотип казино"],
-    ["assets.desktop", "Телефон: рабочий стол"],
+    ["assets.lockscreen", "Телефон: обои экрана блокировки"],
     ["assets.gameLogo", "Логотип игры"], ["assets.background", "Фон игры"], ["assets.slotFrame", "Рамка слота"],
     ["assets.bill", "Купюра"], ["assets.cards", "Visa / Mastercard"], ["assets.notificationIcon", "Иконка пуша"],
     ["assets.bankLoading", "Банк: загрузочный экран"], ["assets.bankAccount", "Банк: экран счетов"],
@@ -463,7 +463,7 @@ function renderScenarioType() {
     const casinoButton = document.querySelector('[data-preview="casino"]');
     const gameButton = document.querySelector('[data-preview="game"]');
     casinoButton.hidden = isPhone;
-    gameButton.textContent = isPhone ? "Рабочий стол" : "Игра";
+    gameButton.textContent = isPhone ? "Экран блокировки" : "Игра";
     if (isPhone && previewMode === "casino") previewMode = scenarioPreviewMode = "game";
     renderPreview();
 }
@@ -884,12 +884,12 @@ async function resolveScenarioTemplateUrl() {
 }
 
 function pushPreview() {
-    const backdrop = project.scenarioType === "phone" ? project.assets.desktop : project.assets.background;
+    const backdrop = project.scenarioType === "phone" ? project.assets.lockscreen : project.assets.background;
     return `<div class="pvPushBackdrop" style="background-image:url('${escapeAttr(backdrop)}')"></div><div class="pvPush"><div class="pvPushHead"><img src="${escapeAttr(project.assets.notificationIcon)}" alt=""><b>${escapeHtml(project.notification.appName)}</b><span>${escapeHtml(project.notification.time)}</span></div><strong>${escapeHtml(project.notification.sender)}</strong><span>${escapeHtml(project.notification.message)}</span></div>`;
 }
 
 function desktopPreview() {
-    return `<img class="pvDesktop" src="${escapeAttr(project.assets.desktop)}" alt="Рабочий стол">`;
+    return `<div class="pvLockscreen" style="background-image:url('${escapeAttr(project.assets.lockscreen)}')"><span class="pvLockIcon">▣</span><span class="pvLockDate">Monday, July 3</span><strong class="pvLockTime">14:58</strong><i class="pvLockAction">⌁</i><i class="pvLockAction pvLockCamera">◉</i></div>`;
 }
 
 function bankPreview(after) {
