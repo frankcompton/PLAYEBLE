@@ -36,6 +36,12 @@ class PublisherHandler(BaseHTTPRequestHandler):
             return
         if len(parts)==3 and parts[0]=="scenarios" and parts[2]=="client": return self.client_status(parts[1])
         self.send_error(404)
+    def do_DELETE(self):
+        parts=[p for p in urlparse(self.path).path.split("/") if p]
+        if len(parts)==2 and parts[0]=="scenarios":
+            if self.authorized(): self.delete_scenario(parts[1])
+            return
+        self.send_error(404)
     def authorized(self):
         if PUBLISH_KEY and secrets.compare_digest(self.headers.get("X-Publish-Key",""),PUBLISH_KEY): return True
         self.send_json(401,{"error":"Неверный ключ публикации."}); return False
@@ -70,6 +76,15 @@ class PublisherHandler(BaseHTTPRequestHandler):
                 created=datetime.fromtimestamp(directory.stat().st_mtime,timezone.utc).isoformat(); meta={"id":directory.name,"name":directory.name,"kind":"legacy","url":f"{PUBLIC_PATH}/{directory.name}/","createdAt":created,"clientStatus":"offline","lastSeen":None}
             meta["online"]=self.is_online(meta); items.append(meta)
         return sorted(items,key=lambda i:i.get("createdAt",""),reverse=True)
+    def delete_scenario(self,scenario_id):
+        scenario_id=safe_id(scenario_id)
+        if not scenario_id: return self.send_json(400,{"error":"Некорректный идентификатор сценария."})
+        destination=OUTPUT_ROOT/scenario_id
+        try:
+            if not destination.is_dir() or destination.is_symlink(): return self.send_json(404,{"error":"Сценарий не найден."})
+            with LOCK: shutil.rmtree(destination)
+        except OSError: return self.send_json(500,{"error":"Не удалось удалить сценарий."})
+        self.send_json(200,{"ok":True,"id":scenario_id})
     def send_phone_state(self,scenario_id):
         with LOCK:
             meta=self.load_meta(scenario_id)
