@@ -131,18 +131,53 @@ input:focus, textarea:focus, select:focus { border-color: #7651ed; box-shadow: 0
 #livePreview .pwaPreviewFrame { width: 100%; height: 100%; display: block; border: 0; background: #fff; }
 .phoneFrame.pwa-desktop { width: min(1100px, 100%); height: 760px; border-width: 5px; border-radius: 20px; }
 .phoneFrame.pwa-desktop .phoneStatus, .phoneFrame.pwa-desktop .phoneHome { display: none; }
-.pvGame { position: absolute; inset: 0; padding: 66px 28px 30px; display: flex; flex-direction: column; align-items: center; gap: 14px; background-position: center; background-size: cover; }
+.pvGame { position: absolute; inset: 0; padding: 42px 28px 16px; display: flex; flex-direction: column; align-items: center; gap: 0; background-position: center; background-size: cover; }
 .pvGame::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.05), rgba(45,0,0,.2)); }
 .pvGame > * { position: relative; z-index: 1; }
-.pvLogo { width: 260px; height: 150px; object-fit: contain; }
+.pvLogo { width: 225px; height: 100px; margin-top:-17px; object-fit: contain; }
 .pvBalance { position:relative; isolation:isolate; width:313.5px; aspect-ratio:2345 / 670; padding:19px 36px 17px; display:flex; flex-direction:column; align-items:center; justify-content:center; background-position:center; background-size:100% 100%; background-repeat:no-repeat; text-align:center; }
 .pvBalance span,.pvBalance strong { position:relative; z-index:1; }
 .pvBalance span { display: block; font-size: 11px; font-weight: 900; letter-spacing: .1em; }
 .pvBalance strong { font-size: 27px; color: #fff0b0; }
-.pvReels { position:relative; isolation:isolate; width:330px; height:310px; padding:17px; display:grid; grid-template-columns:repeat(3,1fr); gap:7px; border:0; border-radius:0; background-position:center; background-size:100% 100%; background-repeat:no-repeat; }
+.pvReels { position:relative; isolation:isolate; width:300px; height:300px; padding:17px; display:grid; grid-template-columns:repeat(3,1fr); gap:7px; border:0; border-radius:0; background-position:center; background-size:100% 100%; background-repeat:no-repeat; }
 .pvReels img:not(.pvSlotFrame) { position:relative; z-index:1; width:100%; height:84px; object-fit:contain; }
 .pvReels .pvSlotFrame { position:absolute; z-index:2; inset:0; width:100%; height:100%; object-fit:fill; pointer-events:none; }
 .pvButton { width: 270px; padding: 16px; border: 2px solid #ffd550; border-radius: 12px; background: linear-gradient(#bd3d18, #4a0903); color: #fff1b2; text-align: center; font-size: 22px; font-weight: 900; }
+.pvJackpots { position:relative; width:330px; height:104px; overflow:hidden; flex:0 0 104px; }
+.pvJackpots>img { position:absolute; width:330px; left:0; top:-49px; }
+.pvJackpots>b { position:absolute; left:50%; transform:translate(-50%,-50%); color:#ffe245; font-size:11px; line-height:1; white-space:nowrap; text-shadow:0 1px #5f1200; }
+.pvJackpots>b:nth-of-type(1) { top:20px; }
+.pvJackpots>b:nth-of-type(2) { top:61px; font-size:10px; }
+.pvJackpots>b:nth-of-type(3) { top:92px; font-size:9px; }
+.pvBetWin { width:310px; height:55px; display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+.pvBetWin>div { position:relative; display:grid; place-content:center; justify-items:center; line-height:1; }
+.pvBetWin img { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; }
+.pvBetWin span,.pvBetWin strong { position:relative; color:#ffe16d; font-weight:900; text-shadow:0 1px #5b0d00; }
+.pvBetWin span { font-size:8px; }
+.pvBetWin strong { font-size:14px; }
+.pvSpinButton { width:76px; height:76px; padding:0; border:0; background:transparent; }
+.pvSpinButton img { width:100%; height:100%; object-fit:contain; }
+.pvJackpots { transform:translateY(-13px); }
+.pvLogo { position:relative; z-index:3; margin-top:-12px; transform:translateY(17px); }
+.pvReels { position:relative; z-index:2; }
+.pvBetWin { width:294px; margin-top:11px; gap:9px; }
+.pvSpinButton { margin-top:10px; }
+.pvJackpots { height:131px; flex-basis:131px; transform:translateY(-21px); }
+.pvJackpots>img { top:0; }
+.pvJackpots>b:nth-of-type(1) { top:23px; font-size:14px; }
+.pvJackpots>b:nth-of-type(2) { top:72px; font-size:12px; }
+.pvJackpots>b:nth-of-type(3) { top:112px; font-size:10px; }
+.pvLogo { margin-top:-34px; transform:translateY(17px); }
+.pvBetWin strong { transform:translateY(-2px); }
+.pvGame>* { transform:translateY(6px); }
+.pvGame>.pvJackpots { transform:translateY(-15px); }
+.pvGame>.pvLogo { transform:translateY(23px); }
+.pvJackpots>b:nth-of-type(1) { font-size:25px; letter-spacing:-.9px; transform:translate(-50%,-50%) scaleX(.9); }
+.pvJackpots>b:nth-of-type(2) { font-size:18px; letter-spacing:-.5px; }
+.pvJackpots>b:nth-of-type(3) { font-size:16px; }
+.pvSpinButton { width:114px; height:114px; }
+.pvBetWin span { transform:translateY(-1px); }
+.pvBetWin strong { transform:translateY(-4px); }
 .pvCasino { position: absolute; inset: 0; padding: 45px 11px 54px; overflow: hidden; color: white; }
 .pvCasinoHeader { height: 58px; margin: -7px -11px 10px; padding: 7px 12px; display: grid; grid-template-columns: 39px 1fr auto; align-items: center; gap: 9px; background: linear-gradient(180deg,var(--pv-primary),color-mix(in srgb,var(--pv-primary) 70%,#000)); }
 .pvCasinoMenu { width: 37px; height: 37px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.16); border-radius: 8px; background: rgba(15,15,20,.38); font-size: 19px; overflow: hidden; color: transparent; position: relative; }

@@ -1049,6 +1049,7 @@ function playSpinStartFx() {
         expandScale: 3.2,
         peakAlpha: 0.45
     });
+
 }
 
 function playReelStopFx(reelIndex) {

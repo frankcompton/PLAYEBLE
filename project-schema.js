@@ -12,7 +12,11 @@ export const DEFAULT_PROJECT = {
         currency: "A$",
         startBalance: 0,
         smallWinBalance: 300,
-        finalBalance: 11525
+        finalBalance: 11525,
+        bet: 15,
+        grandJackpot: 10000.88,
+        majorJackpot: 507.72,
+        minorJackpot: 42.95
     },
     labels: {
         spin: "SPIN"
@@ -161,6 +165,9 @@ export const DEFAULT_PROJECT = {
         casinoGameCard: "assets/bullnew.webp",
         gameLogo: "assets/logo.webp",
         balancePanel: "assets/balance.webp",
+        betWinPanel: "assets/balance2.webp",
+        jackpotsPanel: "assets/jackpots.webp",
+        spinButton: "assets/spin_btn.webp",
         background: "assets/background.webp",
         slotFrame: "assets/slot-frame.webp",
         frameBackground: "assets/frame-bg.png",

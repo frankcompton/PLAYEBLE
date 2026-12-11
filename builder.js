@@ -24,7 +24,9 @@ const pwaReviewFields = document.getElementById("pwaReviewFields");
 const ASSET_OPTIONS = [
     ["assets.preloader", "Прелоадер"], ["assets.casinoLogo", "Логотип казино"],
     ["assets.lockscreen", "Телефон: обои экрана блокировки"],
-    ["assets.gameLogo", "Логотип игры"], ["assets.balancePanel", "Панель баланса"], ["assets.background", "Фон игры"], ["assets.slotFrame", "Рамка слота"],
+    ["assets.gameLogo", "Логотип игры"], ["assets.balancePanel", "Панель баланса"],
+    ["assets.jackpotsPanel", "Плашки джекпотов"], ["assets.betWinPanel", "Плашка BET / WIN"], ["assets.spinButton", "Круглая кнопка SPIN"],
+    ["assets.background", "Фон игры"], ["assets.slotFrame", "Рамка слота"],
     ["assets.frameBackground", "Фон внутри рамки слота"],
     ["assets.bill", "Купюра"], ["assets.cards", "Visa / Mastercard"], ["assets.notificationIcon", "Иконка пуша"],
     ["assets.bankLoading", "Банк: загрузочный экран"], ["assets.bankAccount", "Банк: экран счетов"],
@@ -897,7 +899,7 @@ function casinoPreview() {
 
 function gamePreview() {
     const symbols = Object.values(project.assets.symbols).slice(0, 9);
-    return `<div class="pvGame" style="background-image:url('${escapeAttr(project.assets.background)}')"><img class="pvLogo" src="${escapeAttr(project.assets.gameLogo)}" alt=""><div class="pvBalance" style="background-image:url('${escapeAttr(project.assets.balancePanel)}')"><span>BALANCE</span><strong>${money(project.money.finalBalance)}</strong></div><div class="pvReels" style="background-image:url('${escapeAttr(project.assets.frameBackground)}')"><img class="pvSlotFrame" src="${escapeAttr(project.assets.slotFrame)}" alt="">${symbols.map((src) => `<img src="${escapeAttr(src)}" alt="">`).join("")}</div><div class="pvButton">${escapeHtml(project.labels.spin)}</div></div>`;
+    return `<div class="pvGame" style="background-image:url('${escapeAttr(project.assets.background)}')"><div class="pvJackpots"><img src="${escapeAttr(project.assets.jackpotsPanel)}" alt=""><b>${preciseMoney(project.money.grandJackpot)}</b><b>${preciseMoney(project.money.majorJackpot)}</b><b>${preciseMoney(project.money.minorJackpot)}</b></div><img class="pvLogo" src="${escapeAttr(project.assets.gameLogo)}" alt=""><div class="pvReels" style="background-image:url('${escapeAttr(project.assets.frameBackground)}')"><img class="pvSlotFrame" src="${escapeAttr(project.assets.slotFrame)}" alt="">${symbols.map((src) => `<img src="${escapeAttr(src)}" alt="">`).join("")}</div><div class="pvBetWin"><div><img src="${escapeAttr(project.assets.betWinPanel)}" alt=""><span>BET</span><strong>${preciseMoney(project.money.bet)}</strong></div><div><img src="${escapeAttr(project.assets.betWinPanel)}" alt=""><span>WIN</span><strong>${preciseMoney(0)}</strong></div></div><button class="pvSpinButton" type="button"><img src="${escapeAttr(project.assets.spinButton)}" alt=""></button></div>`;
 }
 
 async function resolveScenarioTemplateUrl() {
@@ -949,6 +951,10 @@ function formatBankMoney(value) {
 
 function money(value) {
     return `${escapeHtml(project.money.currency)} ${new Intl.NumberFormat("en-AU", { maximumFractionDigits: 2 }).format(Number(value) || 0)}`;
+}
+
+function preciseMoney(value) {
+    return `${escapeHtml(project.money.currency)} ${new Intl.NumberFormat("en-AU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(value) || 0)}`;
 }
 
 function getPath(object, path) { return path.split(".").reduce((value, key) => value?.[key], object); }

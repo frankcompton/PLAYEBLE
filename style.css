@@ -3523,6 +3523,369 @@ body.casino-flow #preloaderBar { width: min(58vw, 230px); height: 7px; border: 1
     100% { width: 100%; }
 }
 
+/* === BULL RUSH 2026 GAME HUD === */
+#game {
+    gap: 0;
+    padding: 8px 20px 10px;
+}
+
+#topWinPanel {
+    width: 390px;
+    height: 205px;
+    flex: 0 0 205px;
+    gap: 0;
+}
+
+#currentBalancePanel {
+    display: none !important;
+}
+
+#jackpotMeters {
+    position: relative;
+    width: 380px;
+    height: 126px;
+    flex: 0 0 126px;
+    overflow: hidden;
+    z-index: 3;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.58));
+}
+
+#jackpotMetersArt {
+    position: absolute;
+    left: 50%;
+    top: -56px;
+    width: 380px;
+    height: auto;
+    max-width: none;
+    transform: translateX(-50%);
+    pointer-events: none;
+    user-select: none;
+}
+
+.jackpotMeterValue {
+    position: absolute;
+    left: 50%;
+    z-index: 2;
+    transform: translate(-50%, -50%);
+    color: #ffe245;
+    font-family: "Arial Black", Impact, sans-serif;
+    font-weight: 900;
+    line-height: 1;
+    white-space: nowrap;
+    letter-spacing: -0.4px;
+    text-shadow: 0 2px 0 #5f1200, 0 0 6px rgba(255, 202, 35, 0.76);
+}
+
+.jackpotMeterGrand { top: 24px; font-size: 15px; }
+.jackpotMeterMajor { top: 72px; font-size: 14px; }
+.jackpotMeterMinor { top: 110px; font-size: 13px; }
+
+#gameLogo {
+    width: 275px;
+    margin-top: -22px;
+    transform: none;
+    z-index: 4;
+    filter: drop-shadow(0 0 12px rgba(255, 220, 90, 0.38));
+}
+
+#slotStage {
+    width: 324px;
+    flex: 0 0 324px;
+    margin-top: -5px;
+    z-index: 3;
+}
+
+#slotArea,
+#slotArea.asset-slot-frame {
+    width: 324px;
+    height: 324px;
+}
+
+#slotArea.asset-slot-frame {
+    --symbol-height: 103px;
+}
+
+#betWinPanels {
+    width: 354px;
+    height: 62px;
+    flex: 0 0 62px;
+    margin-top: 3px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    position: relative;
+    z-index: 4;
+}
+
+.betWinPanel {
+    position: relative;
+    min-width: 0;
+    height: 62px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    isolation: isolate;
+    transition: filter 0.2s ease;
+}
+
+.betWinPanelArt {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.betWinPanel span,
+.betWinPanel strong {
+    position: relative;
+    z-index: 1;
+    font-family: "Arial Black", Impact, sans-serif;
+    font-weight: 900;
+    line-height: 1;
+    white-space: nowrap;
+    text-shadow: 0 2px 0 #5b0d00, 0 0 7px rgba(255, 159, 28, 0.6);
+}
+
+.betWinPanel span {
+    color: #ffd84c;
+    font-size: 11px;
+    letter-spacing: 0.6px;
+}
+
+.betWinPanel strong {
+    color: #fff0a8;
+    font-size: 19px;
+    letter-spacing: -0.35px;
+}
+
+#bottomControls,
+body:not(.flow-withdraw-button) #bottomControls {
+    width: 390px;
+    height: 90px;
+    flex: 0 0 90px;
+    gap: 0;
+    transform: none;
+    justify-content: center;
+}
+
+#spinBtn {
+    position: relative;
+    width: 86px;
+    height: 86px;
+    flex: 0 0 86px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+    isolation: isolate;
+}
+
+#spinButtonArt {
+    position: absolute;
+    inset: -2px;
+    width: calc(100% + 4px);
+    height: calc(100% + 4px);
+    object-fit: contain;
+    z-index: -1;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 7px rgba(32, 0, 0, 0.68));
+}
+
+#spinText {
+    display: none;
+}
+
+#spinBtn:not(.disabled):hover,
+#spinBtn:not(.disabled):active {
+    filter: brightness(1.08);
+}
+
+#spinBtn:not(.disabled):active {
+    transform: scale(0.94);
+}
+
+#spinBtn.disabled {
+    opacity: 0.64;
+    filter: grayscale(0.28) brightness(0.78);
+}
+
+#spinBtn::after,
+#spinBtn.cta-ready::after,
+#spinBtn.spin-idle:not(.disabled):not(.cta-ready)::after {
+    display: none !important;
+    animation: none !important;
+}
+
+#spinBtn.spin-idle:not(.disabled):not(.cta-ready) {
+    animation: none !important;
+}
+
+.betWinPanel.balance-pop {
+    animation: balancePanelPop var(--balance-pop-duration, 620ms) cubic-bezier(0.18, 0.9, 0.22, 1) forwards;
+}
+
+body.flow-withdraw-button #bottomControls {
+    height: 142px;
+    flex-basis: 142px;
+    gap: 4px;
+}
+
+/* Fine positioning after checking the composed mobile scene. */
+#topWinPanel {
+    position: relative;
+    z-index: 20;
+}
+
+#jackpotMeters {
+    transform: translateY(-22px);
+}
+
+#gameLogo {
+    position: absolute;
+    left: 50%;
+    top: 116px;
+    width: 270px;
+    margin: 0;
+    transform: translateX(-50%);
+    z-index: 22;
+}
+
+#slotStage {
+    position: relative;
+    z-index: 4;
+}
+
+#betWinPanels {
+    width: 336px;
+    margin-top: 15px;
+    gap: 10px;
+}
+
+.betWinPanel {
+    padding-top: 4px;
+    gap: 2px;
+}
+
+.betWinPanel span {
+    font-size: 10px;
+    line-height: 1;
+}
+
+.betWinPanel strong {
+    font-size: 18px;
+    line-height: 1;
+    text-align: center;
+}
+
+#bottomControls,
+body:not(.flow-withdraw-button) #bottomControls {
+    margin-top: 12px;
+}
+
+/* Updated tightly-cropped jackpot artwork. */
+#jackpotMeters {
+    height: 151px;
+    flex-basis: 151px;
+    transform: translateY(-30px);
+}
+
+#jackpotMetersArt {
+    top: 0;
+    width: 380px;
+}
+
+.jackpotMeterGrand {
+    top: 27px;
+    font-size: 18px;
+    letter-spacing: -0.55px;
+}
+
+.jackpotMeterMajor {
+    top: 85px;
+    font-size: 15px;
+    letter-spacing: -0.4px;
+}
+
+.jackpotMeterMinor {
+    top: 132px;
+    font-size: 12px;
+    letter-spacing: -0.25px;
+}
+
+#gameLogo {
+    top: 128px;
+}
+
+.betWinPanel strong {
+    transform: translateY(-3px);
+}
+
+/* Requested final scale and vertical rhythm. */
+#topWinPanel,
+#slotStage,
+#betWinPanels {
+    transform: translateY(8px);
+}
+
+#bottomControls,
+body:not(.flow-withdraw-button) #bottomControls {
+    height: 129px;
+    flex-basis: 129px;
+    transform: translateY(8px);
+}
+
+#spinBtn {
+    width: 129px;
+    height: 129px;
+    flex-basis: 129px;
+}
+
+#spinButtonArt {
+    inset: -3px;
+    width: calc(100% + 6px);
+    height: calc(100% + 6px);
+}
+
+.jackpotMeterGrand {
+    font-size: 32px;
+    letter-spacing: -1.2px;
+    transform: translate(-50%, -50%) scaleX(0.9);
+}
+
+.jackpotMeterMajor {
+    font-size: 23px;
+    letter-spacing: -0.75px;
+}
+
+.jackpotMeterMinor {
+    font-size: 19px;
+    letter-spacing: -0.45px;
+}
+
+.betWinPanel span {
+    transform: translateY(-2px);
+}
+
+.betWinPanel strong {
+    transform: translateY(-5px);
+}
+
+#spinButtonArt.spin-button-turn {
+    animation: spinButtonSingleTurn 620ms cubic-bezier(0.32, 0.02, 0.18, 1) both;
+}
+
+@keyframes spinButtonSingleTurn {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
 @media (min-width: 560px) {
     #casinoHeader,
     #casinoLobbyScroll,

@@ -36,6 +36,9 @@ function applyProjectToConfig(value) {
     gameConfig.assets.background = value.assets.background;
     gameConfig.assets.logo = value.assets.gameLogo;
     gameConfig.assets.ui.balancePanel = value.assets.balancePanel;
+    gameConfig.assets.ui.betWinPanel = value.assets.betWinPanel;
+    gameConfig.assets.ui.spinButton = value.assets.spinButton;
+    gameConfig.assets.jackpotsPanel = value.assets.jackpotsPanel;
     gameConfig.assets.slotFrame = value.assets.slotFrame;
     gameConfig.assets.frameBackground = value.assets.frameBackground;
     gameConfig.assets.bill = value.assets.bill;
@@ -58,6 +61,10 @@ function applyProjectToDocument(value) {
 
     setText("casinoBalanceText", formatMoney(value.money.startBalance, value.money.currency));
     setText("spinText", value.labels.spin);
+    setText("betAmount", formatPreciseMoney(value.money.bet, value.money.currency));
+    setText("grandJackpotValue", formatPreciseMoney(value.money.grandJackpot, value.money.currency));
+    setText("majorJackpotValue", formatPreciseMoney(value.money.majorJackpot, value.money.currency));
+    setText("minorJackpotValue", formatPreciseMoney(value.money.minorJackpot, value.money.currency));
     setTextBySelector("#tryAgainBtn span", value.labels.spin);
     setText("withdrawalCurrency", value.money.currency);
     setText("withdrawalBonus", formatMoney(0, value.money.currency));
@@ -93,7 +100,17 @@ function applyProjectToDocument(value) {
     setImage("projectBankLoadingImage", value.assets.bankLoading);
     setImage("projectBankMainImage", value.assets.bankAccount);
     setImage("projectBankBottomImage", value.assets.bankBottom);
+    setImage("jackpotMetersArt", value.assets.jackpotsPanel);
+    setImage("spinButtonArt", value.assets.spinButton);
+    document.querySelectorAll(".betWinPanelArt").forEach((image) => {
+        image.src = value.assets.betWinPanel;
+    });
     renderCasinoGames(value.casino.games);
+}
+
+function formatPreciseMoney(amount, currency) {
+    const value = Number(amount) || 0;
+    return `${currency || "A$"} ${value.toLocaleString("en-AU", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 function renderCasinoGames(games) {

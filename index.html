@@ -135,6 +135,12 @@
                 <span>‹</span> LOBBY
             </button>
             <div id="topWinPanel">
+                <div id="jackpotMeters" aria-label="Jackpot values">
+                    <img id="jackpotMetersArt" alt="" aria-hidden="true">
+                    <strong id="grandJackpotValue" class="jackpotMeterValue jackpotMeterGrand">A$ 10,000.88</strong>
+                    <strong id="majorJackpotValue" class="jackpotMeterValue jackpotMeterMajor">A$ 507.72</strong>
+                    <strong id="minorJackpotValue" class="jackpotMeterValue jackpotMeterMinor">A$ 42.95</strong>
+                </div>
                 <img id="gameLogo" alt="Coin Strike">
                 <div id="currentBalancePanel" aria-label="Current balance">
                     <div id="currentBalanceLabel">BALANCE</div>
@@ -175,8 +181,22 @@
                 </div>
             </div>
 
+            <div id="betWinPanels" aria-label="Bet and win">
+                <div class="betWinPanel">
+                    <img class="betWinPanelArt" alt="" aria-hidden="true">
+                    <span>BET</span>
+                    <strong id="betAmount">A$ 15.00</strong>
+                </div>
+                <div class="betWinPanel">
+                    <img class="betWinPanelArt" alt="" aria-hidden="true">
+                    <span>WIN</span>
+                    <strong id="winAmount">A$ 0.00</strong>
+                </div>
+            </div>
+
             <div id="bottomControls">
                 <button id="spinBtn">
+                    <img id="spinButtonArt" alt="" aria-hidden="true">
                     <span id="spinText">SPIN</span>
                 </button>
 

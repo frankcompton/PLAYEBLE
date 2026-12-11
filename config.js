@@ -94,10 +94,12 @@
         bill: "assets/bill.webp",
         slotFrame: "assets/slot-frame.webp",
         frameBackground: "assets/frame-bg.png",
+        jackpotsPanel: "assets/jackpots.webp",
 
         ui: {
             balancePanel: "assets/balance.webp",
-            spinButton: "assets/ui/spin-button.webp"
+            betWinPanel: "assets/balance2.webp",
+            spinButton: "assets/spin_btn.webp"
         },
 
         symbols: {

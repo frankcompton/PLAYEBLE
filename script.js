@@ -9,6 +9,15 @@ const slotArea = document.getElementById("slotArea");
 const slotFrameImg = document.getElementById("slotFrameImg");
 const slotFrameBackgroundImg = document.getElementById("slotFrameBackgroundImg");
 const gameLogo = document.getElementById("gameLogo");
+const jackpotMetersArt = document.getElementById("jackpotMetersArt");
+const spinButtonArt = document.getElementById("spinButtonArt");
+const betWinPanelArt = Array.from(document.querySelectorAll(".betWinPanelArt"));
+const winAmount = document.getElementById("winAmount");
+const winVisualPanel = document.querySelector("#betWinPanels .betWinPanel:last-child");
+const winVisualPanelArt = winVisualPanel?.querySelector(".betWinPanelArt") || null;
+const grandJackpotValue = document.getElementById("grandJackpotValue");
+const majorJackpotValue = document.getElementById("majorJackpotValue");
+const minorJackpotValue = document.getElementById("minorJackpotValue");
 const ctaPopup = document.getElementById("ctaPopup");
 const ctaTitle = document.getElementById("ctaTitle");
 const ctaAmount = document.getElementById("ctaAmount");
@@ -671,6 +680,10 @@ function startSpin() {
     removeClasses(tryAgainBtn, "disabled");
     spinCount = spinCount + 1;
 
+    if (winAmount) {
+        winAmount.textContent = formatDetailedBalance(0);
+    }
+
     if (spinCount > outcomes.length) {
         spinCount = outcomes.length;
         return;
@@ -917,7 +930,21 @@ function handleSpinButtonClick() {
         return;
     }
 
+    playSpinButtonTurn();
     startSpin();
+}
+
+function playSpinButtonTurn() {
+    if (!spinButtonArt) {
+        return;
+    }
+
+    removeClasses(spinButtonArt, "spin-button-turn");
+    void spinButtonArt.offsetWidth;
+    addClasses(spinButtonArt, "spin-button-turn");
+    spinButtonArt.addEventListener("animationend", () => {
+        removeClasses(spinButtonArt, "spin-button-turn");
+    }, { once: true });
 }
 function initGame() {
     updateGameScale();
@@ -1279,7 +1306,7 @@ function spawnCoinParticlesFromWinCoins(outcome) {
 }
 
 function getBillTargetPoint() {
-    const targetElement = currentBalancePanel || topWinPanelText || topWinPanel;
+    const targetElement = winVisualPanel || currentBalancePanel || topWinPanelText || topWinPanel;
 
     if (!targetElement) {
         return {
@@ -1525,6 +1552,40 @@ function formatBalance(value) {
 function formatCashBonus(value) {
     return formatBalance(value);
 }
+function formatDetailedBalance(value) {
+    const formattedValue = (Number(value) || 0).toLocaleString("en-AU", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+    return `${gameConfig.balance.currency} ${formattedValue}`;
+}
+
+function startJackpotCounters() {
+    const money = window.playableProject?.money || {};
+    const counters = [
+        { element: grandJackpotValue, start: Number(money.grandJackpot) || 10000.88, rate: 0.37 },
+        { element: majorJackpotValue, start: Number(money.majorJackpot) || 507.72, rate: 0.12 },
+        { element: minorJackpotValue, start: Number(money.minorJackpot) || 42.95, rate: 0.04 }
+    ];
+    const startedAt = performance.now();
+    let lastPaintAt = 0;
+
+    const update = (now) => {
+        if (now - lastPaintAt >= 40) {
+            const elapsedSeconds = Math.max(0, now - startedAt) / 1000;
+            counters.forEach(({ element, start, rate }) => {
+                if (element) {
+                    element.textContent = formatDetailedBalance(start + elapsedSeconds * rate);
+                }
+            });
+            lastPaintAt = now;
+        }
+
+        requestAnimationFrame(update);
+    };
+
+    requestAnimationFrame(update);
+}
 function getOutcomeCashBonus(outcome) {
     return outcome.bonusCash ?? outcome.balance ?? 0;
 }
@@ -1645,20 +1706,21 @@ function playBalancePop() {
         balancePopTimeoutId = null;
     }
 
-    topWinPanel.style.setProperty(
+    const panel = winVisualPanel || topWinPanel;
+    panel.style.setProperty(
         "--balance-pop-duration",
         `${gameConfig.effects.balancePopDuration}ms`
     );
 
-    removeClasses(topWinPanel, "balance-pop");
+    removeClasses(panel, "balance-pop");
 
-    addClasses(topWinPanel, "balance-pop");
+    addClasses(panel, "balance-pop");
 
     const duration = gameConfig.effects.balancePopDuration;
     const startTime = performance.now();
 
-    topWinPanel.style.transformOrigin = "center center";
-    topWinPanel.style.willChange = "transform";
+    panel.style.transformOrigin = "center center";
+    panel.style.willChange = "transform";
 
     const animate = (now) => {
         const progress = Math.min((now - startTime) / duration, 1);
@@ -1678,28 +1740,28 @@ function playBalancePop() {
             scale = 0.992 + (progress - 0.55) / 0.45 * 0.008;
         }
 
-        topWinPanel.style.transform = `scale(${scale})`;
+        panel.style.transform = `scale(${scale})`;
 
         if (progress < 1) {
             balancePopFrameId = requestAnimationFrame(animate);
             return;
         }
 
-        topWinPanel.style.transform = "";
-        topWinPanel.style.willChange = "";
+        panel.style.transform = "";
+        panel.style.willChange = "";
         balancePopFrameId = null;
     };
 
     balancePopFrameId = requestAnimationFrame(animate);
 
     balancePopTimeoutId = setTimeout(() => {
-        removeClasses(topWinPanel, "balance-pop");
+        removeClasses(panel, "balance-pop");
         if (balancePopFrameId !== null) {
             cancelAnimationFrame(balancePopFrameId);
             balancePopFrameId = null;
         }
-        topWinPanel.style.transform = "";
-        topWinPanel.style.willChange = "";
+        panel.style.transform = "";
+        panel.style.willChange = "";
     }, duration);
 }
 
@@ -1708,8 +1770,10 @@ function startBalancePulse() {
         return;
     }
 
-    removeClasses(topWinPanel, "balance-pop");
-    addClasses(topWinPanel, "balance-pulsing");
+    const panel = winVisualPanel || topWinPanel;
+    const panelArt = winVisualPanelArt || topWinPanelArt;
+    removeClasses(panel, "balance-pop");
+    addClasses(panel, "balance-pulsing");
 
     if (balancePulseFrameId !== null) {
         cancelAnimationFrame(balancePulseFrameId);
@@ -1717,12 +1781,12 @@ function startBalancePulse() {
     }
 
     const animate = (now) => {
-        if (!topWinPanel.classList.contains("balance-pulsing")) {
-            topWinPanel.style.transform = "";
-            topWinPanel.style.willChange = "";
-            if (topWinPanelArt) {
-                topWinPanelArt.style.filter = "";
-                topWinPanelArt.style.willChange = "";
+        if (!panel.classList.contains("balance-pulsing")) {
+            panel.style.transform = "";
+            panel.style.willChange = "";
+            if (panelArt) {
+                panelArt.style.filter = "";
+                panelArt.style.willChange = "";
             }
             balancePulseFrameId = null;
             return;
@@ -1732,12 +1796,12 @@ function startBalancePulse() {
         const scale = 1 + wave * 0.018;
         const glow = 0.22 + wave * 0.18;
 
-        topWinPanel.style.transformOrigin = "center center";
-        topWinPanel.style.transform = `scale(${scale})`;
-        topWinPanel.style.willChange = "transform";
-        if (topWinPanelArt) {
-            topWinPanelArt.style.filter = `drop-shadow(0 0 ${14 + wave * 10}px rgba(255, 220, 80, ${glow}))`;
-            topWinPanelArt.style.willChange = "filter";
+        panel.style.transformOrigin = "center center";
+        panel.style.transform = `scale(${scale})`;
+        panel.style.willChange = "transform";
+        if (panelArt) {
+            panelArt.style.filter = `drop-shadow(0 0 ${14 + wave * 10}px rgba(255, 220, 80, ${glow}))`;
+            panelArt.style.willChange = "filter";
         }
 
         balancePulseFrameId = requestAnimationFrame(animate);
@@ -1747,18 +1811,20 @@ function startBalancePulse() {
 }
 
 function stopBalancePulse() {
-    removeClasses(topWinPanel, "balance-pulsing");
+    const panel = winVisualPanel || topWinPanel;
+    const panelArt = winVisualPanelArt || topWinPanelArt;
+    removeClasses(panel, "balance-pulsing");
 
     if (balancePulseFrameId !== null) {
         cancelAnimationFrame(balancePulseFrameId);
         balancePulseFrameId = null;
     }
 
-    topWinPanel.style.transform = "";
-    topWinPanel.style.willChange = "";
-    if (topWinPanelArt) {
-        topWinPanelArt.style.filter = "";
-        topWinPanelArt.style.willChange = "";
+    panel.style.transform = "";
+    panel.style.willChange = "";
+    if (panelArt) {
+        panelArt.style.filter = "";
+        panelArt.style.willChange = "";
     }
 }
 
@@ -1769,6 +1835,11 @@ function finishOutcome(outcome) {
         (outcome.type === "smallWin" || outcome.type === "jackpot")
     ) {
         window.playSlotShineFx();
+    }
+
+    const displayedWin = Math.max(0, getOutcomeCashBonus(outcome) - currentBalance);
+    if (winAmount) {
+        winAmount.textContent = formatDetailedBalance(displayedWin);
     }
 
     handleOutcomeType(outcome);
@@ -1903,6 +1974,20 @@ function applyGameAssets() {
         appBackground.style.backgroundImage = `url("${gameConfig.assets.background}")`;
     }
     gameLogo.src = gameConfig.assets.logo;
+
+    if (gameConfig.assets.jackpotsPanel && jackpotMetersArt) {
+        jackpotMetersArt.src = gameConfig.assets.jackpotsPanel;
+    }
+
+    if (gameConfig.assets.ui.betWinPanel) {
+        betWinPanelArt.forEach((image) => {
+            image.src = gameConfig.assets.ui.betWinPanel;
+        });
+    }
+
+    if (gameConfig.assets.ui.spinButton && spinButtonArt) {
+        spinButtonArt.src = gameConfig.assets.ui.spinButton;
+    }
 
     if (gameConfig.assets.bill) {
         document.documentElement.style.setProperty(
@@ -2053,6 +2138,7 @@ function getPreloadImageSources() {
     sources.push(gameConfig.assets.bill);
     sources.push(gameConfig.assets.slotFrame);
     sources.push(gameConfig.assets.frameBackground);
+    sources.push(gameConfig.assets.jackpotsPanel);
     sources.push(editableAssets?.cards || "assets/cards.webp");
     sources.push(editableAssets?.notificationIcon || "assets/imessage.webp");
     editableGames.forEach((game) => sources.push(game.image));
@@ -2218,6 +2304,7 @@ async function bootstrap() {
     warmupBillParticles();
 
     initGame();
+    startJackpotCounters();
     startAmbientLightning();
     gameReady = true;
     if (flowConfig.entry === "casino") {
