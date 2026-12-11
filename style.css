@@ -1422,14 +1422,14 @@ html[data-bank-template="anz-au"] .projectBankBalanceValue {
 html[data-bank-template="anz-au"] .projectBankAvailable {
     left: 6.2%;
     justify-content: flex-start;
-    background: linear-gradient(90deg, #0757a8, #0750a2);
+    background: transparent;
     text-align: left;
 }
 
 html[data-bank-template="anz-au"] .projectBankBalanceValue {
     left: 64.3%;
     justify-content: flex-end;
-    background: linear-gradient(90deg, #0753a5, #064b99);
+    background: transparent;
     text-align: right;
 }
 

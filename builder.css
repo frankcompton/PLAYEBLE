@@ -207,7 +207,7 @@ input:focus, textarea:focus, select:focus { border-color: #7651ed; box-shadow: 0
 .pvBank-anz-au { font-family: "SF Pro Display Embedded", "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif; }
 .pvBank-anz-au .pvBankANZFunds,
 .pvBank-anz-au .pvBankANZBalance { top:17.2%; width:29.5%; height:3.35%; color:#fff; font-size:21px; font-weight:400; }
-.pvBank-anz-au .pvBankANZFunds { left:6.2%; justify-content:flex-start; background:linear-gradient(90deg,#0757a8,#0750a2); }
-.pvBank-anz-au .pvBankANZBalance { left:64.3%; justify-content:flex-end; background:linear-gradient(90deg,#0753a5,#064b99); text-align:right; }
+.pvBank-anz-au .pvBankANZFunds { left:6.2%; justify-content:flex-start; background:transparent; }
+.pvBank-anz-au .pvBankANZBalance { left:64.3%; justify-content:flex-end; background:transparent; text-align:right; }
 .pvBank-anz-au .pvBankANZTransaction { left:68%; top:49.35%; width:24%; height:4.2%; justify-content:flex-end; background:#fff; color:#050505; font-size:18px; font-weight:600; text-align:right; }
 @media (max-height: 950px) { .phoneFrame:not(.pwa-desktop) { transform: scale(.87); transform-origin: top center; margin-bottom: -110px; } }
