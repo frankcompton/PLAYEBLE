@@ -8,6 +8,9 @@ export const DEFAULT_PROJECT = {
         casinoName: "Wintino",
         gameName: "Bull Rush"
     },
+    game: {
+        template: "bull-rush"
+    },
     money: {
         currency: "A$",
         startBalance: 0,

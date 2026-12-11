@@ -67,6 +67,45 @@ const BANK_TEMPLATES = {
     }
 };
 
+const SLOT_TEMPLATES = {
+    "bull-rush": {
+        name: "Bull Rush",
+        lobbyCard: "assets/bullnew.webp",
+        assets: {
+            gameLogo: "assets/logo.webp",
+            background: "assets/background.webp",
+            slotFrame: "assets/slot-frame.webp",
+            frameBackground: "assets/frame-bg.png",
+            betWinPanel: "assets/balance2.webp",
+            jackpotsPanel: "assets/jackpots.webp",
+            spinButton: "assets/spin_btn.webp",
+            symbols: {
+                s1: "assets/symbols/cherry.webp", s2: "assets/symbols/lemon.webp", s3: "assets/symbols/bar.webp",
+                s4: "assets/symbols/grape.webp", s5: "assets/symbols/melon.webp", s6: "assets/symbols/orange.webp",
+                s7: "assets/symbols/plum.webp", coin: "assets/symbols/coin.webp", bonus: "assets/symbols/coin2.webp"
+            }
+        }
+    },
+    "coin-strike": {
+        name: "Coin Strike",
+        lobbyCard: "assets/coinnew.webp",
+        assets: {
+            gameLogo: "assets/coin/logo.webp",
+            background: "assets/coin/background.webp",
+            slotFrame: "assets/coin/slot-frame.webp",
+            frameBackground: "",
+            betWinPanel: "assets/coin/balance2.webp",
+            jackpotsPanel: "assets/coin/jackpots.webp",
+            spinButton: "assets/coin/spin_btn.webp",
+            symbols: {
+                s1: "assets/coin/cherry.webp", s2: "assets/coin/lemon.webp", s3: "assets/coin/bar.webp",
+                s4: "assets/coin/grape.webp", s5: "assets/coin/melon.webp", s6: "assets/coin/orange.webp",
+                s7: "assets/coin/plum.webp", coin: "assets/coin/coin.webp", bonus: "assets/coin/coin2.webp"
+            }
+        }
+    }
+};
+
 renderAssetFields();
 renderCasinoGameFields();
 renderPwaEditors();
@@ -86,6 +125,12 @@ document.addEventListener("input", (event) => {
         fillInputs();
         renderAssetFields();
         renderBankTemplateControls();
+    }
+    if (path === "game.template") {
+        applySlotTemplate(event.target.value);
+        fillInputs();
+        renderAssetFields();
+        renderCasinoGameFields();
     }
     if (path.startsWith("flow.")) {
         normalizeFlow();
@@ -666,6 +711,30 @@ function applyBankTemplate(templateId) {
     project.assets.bankAccountAfter = template.accountAfter || template.account;
 }
 
+function applySlotTemplate(templateId) {
+    const template = SLOT_TEMPLATES[templateId];
+    if (!template) return;
+
+    project.game ||= {};
+    project.game.template = templateId;
+    project.meta.gameName = template.name;
+    project.assets.gameLogo = template.assets.gameLogo;
+    project.assets.background = template.assets.background;
+    project.assets.slotFrame = template.assets.slotFrame;
+    project.assets.frameBackground = template.assets.frameBackground;
+    project.assets.betWinPanel = template.assets.betWinPanel;
+    project.assets.jackpotsPanel = template.assets.jackpotsPanel;
+    project.assets.spinButton = template.assets.spinButton;
+    project.assets.symbols = { ...template.assets.symbols };
+
+    if (project.casino?.games?.[4]) {
+        project.casino.games[4].name = template.name.toUpperCase();
+        project.casino.games[4].provider = "PLAY NOW";
+        project.casino.games[4].image = template.lobbyCard;
+        project.casino.games[4].playable = true;
+    }
+}
+
 function renderBankTemplateControls() {
     const creditCardField = document.getElementById("bankCreditCardField");
     if (creditCardField) {
@@ -899,7 +968,8 @@ function casinoPreview() {
 
 function gamePreview() {
     const symbols = Object.values(project.assets.symbols).slice(0, 9);
-    return `<div class="pvGame" style="background-image:url('${escapeAttr(project.assets.background)}')"><div class="pvJackpots"><img src="${escapeAttr(project.assets.jackpotsPanel)}" alt=""><b>${preciseMoney(project.money.grandJackpot)}</b><b>${preciseMoney(project.money.majorJackpot)}</b><b>${preciseMoney(project.money.minorJackpot)}</b></div><img class="pvLogo" src="${escapeAttr(project.assets.gameLogo)}" alt=""><div class="pvReels" style="background-image:url('${escapeAttr(project.assets.frameBackground)}')"><img class="pvSlotFrame" src="${escapeAttr(project.assets.slotFrame)}" alt="">${symbols.map((src) => `<img src="${escapeAttr(src)}" alt="">`).join("")}</div><div class="pvBetWin"><div><img src="${escapeAttr(project.assets.betWinPanel)}" alt=""><span>BET</span><strong>${preciseMoney(project.money.bet)}</strong></div><div><img src="${escapeAttr(project.assets.betWinPanel)}" alt=""><span>WIN</span><strong>${preciseMoney(0)}</strong></div></div><button class="pvSpinButton" type="button"><img src="${escapeAttr(project.assets.spinButton)}" alt=""></button></div>`;
+    const frameBackground = project.assets.frameBackground ? `background-image:url('${escapeAttr(project.assets.frameBackground)}')` : "";
+    return `<div class="pvGame pvGame-${escapeAttr(project.game?.template || "bull-rush")}" style="background-image:url('${escapeAttr(project.assets.background)}')"><div class="pvJackpots"><img src="${escapeAttr(project.assets.jackpotsPanel)}" alt=""><b>${preciseMoney(project.money.grandJackpot)}</b><b>${preciseMoney(project.money.majorJackpot)}</b><b>${preciseMoney(project.money.minorJackpot)}</b></div><img class="pvLogo" src="${escapeAttr(project.assets.gameLogo)}" alt=""><div class="pvReels" style="${frameBackground}"><img class="pvSlotFrame" src="${escapeAttr(project.assets.slotFrame)}" alt="">${symbols.map((src) => `<img src="${escapeAttr(src)}" alt="">`).join("")}</div><div class="pvBetWin"><div><img src="${escapeAttr(project.assets.betWinPanel)}" alt=""><span>BET</span><strong>${preciseMoney(project.money.bet)}</strong></div><div><img src="${escapeAttr(project.assets.betWinPanel)}" alt=""><span>WIN</span><strong>${preciseMoney(0)}</strong></div></div><button class="pvSpinButton" type="button"><img src="${escapeAttr(project.assets.spinButton)}" alt=""></button></div>`;
 }
 
 async function resolveScenarioTemplateUrl() {

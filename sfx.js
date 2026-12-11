@@ -72,12 +72,17 @@ function preloadSfx() {
 
 function preloadAudio(audio) {
     return new Promise((resolve) => {
+        let timeoutId;
+
         const finish = () => {
+            clearTimeout(timeoutId);
             audio.removeEventListener("canplaythrough", finish);
             audio.removeEventListener("loadeddata", finish);
             audio.removeEventListener("error", finish);
             resolve();
         };
+
+        timeoutId = setTimeout(finish, 5000);
 
         if (audio.readyState >= 3) {
             resolve();

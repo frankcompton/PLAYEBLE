@@ -178,6 +178,8 @@ input:focus, textarea:focus, select:focus { border-color: #7651ed; box-shadow: 0
 .pvSpinButton { width:114px; height:114px; }
 .pvBetWin span { transform:translateY(-1px); }
 .pvBetWin strong { transform:translateY(-4px); }
+.pvGame-coin-strike .pvSlotFrame { z-index:0; }
+.pvGame-coin-strike .pvLogo { width:250px; }
 .pvCasino { position: absolute; inset: 0; padding: 45px 11px 54px; overflow: hidden; color: white; }
 .pvCasinoHeader { height: 58px; margin: -7px -11px 10px; padding: 7px 12px; display: grid; grid-template-columns: 39px 1fr auto; align-items: center; gap: 9px; background: linear-gradient(180deg,var(--pv-primary),color-mix(in srgb,var(--pv-primary) 70%,#000)); }
 .pvCasinoMenu { width: 37px; height: 37px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.16); border-radius: 8px; background: rgba(15,15,20,.38); font-size: 19px; overflow: hidden; color: transparent; position: relative; }

@@ -89,6 +89,12 @@
                 <div id="phoneFlowInfo" class="flowSummary" hidden><strong>Телефонный режим:</strong> после публикации PWA показывает адаптивный экран блокировки и ждёт удалённой команды. Команда из админ-панели показывает пуш, нажатие открывает CommBank.</div>
                 <h2>Игра и суммы</h2>
                 <label>Название казино<input data-path="meta.casinoName"></label>
+                <label>Слот
+                    <select data-path="game.template">
+                        <option value="bull-rush">Bull Rush</option>
+                        <option value="coin-strike">Coin Strike</option>
+                    </select>
+                </label>
                 <div class="fieldGrid">
                     <label>Валюта<input data-path="money.currency" maxlength="6"></label>
                     <label>Текст кнопки SPIN<input data-path="labels.spin" maxlength="24"></label>

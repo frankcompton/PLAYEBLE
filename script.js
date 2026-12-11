@@ -2166,17 +2166,25 @@ function getPreloadImageSources() {
 function preloadImage(src) {
     return new Promise((resolve) => {
         const image = new Image();
+        const timeoutId = setTimeout(finish, 8000);
+
+        function finish() {
+            clearTimeout(timeoutId);
+            image.onload = null;
+            image.onerror = null;
+            resolve();
+        }
 
         image.onload = () => {
             if (image.decode) {
-                image.decode().then(resolve).catch(resolve);
+                image.decode().then(finish).catch(finish);
                 return;
             }
 
-            resolve();
+            finish();
         };
 
-        image.onerror = resolve;
+        image.onerror = finish;
         image.src = src;
     });
 }
@@ -2244,7 +2252,10 @@ async function startPreloader() {
         })
     ];
 
-    await Promise.all(preloadPromises);
+    await Promise.race([
+        Promise.all(preloadPromises),
+        new Promise((resolve) => setTimeout(resolve, 10000))
+    ]);
 
     const elapsedTime = performance.now() - startTime;
     const remainingTime = Math.max(0, minVisibleTime - elapsedTime);
@@ -2380,7 +2391,10 @@ function startPlayableOnce() {
     }
 
     playableStarted = true;
-    void bootstrap();
+    void bootstrap().catch((error) => {
+        console.error("Playable bootstrap failed", error);
+        hidePreloader();
+    });
 }
 
 function onSdkReady() {

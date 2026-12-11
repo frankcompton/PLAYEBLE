@@ -48,6 +48,7 @@ function applyProjectToConfig(value) {
 function applyProjectToDocument(value) {
     document.documentElement.classList.add("has-constructor-project");
     document.documentElement.dataset.bankTemplate = value.bank.template || "commbank-au";
+    document.documentElement.dataset.gameTemplate = value.game?.template || "bull-rush";
     document.title = value.meta.casinoName;
 
     const theme = value.casino.theme;
@@ -94,6 +95,7 @@ function applyProjectToDocument(value) {
     setText("projectBankTransactionAmount", `+${formatBankMoney(value.bank.balanceAfter - value.bank.balanceBefore, bankCurrency)}`);
 
     setImage("preloaderLogo", value.assets.preloader);
+    setImage("gameLoaderLogo", value.assets.gameLogo);
     setImageBySelector(".casinoHeaderLogo", value.assets.casinoLogo);
     setImageBySelector("#withdrawalCardPanel img", value.assets.cards);
     setImage("projectPushIcon", value.assets.notificationIcon);
@@ -105,6 +107,10 @@ function applyProjectToDocument(value) {
     document.querySelectorAll(".betWinPanelArt").forEach((image) => {
         image.src = value.assets.betWinPanel;
     });
+    const gameLoader = document.getElementById("bullRushLoader");
+    if (gameLoader && value.assets.background) {
+        gameLoader.style.setProperty("--game-loader-background-image", `url("${cssUrl(value.assets.background)}")`);
+    }
     renderCasinoGames(value.casino.games);
 }
 
@@ -153,6 +159,10 @@ function setImage(id, src) {
 function setImageBySelector(selector, src) {
     const image = document.querySelector(selector);
     if (image && src) image.src = src;
+}
+
+function cssUrl(value) {
+    return String(value || "").replace(/["\\\n\r]/g, (character) => `\\${character}`);
 }
 
 function number(value) {

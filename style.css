@@ -2160,6 +2160,7 @@ body {
 #slotArea.asset-slot-frame.small-win #reels,
 #slotArea.asset-slot-frame.jackpot-state #reels {
     overflow: visible;
+    clip-path: none;
 }
 
 #slotArea.asset-slot-frame.small-win #reels>div,
@@ -3079,6 +3080,7 @@ body {
 }
 
 #bullRushLoader {
+    --game-loader-background-image: url("assets/background.webp");
     position: fixed;
     inset: 0;
     z-index: 170;
@@ -3087,7 +3089,7 @@ body {
     overflow: hidden;
     background:
         linear-gradient(180deg, rgba(28, 2, 1, 0.18), rgba(38, 4, 1, 0.58)),
-        url("assets/background.webp") center / cover no-repeat,
+        var(--game-loader-background-image) center / cover no-repeat,
         #2a0502;
     opacity: 0;
     visibility: hidden;
@@ -3884,6 +3886,38 @@ body:not(.flow-withdraw-button) #bottomControls {
 @keyframes spinButtonSingleTurn {
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
+}
+
+/* Coin Strike uses an opaque reel-bed frame, so it sits below the symbols. */
+html[data-game-template="coin-strike"] #slotFrameImg {
+    z-index: 0;
+}
+
+html[data-game-template="coin-strike"] #slotFrameBackgroundImg {
+    display: none !important;
+}
+
+html[data-game-template="coin-strike"] #slotArea.asset-slot-frame #reels {
+    inset: 10px;
+}
+
+html[data-game-template="coin-strike"] #gameLogo {
+    width: 300px;
+}
+
+/* Coin Strike artwork has different jackpot row centers. */
+html[data-game-template="coin-strike"] .jackpotMeterGrand {
+    top: 31px;
+    font-size: 31px;
+}
+
+html[data-game-template="coin-strike"] .jackpotMeterMinor {
+    top: 128px;
+}
+
+html[data-game-template="coin-strike"] .betWinPanel span {
+    font-size: 20px;
+    letter-spacing: 0.3px;
 }
 
 @media (min-width: 560px) {
