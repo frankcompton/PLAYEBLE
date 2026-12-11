@@ -2050,6 +2050,9 @@ function getPreloadImageSources() {
     sources.push("assets/bank-loading.webp");
     sources.push("assets/bank-account-before.webp");
     sources.push("assets/bank-account-after.webp");
+    sources.push(editableAssets?.bankLoading);
+    sources.push(editableAssets?.bankAccount);
+    sources.push(editableAssets?.bankBottom);
 
     if (gameConfig.assets.ui) {
         for (const uiAssetName in gameConfig.assets.ui) {

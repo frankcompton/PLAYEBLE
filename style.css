@@ -1280,14 +1280,30 @@ body {
     object-fit: cover;
 }
 
-#projectBankAccountAfterImage { display: none; }
-#bankScene.updated #projectBankAccountBeforeImage { display: none; }
-#bankScene.updated #projectBankAccountAfterImage { display: block; }
+#projectBankBottomImage {
+    position: absolute;
+    z-index: 4;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: auto;
+    display: none;
+    object-fit: fill;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+}
 
-html[data-bank-template="commbank-au"] .projectBankFields { display: none; }
+html.has-constructor-project[data-bank-template="commbank-au"] #bankScene.ready #projectBankBottomImage,
+html.has-constructor-project[data-bank-template="commbank-au"] #bankScene.updated #projectBankBottomImage,
+html.has-constructor-project[data-bank-template="commbank-au"] #bankScene.refreshing #projectBankBottomImage {
+    display: block;
+}
 
 .projectBankFields {
     position: absolute;
+    z-index: 1;
     inset: 0;
     pointer-events: none;
     font-family: "CBA Beacon", Arial, sans-serif;

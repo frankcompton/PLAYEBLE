@@ -91,8 +91,8 @@ function applyProjectToDocument(value) {
     setImageBySelector("#withdrawalCardPanel img", value.assets.cards);
     setImage("projectPushIcon", value.assets.notificationIcon);
     setImage("projectBankLoadingImage", value.assets.bankLoading);
-    setImage("projectBankAccountBeforeImage", value.assets.bankAccountBefore || value.assets.bankAccount);
-    setImage("projectBankAccountAfterImage", value.assets.bankAccountAfter || value.assets.bankAccount);
+    setImage("projectBankMainImage", value.assets.bankAccount);
+    setImage("projectBankBottomImage", value.assets.bankBottom);
     renderCasinoGames(value.casino.games);
 }
 

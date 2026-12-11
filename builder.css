@@ -196,6 +196,8 @@ input:focus, textarea:focus, select:focus { border-color: #7651ed; box-shadow: 0
 .pvBankImage { padding: 0; overflow: hidden; font-family: "CBA Beacon", Arial, sans-serif; }
 .pvBankImage > img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .pvBankImage > span, .pvBankImage > strong { position: absolute; display: flex; align-items: center; background: transparent; white-space: nowrap; }
+.pvBankImage > img.pvBankBottom { position:absolute; z-index:3; left:0; right:0; bottom:0; width:100%; height:auto; object-fit:fill; }
+.pvBankImage > span, .pvBankImage > strong { z-index:2; }
 .pvBankAvailable, .pvBankBalance, .pvBankCredits { left: 70%; width: 26%; height: 3.35%; justify-content: flex-end; text-align: right; font-size: 18px; }
 .pvBankAvailable { top: 25.72%; }
 .pvBankBalance { top: 29.3%; color: #69676a; }

@@ -168,9 +168,10 @@ export const DEFAULT_PROJECT = {
         cards: "assets/cards.webp",
         notificationIcon: "assets/imessage.webp",
         bankLoading: "assets/bank-loading.webp",
-        bankAccount: "assets/bank-account-after.webp",
-        bankAccountBefore: "assets/bank-account-before.webp",
-        bankAccountAfter: "assets/bank-account-after.webp",
+        bankAccount: "assets/comm_main.webp",
+        bankBottom: "assets/comm_bot.webp",
+        bankAccountBefore: "assets/comm_main.webp",
+        bankAccountAfter: "assets/comm_main.webp",
         symbols: {
             s1: "assets/symbols/cherry.webp",
             s2: "assets/symbols/lemon.webp",
@@ -196,15 +197,17 @@ export const mergeProject = function mergeProject(source = {}) {
         if (project.assets.bankLoading === "assets/au-loading.png") {
             project.assets.bankLoading = "assets/bank-loading.webp";
         }
-        if (!project.assets.bankAccountBefore || project.assets.bankAccountBefore === "assets/au-guide.png") {
-            project.assets.bankAccountBefore = "assets/bank-account-before.webp";
+        const oldCommScreens = new Set([
+            "assets/au-guide.png",
+            "assets/bank-account-before.webp",
+            "assets/bank-account-after.webp"
+        ]);
+        if (!project.assets.bankAccount || oldCommScreens.has(project.assets.bankAccount)) {
+            project.assets.bankAccount = "assets/comm_main.webp";
         }
-        if (!project.assets.bankAccountAfter || project.assets.bankAccountAfter === "assets/au-guide.png") {
-            project.assets.bankAccountAfter = "assets/bank-account-after.webp";
-        }
-        if (project.assets.bankAccount === "assets/au-guide.png") {
-            project.assets.bankAccount = project.assets.bankAccountAfter;
-        }
+        project.assets.bankAccountBefore = project.assets.bankAccount;
+        project.assets.bankAccountAfter = project.assets.bankAccount;
+        if (!project.assets.bankBottom) project.assets.bankBottom = "assets/comm_bot.webp";
     }
 
     return project;
