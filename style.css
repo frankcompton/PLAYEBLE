@@ -1297,7 +1297,10 @@ body {
 
 html.has-constructor-project[data-bank-template="commbank-au"] #bankScene.ready #projectBankBottomImage,
 html.has-constructor-project[data-bank-template="commbank-au"] #bankScene.updated #projectBankBottomImage,
-html.has-constructor-project[data-bank-template="commbank-au"] #bankScene.refreshing #projectBankBottomImage {
+html.has-constructor-project[data-bank-template="commbank-au"] #bankScene.refreshing #projectBankBottomImage,
+html.has-constructor-project[data-bank-template="anz-au"] #bankScene.ready #projectBankBottomImage,
+html.has-constructor-project[data-bank-template="anz-au"] #bankScene.updated #projectBankBottomImage,
+html.has-constructor-project[data-bank-template="anz-au"] #bankScene.refreshing #projectBankBottomImage {
     display: block;
 }
 
@@ -1398,6 +1401,66 @@ html[data-bank-template="bankofamerica-us"] #projectBankUSCreditCard {
     font-size: clamp(18px, 5.3vw, 28px);
     font-weight: 700;
     text-align: right;
+}
+
+#projectBankTransactionAmount { display: none; }
+
+html[data-bank-template="anz-au"] .projectBankFields {
+    font-family: "SF Pro Display Embedded", "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+html[data-bank-template="anz-au"] .projectBankAvailable,
+html[data-bank-template="anz-au"] .projectBankBalanceValue {
+    top: 17.2%;
+    width: 29.5%;
+    height: 3.35%;
+    color: #fff;
+    font-size: clamp(20px, 5.2vw, 29px);
+    font-weight: 400;
+}
+
+html[data-bank-template="anz-au"] .projectBankAvailable {
+    left: 6.2%;
+    justify-content: flex-start;
+    background: linear-gradient(90deg, #0757a8, #0750a2);
+    text-align: left;
+}
+
+html[data-bank-template="anz-au"] .projectBankBalanceValue {
+    left: 64.3%;
+    justify-content: flex-end;
+    background: linear-gradient(90deg, #0753a5, #064b99);
+    text-align: right;
+}
+
+html[data-bank-template="anz-au"] .projectBankAvailable i {
+    text-align: left;
+}
+
+html[data-bank-template="anz-au"] .projectBankTotalValue,
+html[data-bank-template="anz-au"] .projectBankCreditsValue {
+    display: none;
+}
+
+html[data-bank-template="anz-au"] #bankScene.updated #projectBankTransactionAmount {
+    position: absolute;
+    left: 68%;
+    top: 49.35%;
+    width: 24%;
+    height: 4.2%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    background: #fff;
+    color: #050505;
+    font-size: clamp(17px, 4.7vw, 25px);
+    font-weight: 600;
+    text-align: right;
+}
+
+html[data-bank-template="anz-au"] #bankRefreshIndicator span {
+    border-color: #078bd0;
+    border-right-color: transparent;
 }
 
 /* === GAME SCALER ADAPTIVE SYSTEM === */

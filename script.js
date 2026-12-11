@@ -35,6 +35,7 @@ const paymentPush = document.getElementById("paymentPush");
 const bankScene = document.getElementById("bankScene");
 const bankScreen = document.getElementById("bankScreen");
 const bankRefreshIndicator = document.getElementById("bankRefreshIndicator");
+const projectBankMain = document.getElementById("projectBankMainImage");
 const withdrawalScene = document.getElementById("withdrawalScene");
 const withdrawalCardNumber = document.getElementById("withdrawalCardNumber");
 const withdrawalCardExpiry = document.getElementById("withdrawalCardExpiry");
@@ -474,6 +475,11 @@ async function openBankFromPush() {
 
     bankState = "loading";
 
+    const projectBankAssets = window.playableProject?.assets;
+    if (projectBankMain && projectBankAssets) {
+        projectBankMain.src = projectBankAssets.bankAccountBefore || projectBankAssets.bankAccount;
+    }
+
     if (window.stopMusic) {
         window.stopMusic(320);
     }
@@ -554,6 +560,10 @@ async function finishBankPull(event) {
     await wait(850);
     bankScreen.src = "assets/bank-account-after.webp";
     bankScreen.alt = "CommBank accounts after the credit";
+    const projectBankAssets = window.playableProject?.assets;
+    if (projectBankMain && projectBankAssets) {
+        projectBankMain.src = projectBankAssets.bankAccountAfter || projectBankAssets.bankAccount;
+    }
     bankState = "after";
 
     await wait(180);

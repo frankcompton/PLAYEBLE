@@ -204,4 +204,10 @@ input:focus, textarea:focus, select:focus { border-color: #7651ed; box-shadow: 0
 .pvBankCredits { top: 80.95%; }
 .pvBankUSBalance { position: absolute; left: 58%; top: 55.45%; width: 35%; height: 3.8%; display: flex; align-items: center; justify-content: flex-end; background: transparent !important; color: #000; font-family: "SF Pro Display Bank", -apple-system, sans-serif; font-size: 21px; font-weight: 700; text-align: right; }
 .pvBankUSCreditCard { position: absolute; left: 68%; top: 71.45%; width: 25%; height: 3.8%; display: flex; align-items: center; justify-content: flex-end; background: transparent !important; color: #000; font-family: "SF Pro Display Bank", -apple-system, sans-serif; font-size: 21px; font-weight: 700; text-align: right; }
+.pvBank-anz-au { font-family: "SF Pro Display Embedded", "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif; }
+.pvBank-anz-au .pvBankANZFunds,
+.pvBank-anz-au .pvBankANZBalance { top:17.2%; width:29.5%; height:3.35%; color:#fff; font-size:21px; font-weight:400; }
+.pvBank-anz-au .pvBankANZFunds { left:6.2%; justify-content:flex-start; background:linear-gradient(90deg,#0757a8,#0750a2); }
+.pvBank-anz-au .pvBankANZBalance { left:64.3%; justify-content:flex-end; background:linear-gradient(90deg,#0753a5,#064b99); text-align:right; }
+.pvBank-anz-au .pvBankANZTransaction { left:68%; top:49.35%; width:24%; height:4.2%; justify-content:flex-end; background:#fff; color:#050505; font-size:18px; font-weight:600; text-align:right; }
 @media (max-height: 950px) { .phoneFrame:not(.pwa-desktop) { transform: scale(.87); transform-origin: top center; margin-bottom: -110px; } }

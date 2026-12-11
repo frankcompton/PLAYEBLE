@@ -84,7 +84,7 @@ function applyProjectToDocument(value) {
     setText("projectBankUSCreditCard", formatBankMoney(value.bank.creditCardBalance, bankCurrency));
     setText("projectBankTransactionLabel", value.bank.transactionLabel);
     setText("projectBankTransactionDate", value.bank.transactionDate);
-    setText("projectBankTransactionAmount", `+${formatMoney(value.bank.balanceAfter - value.bank.balanceBefore, value.money.currency)}`);
+    setText("projectBankTransactionAmount", `+${formatBankMoney(value.bank.balanceAfter - value.bank.balanceBefore, bankCurrency)}`);
 
     setImage("preloaderLogo", value.assets.preloader);
     setImageBySelector(".casinoHeaderLogo", value.assets.casinoLogo);

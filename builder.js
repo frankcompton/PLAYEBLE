@@ -28,7 +28,7 @@ const ASSET_OPTIONS = [
     ["assets.frameBackground", "Фон внутри рамки слота"],
     ["assets.bill", "Купюра"], ["assets.cards", "Visa / Mastercard"], ["assets.notificationIcon", "Иконка пуша"],
     ["assets.bankLoading", "Банк: загрузочный экран"], ["assets.bankAccount", "Банк: экран счетов"],
-    ["assets.bankBottom", "CommBank: закреплённое нижнее меню"],
+    ["assets.bankBottom", "Банк: закреплённое нижнее меню"],
     ["casino.games.0.image", "Игра: Coin Strike"], ["casino.games.1.image", "Игра: Joker's Jewels"],
     ["casino.games.2.image", "Игра: Gates of Olympus"], ["casino.games.3.image", "Игра: Sugar Rush"],
     ["casino.games.4.image", "Игра: Bull Rush"], ["casino.games.5.image", "Игра: Coin Volcano 2"],
@@ -47,6 +47,15 @@ const BANK_TEMPLATES = {
         bottom: "assets/comm_bot.webp",
         accountBefore: "assets/comm_main.webp",
         accountAfter: "assets/comm_main.webp"
+    },
+    "anz-au": {
+        name: "ANZ",
+        currencySymbol: "$",
+        loading: "assets/anz_loading.webp",
+        account: "assets/anz_before.webp",
+        bottom: "assets/anz_bot.webp",
+        accountBefore: "assets/anz_before.webp",
+        accountAfter: "assets/anz_after.webp"
     },
     "bankofamerica-us": {
         name: "Bank of America",
@@ -920,12 +929,17 @@ function desktopPreview() {
 function bankPreview(after) {
     const balance = after ? project.bank.balanceAfter : project.bank.balanceBefore;
     const bankMoney = formatBankMoney(balance);
-    const isCommBank = project.bank.template === "commbank-au";
-    const accountImage = project.assets.bankAccount;
+    const isANZ = project.bank.template === "anz-au";
+    const hasFixedBottom = project.bank.template === "commbank-au" || isANZ;
+    const accountImage = after
+        ? (project.assets.bankAccountAfter || project.assets.bankAccount)
+        : (project.assets.bankAccountBefore || project.assets.bankAccount);
     const fields = project.bank.template === "bankofamerica-us"
         ? `<strong class="pvBankUSBalance">${bankMoney}</strong><strong class="pvBankUSCreditCard">${formatBankMoney(project.bank.creditCardBalance)}</strong>`
-        : `<span class="pvBankAvailable">${bankMoney}</span><span class="pvBankBalance">${bankMoney}</span><strong class="pvBankTotalAmount">${bankMoney}</strong><span class="pvBankCredits">${bankMoney}</span>`;
-    const bottom = isCommBank ? `<img class="pvBankBottom" src="${escapeAttr(project.assets.bankBottom)}" alt="">` : "";
+        : isANZ
+            ? `<span class="pvBankANZFunds">${bankMoney}</span><span class="pvBankANZBalance">${bankMoney}</span>${after ? `<strong class="pvBankANZTransaction">+${formatBankMoney(project.bank.balanceAfter - project.bank.balanceBefore)}</strong>` : ""}`
+            : `<span class="pvBankAvailable">${bankMoney}</span><span class="pvBankBalance">${bankMoney}</span><strong class="pvBankTotalAmount">${bankMoney}</strong><span class="pvBankCredits">${bankMoney}</span>`;
+    const bottom = hasFixedBottom ? `<img class="pvBankBottom" src="${escapeAttr(project.assets.bankBottom)}" alt="">` : "";
     return `<div class="pvBank pvBankImage pvBank-${escapeAttr(project.bank.template)}"><img class="pvBankMain" src="${escapeAttr(accountImage)}" alt="">${fields}${bottom}</div>`;
 }
 
