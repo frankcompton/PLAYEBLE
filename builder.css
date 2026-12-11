@@ -124,8 +124,7 @@ input:focus, textarea:focus, select:focus { border-color: #7651ed; box-shadow: 0
 .pvLockIcon { position:absolute; top:50px; left:50%; width:9px; height:12px; transform:translateX(-50%); fill:none; stroke:#fff; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
 .pvLockIcon rect { fill:#fff; stroke:none; }
 .pvLockDate { position:absolute; top:70px; left:0; right:0; font-size:15px; }
-.pvLockTime { position:absolute; top:88px; left:50%; display:flex; align-items:center; justify-content:center; gap:.018em; width:max-content; transform:translateX(-50%); font-size:70px; font-weight:600; line-height:1; letter-spacing:0; text-align:center; font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1; }
-.pvLockTime span { display:block; flex:0 0 auto; }.pvLockTime .pvLockColon { transform:translateY(-.07em); }
+.pvLockTime { position:absolute; top:88px; left:50%; display:block; width:max-content; transform:translateX(-50%); font-size:70px; font-weight:600; line-height:1; letter-spacing:0; text-align:center; font-kerning:normal; font-variant-numeric:proportional-nums; font-feature-settings:"kern" 1,"pnum" 1; }
 .pvLockAction { position:absolute; left:28px; bottom:34px; width:42px; height:42px; display:grid; place-items:center; border-radius:50%; background:rgba(20,33,48,.46); font-style:normal; }
 .pvLockAction svg { width:36px; height:36px; fill:none; stroke:#fff; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
 .pvLockCamera { right:28px; left:auto; }
