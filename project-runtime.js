@@ -122,7 +122,9 @@ function formatPreciseMoney(amount, currency) {
 function renderCasinoGames(games) {
     const cards = Array.from(document.querySelectorAll(".casinoGameGrid .casinoGameCard"));
     cards.forEach((card, index) => {
-        const game = games[index];
+        const game = index === 0
+            ? { name: "DOGS HOUSE", provider: "Pragmatic Play", image: "assets/dog.webp" }
+            : games[index];
         if (!game) {
             card.style.display = "none";
             return;

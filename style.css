@@ -2160,7 +2160,6 @@ body {
 #slotArea.asset-slot-frame.small-win #reels,
 #slotArea.asset-slot-frame.jackpot-state #reels {
     overflow: visible;
-    clip-path: none;
 }
 
 #slotArea.asset-slot-frame.small-win #reels>div,
@@ -3899,6 +3898,12 @@ html[data-game-template="coin-strike"] #slotFrameBackgroundImg {
 
 html[data-game-template="coin-strike"] #slotArea.asset-slot-frame #reels {
     inset: 10px;
+    transform: translateY(-6px);
+}
+
+html[data-game-template="coin-strike"] #slotArea.asset-slot-frame.small-win #reels,
+html[data-game-template="coin-strike"] #slotArea.asset-slot-frame.jackpot-state #reels {
+    clip-path: polygon(-8% 0, 108% 0, 108% 100%, -8% 100%);
 }
 
 html[data-game-template="coin-strike"] #gameLogo {

@@ -122,7 +122,7 @@ export const DEFAULT_PROJECT = {
             button: "JOIN NOW"
         },
         games: [
-            { name: "COIN STRIKE", provider: "Hold and Win", image: "assets/coinnew.webp" },
+            { name: "DOGS HOUSE", provider: "Pragmatic Play", image: "assets/dog.webp" },
             { name: "JOKER'S JEWELS", provider: "Pragmatic Play", image: "assets/jokernew.webp" },
             { name: "GATES OF OLYMPUS", provider: "Pragmatic Play", image: "assets/gatesnew.webp" },
             { name: "SUGAR RUSH", provider: "Pragmatic Play", image: "assets/sugarnew.webp" },

@@ -31,7 +31,7 @@ const ASSET_OPTIONS = [
     ["assets.bill", "Купюра"], ["assets.cards", "Visa / Mastercard"], ["assets.notificationIcon", "Иконка пуша"],
     ["assets.bankLoading", "Банк: загрузочный экран"], ["assets.bankAccount", "Банк: экран счетов"],
     ["assets.bankBottom", "Банк: закреплённое нижнее меню"],
-    ["casino.games.0.image", "Игра: Coin Strike"], ["casino.games.1.image", "Игра: Joker's Jewels"],
+    ["casino.games.0.image", "Игра: Dogs House"], ["casino.games.1.image", "Игра: Joker's Jewels"],
     ["casino.games.2.image", "Игра: Gates of Olympus"], ["casino.games.3.image", "Игра: Sugar Rush"],
     ["casino.games.4.image", "Игра: Bull Rush"], ["casino.games.5.image", "Игра: Coin Volcano 2"],
     ["casino.games.6.image", "Игра: Wild West Riches"], ["casino.games.7.image", "Игра: Chili Coins XXXL"],
@@ -106,6 +106,18 @@ const SLOT_TEMPLATES = {
     }
 };
 
+function enforceFixedCasinoCards() {
+    if (!project.casino?.games?.length) return;
+    project.casino.games[0] = {
+        ...project.casino.games[0],
+        name: "DOGS HOUSE",
+        provider: "Pragmatic Play",
+        image: "assets/dog.webp",
+        playable: false
+    };
+}
+
+enforceFixedCasinoCards();
 renderAssetFields();
 renderCasinoGameFields();
 renderPwaEditors();
@@ -726,6 +738,8 @@ function applySlotTemplate(templateId) {
     project.assets.jackpotsPanel = template.assets.jackpotsPanel;
     project.assets.spinButton = template.assets.spinButton;
     project.assets.symbols = { ...template.assets.symbols };
+
+    enforceFixedCasinoCards();
 
     if (project.casino?.games?.[4]) {
         project.casino.games[4].name = template.name.toUpperCase();
