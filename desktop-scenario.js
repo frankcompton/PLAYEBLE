@@ -233,7 +233,7 @@ dialog{max-width:min(420px,90vw);border:1px solid #ffffff30;border-radius:12px;b
 #withdrawal .withdrawal-confirm{width:calc(100% - 28px);min-height:60px;margin:17px auto 0;border-radius:17px;background:linear-gradient(#65df3e,#3eae2a);color:white;font-size:22px;font-weight:800;box-shadow:0 0 22px #5cff2726}
 #withdrawal .withdrawal-confirm:disabled{opacity:.42}.withdrawal-error{min-height:18px;margin:-6px 10px 0;text-align:center;color:#ff796f;font-size:13px}
 </style></head>
-<body><header class="top"><strong class="lobby-title">Casino Lobby</strong><div class="search-display"><i class="search-icon" aria-hidden="true"></i>Games, categories, providers</div>
+<body><header class="top"><strong class="lobby-title">Lobby</strong><div class="search-display"><i class="search-icon" aria-hidden="true"></i>Games, categories, providers</div>
 <div class="wallet"><div class="balance-panel"><small>BALANCE</small><strong id="balance" aria-live="polite">${format(money.startBalance)}</strong></div>
 ${withdrawal ? '<button id="withdrawButton" type="button" hidden>Withdraw</button>' : ""}</div></header>
 <div class="layout"><aside class="sidebar" aria-label="Casino sections">
