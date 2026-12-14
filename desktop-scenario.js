@@ -85,6 +85,26 @@ export async function desktopRecordingStorage(mode, operation) {
     }
 }
 
+const DESKTOP_CATALOG_ADDITIONS = [
+    { name: "Book of Ra", image: "assets/book.webp", provider: "Classic Slots" },
+    { name: "Monster Munch Stacks", image: "assets/monster.webp", provider: "Slots" },
+    { name: "Pure Ecstasy", image: "assets/pure.webp", provider: "Slots" },
+    { name: "Ramses Book", image: "assets/ramses.webp", provider: "Classic Slots" },
+    { name: "Hot Wild 7s", image: "assets/sevens.webp", provider: "Classic Slots" },
+    { name: "Xmas Drop", image: "assets/xmas.webp", provider: "Slots" },
+    { name: "Fortune Dragon: New Year Festival", image: "assets/dragon.webp", provider: "Hold and Win" },
+    { name: "Eagles Flight", image: "assets/eagles.webp", provider: "Power Bet" },
+    { name: "Kingdom of the Dead", image: "assets/kingdom.webp", provider: "Slots" },
+    { name: "Madame Destiny Megaways", image: "assets/madame.webp", provider: "Megaways" },
+    { name: "Starlight Princess", image: "assets/princess.webp", provider: "Slots" },
+    { name: "Sword of Ares", image: "assets/sword.webp", provider: "Slots" },
+    { name: "Wild West Gold Megaways", image: "assets/west.webp", provider: "Megaways" },
+    { name: "Horus Treasure Wild", image: "assets/horus.webp", provider: "Slots" },
+    { name: "Mystic Chief", image: "assets/mystic.webp", provider: "Slots" },
+    { name: "Phoenix Forge", image: "assets/phoenix.webp", provider: "Slots" },
+    { name: "Treasure Wild", image: "assets/treasure.webp", provider: "Slots" }
+];
+
 export function desktopLobbyProject(project) {
     const settings = project.desktop;
     const slot = desktopSlot(settings);
@@ -92,6 +112,8 @@ export function desktopLobbyProject(project) {
     const games = [...project.casino.games];
     const card = Math.min(4, games.length);
     games[card] = { name: preset.name, image: preset.image, provider: preset.category };
+    const covers = new Set(games.map(({ image }) => image));
+    games.push(...DESKTOP_CATALOG_ADDITIONS.filter(({ image }) => !covers.has(image)));
     return {
         casino: { ...project.casino, games },
         lobbyArtwork: "assets/symbols/coin.webp",
@@ -126,18 +148,30 @@ export function buildDesktopScenarioDocument(project, { player = "", source = ""
     const launchIndex = Number(desktop.card);
     const renderCard = (game, playable = false) => {
         const provider = /wintino|lucky dreams/i.test(game.provider) ? "Slots" : game.provider;
-        const content = `<img src="${imageSrc(game.image)}" alt=""><strong>${escape(game.name)}</strong><small>${escape(provider)}</small>`;
+        const content = `<img src="${imageSrc(game.image)}" alt=""><strong title="${escape(game.name)}">${escape(game.name)}</strong><small>${escape(provider)}</small>`;
         return playable
             ? `<button type="button" class="card launch" id="launch"${preview ? " disabled" : ""}>${content}</button>`
             : `<article class="card">${content}</article>`;
     };
     const catalog = casino.games.filter((_, index) => index !== launchIndex);
-    const topGames = casino.games.slice(0, Math.max(6, launchIndex + 1));
+    const cardsPerRow = 6;
+    const topGames = casino.games.slice(0, cardsPerRow);
+    const newReleases = catalog.slice(-cardsPerRow).reverse();
+    const featuredGames = new Set([...topGames, ...newReleases]);
+    const remaining = catalog.filter((game) => !featuredGames.has(game));
+    const fillRows = (games, offset) => {
+        const targetCount = Math.max(cardsPerRow, Math.ceil(games.length / cardsPerRow) * cardsPerRow);
+        const start = offset % catalog.length;
+        const rotated = [...catalog.slice(start), ...catalog.slice(0, start)];
+        return [...new Set([...games, ...rotated])].slice(0, targetCount).map((game) => renderCard(game));
+    };
     const gameRows = [
         { title: "Top Games", icon: "★", cards: topGames.map((game, index) => renderCard(game, index === launchIndex)) },
-        { title: "New Releases", icon: "✦", cards: catalog.slice(-6).reverse().map((game) => renderCard(game)) },
-        { title: "Hold & Win", icon: "♛", cards: catalog.filter((game) => /hold\s*(?:and|&)\s*win/i.test(game.provider)).map((game) => renderCard(game)) }
-    ].filter(({ cards }) => cards.length);
+        { title: "New Releases", icon: "✦", cards: newReleases.map((game) => renderCard(game)) },
+        { title: "Hold & Win", icon: "♛", cards: fillRows(remaining.slice(0, cardsPerRow), 3) },
+        { title: "Classic Slots", icon: "◆", cards: fillRows(remaining.slice(cardsPerRow, 2 * cardsPerRow), 9) },
+        { title: "More Slots", icon: "◆", cards: fillRows(remaining.slice(2 * cardsPerRow), 15) }
+    ];
     const lobbyRows = gameRows.map(({ title, icon, cards }) => `
         <section class="shelf" aria-label="${escape(title)}">
             <h2><i aria-hidden="true">${icon}</i>${escape(title)}</h2>
@@ -233,9 +267,9 @@ main{width:100%;max-width:1860px;margin:0 auto;padding:22px var(--gutter) 44px}
 .chip::before{content:"";position:absolute;inset:15%;border-radius:50%;border:1px solid #ffe6a1;background:radial-gradient(circle at 35% 20%,#fff0aa,#eaab46 75%)}.chip b{position:relative;font-size:clamp(16px,3vw,38px)}.chip-left{top:22%;left:10%;width:clamp(28px,4.5vw,64px)}.chip-right{top:15%;right:9%;transform:rotate(24deg)}
 .categories{display:flex;gap:8px;overflow:hidden;margin-top:16px}.categories span{padding:9px 13px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--muted);font-size:13px;font-weight:650;white-space:nowrap}.categories .current{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 33%,transparent)}
 .shelf{margin-top:23px}.shelf h2{display:flex;align-items:center;gap:9px;margin:0 0 11px;font-size:clamp(18px,1.65vw,24px)}
-.cards{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 5 * 12px)/6);gap:12px;overflow-x:auto;scrollbar-width:thin;padding:4px;margin:-4px}
+.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;padding:4px;margin:-4px}
 .card{min-width:0;display:grid;grid-template-rows:auto auto 1fr;gap:5px;text-align:left;background:var(--surface);color:inherit;border:1px solid var(--line);border-radius:9px;overflow:hidden;padding:0 0 10px}.card img{width:100%;aspect-ratio:16/11;object-fit:cover;background:var(--background)}.card strong,.card small{margin:0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.card strong{margin-top:4px;font-size:clamp(11px,1.05vw,15px)}.card small{color:var(--muted);font-size:12px}.launch:focus-visible{outline:2px solid #fff;outline-offset:2px}
-@media(max-width:1080px){.cards{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1080px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.layout{display:block}.sidebar{display:none}.top{grid-template-columns:minmax(0,1fr) auto}.search-display{display:none}.lobby-title{padding-left:var(--gutter)}.hero-copy{max-width:72%}.hero-art{left:40%;opacity:.58}.categories{flex-wrap:wrap}}
 @media(max-width:440px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-copy{max-width:90%}}
 #screen{position:fixed;inset:0;z-index:5;background:#000;display:grid;place-items:center}
