@@ -20,7 +20,7 @@ class PublisherHandler(BaseHTTPRequestHandler):
     server_version="PlayablePublisher/2.0"
     def do_GET(self):
         parts=[p for p in urlparse(self.path).path.split("/") if p]
-        if parts==["health"]: return self.send_json(200,{"ok":True,"version":2})
+        if parts==["health"]: return self.send_json(200,{"ok":True,"version":2,"desktopRawUpload":True})
         if parts==["scenarios"]:
             if self.authorized(): self.send_json(200,{"scenarios":self.list_scenarios()})
             return
@@ -52,10 +52,28 @@ class PublisherHandler(BaseHTTPRequestHandler):
         try: return json.loads(self.rfile.read(length))
         except (json.JSONDecodeError,UnicodeDecodeError): self.send_json(400,{"error":"Некорректные данные запроса."}); return None
     def publish(self):
-        payload=self.read_payload()
-        if payload is None: return
+        has_recording=self.headers.get_content_type()=="application/x-playable-desktop"
+        recording_bytes=0
+        if has_recording:
+            try:
+                body_size=int(self.headers.get("Content-Length","0"))
+                if body_size>MAX_BODY_BYTES: return self.send_json(413,{"error":"Проект dubl превышает лимит публикации."})
+                header=self.rfile.read(4) if body_size>=4 else b""
+                header_size=int.from_bytes(header,"little")
+                if not 0<header_size<min(16*1024*1024,body_size-12):
+                    return self.send_json(400,{"error":"Некорректный пакет сценария ПК."})
+                payload=json.loads(self.rfile.read(header_size))
+                recording_bytes=body_size-4-header_size
+            except ValueError:
+                return self.send_json(400,{"error":"Некорректный пакет сценария ПК."})
+        else:
+            payload=self.read_payload()
+        if payload is None and not has_recording: return
+        if not isinstance(payload,dict): return self.send_json(400,{"error":"Некорректные данные запроса."})
         html=payload.get("html",""); raw_name=str(payload.get("name") or "scenario"); name=slugify(raw_name); kind=str(payload.get("kind") or "game")
-        if kind not in {"game","phone","pwa"}: kind="game"
+        if kind not in {"game","phone","pwa","desktop"}: kind="game"
+        if (kind=="desktop")!=has_recording:
+            return self.send_json(400,{"error":"Для сценария ПК нужен проект dubl со всеми файлами."})
         if not isinstance(html,str) or len(html)<1000 or "<html" not in html.lower(): return self.send_json(400,{"error":"В запросе отсутствует собранный HTML."})
         stamp=datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S"); deployment_id=f"{name}-{stamp}-{secrets.token_hex(3)}"; destination=OUTPUT_ROOT/deployment_id
         OUTPUT_ROOT.mkdir(parents=True,exist_ok=True); temporary=OUTPUT_ROOT/f".publishing-{secrets.token_hex(8)}"; temporary.mkdir(mode=0o755)
@@ -63,9 +81,22 @@ class PublisherHandler(BaseHTTPRequestHandler):
         meta={"id":deployment_id,"name":raw_name,"kind":kind,"url":public_url,"createdAt":now(),"revision":0,"command":"reset","clientStatus":"offline","lastSeen":None}
         if kind=="phone": html=html.replace("__PHONE_SCENARIO_ID__",deployment_id)
         try:
+            if has_recording:
+                with (temporary/"recording.dubl").open("wb") as recording:
+                    magic=self.rfile.read(9)
+                    if magic!=b"DUBLPRJ1\n": return self.send_json(400,{"error":"Для публикации нужен переносимый проект dubl."})
+                    recording.write(magic)
+                    remaining=recording_bytes-len(magic)
+                    while remaining:
+                        chunk=self.rfile.read(min(remaining,1024*1024))
+                        if not chunk: return self.send_json(400,{"error":"Передача проекта dubl прервалась."})
+                        recording.write(chunk)
+                        remaining-=len(chunk)
+                os.chmod(temporary/"recording.dubl",0o644)
             (temporary/"index.html").write_text(html,encoding="utf-8"); (temporary/META_NAME).write_text(json.dumps(meta,ensure_ascii=False),encoding="utf-8")
             os.chmod(temporary/"index.html",0o644); os.chmod(temporary/META_NAME,0o600); os.chmod(temporary,0o755); temporary.rename(destination)
-        except Exception: shutil.rmtree(temporary,ignore_errors=True); raise
+        finally:
+            if temporary.exists(): shutil.rmtree(temporary,ignore_errors=True)
         self.send_json(201,{"ok":True,"id":deployment_id,"url":public_url,"kind":kind})
     def list_scenarios(self):
         items=[]; OUTPUT_ROOT.mkdir(parents=True,exist_ok=True)

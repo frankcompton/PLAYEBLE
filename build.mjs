@@ -41,6 +41,10 @@ async function main() {
         cp(path.join(rootDir, "builder.html"), path.join(distDir, "builder.html")),
         cp(path.join(rootDir, "builder.css"), path.join(distDir, "builder.css")),
         cp(path.join(rootDir, "builder.js"), path.join(distDir, "builder.js")),
+        cp(path.join(rootDir, "desktop-scenario.js"), path.join(distDir, "desktop-scenario.js")),
+        cp(path.join(rootDir, "dubl-player.html"), path.join(distDir, "dubl-player.html")),
+        cp(path.join(rootDir, "phone-scenario.js"), path.join(distDir, "phone-scenario.js")),
+        cp(path.join(rootDir, "pwa-builder.js"), path.join(distDir, "pwa-builder.js")),
         cp(path.join(rootDir, "project-schema.js"), path.join(distDir, "project-schema.js"))
     ]);
 }

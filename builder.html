@@ -55,6 +55,7 @@
                 <label>Тип сценария
                     <select data-path="scenarioType">
                         <option value="game">Игровой сценарий</option>
+                        <option value="desktop">ПК: лобби и dubl</option>
                         <option value="phone">Телефон: экран блокировки → пуш → банк</option>
                     </select>
                 </label>
@@ -87,9 +88,24 @@
                 <div id="flowSummary" class="flowSummary"></div>
                 </div>
                 <div id="phoneFlowInfo" class="flowSummary" hidden><strong>Телефонный режим:</strong> после публикации PWA показывает адаптивный экран блокировки и ждёт удалённой команды. Команда из админ-панели показывает пуш, нажатие открывает CommBank.</div>
-                <h2>Игра и суммы</h2>
+                <div id="desktopFlowFields" hidden>
+                    <label>Слот<select data-path="desktop.slot">
+                        <option value="bull-rush">Bull Rush</option>
+                        <option value="coin-strike">Coin Strike</option>
+                    </select></label>
+                    <p id="desktopRecordingStatus" role="status"></p>
+                    <label>Заменить проект dubl<input id="desktopRecording" type="file" accept=".dubl,.dupl"></label>
+                    <button id="resetDesktopRecording" class="ghost" type="button" hidden>Вернуть готовый проект</button>
+                    <fieldset>
+                        <legend>Блоки после плеера</legend>
+                        <label><input type="checkbox" data-desktop-block="withdrawal"> Вывод</label>
+                        <label><input type="checkbox" data-desktop-block="notification"> Пуш</label>
+                        <label><input type="checkbox" data-desktop-block="bank"> Банк</label>
+                    </fieldset>
+                </div>
+                <h2>Суммы</h2>
                 <label>Название казино<input data-path="meta.casinoName"></label>
-                <label>Слот
+                <label data-mobile-game>Слот
                     <select data-path="game.template">
                         <option value="bull-rush">Bull Rush</option>
                         <option value="coin-strike">Coin Strike</option>
@@ -97,14 +113,14 @@
                 </label>
                 <div class="fieldGrid">
                     <label>Валюта<input data-path="money.currency" maxlength="6"></label>
-                    <label>Текст кнопки SPIN<input data-path="labels.spin" maxlength="24"></label>
+                    <label data-mobile-game>Текст кнопки SPIN<input data-path="labels.spin" maxlength="24"></label>
                     <label>Старт<input data-path="money.startBalance" type="number"></label>
-                    <label>Малый выигрыш<input data-path="money.smallWinBalance" type="number"></label>
+                    <label data-mobile-game>Малый выигрыш<input data-path="money.smallWinBalance" type="number"></label>
                     <label>Финальный баланс<input data-path="money.finalBalance" type="number"></label>
-                    <label>Ставка BET<input data-path="money.bet" type="number" step="0.01"></label>
-                    <label>GRAND jackpot<input data-path="money.grandJackpot" type="number" step="0.01"></label>
-                    <label>MAJOR jackpot<input data-path="money.majorJackpot" type="number" step="0.01"></label>
-                    <label>MINOR bonus<input data-path="money.minorJackpot" type="number" step="0.01"></label>
+                    <label data-mobile-game>Ставка BET<input data-path="money.bet" type="number" step="0.01"></label>
+                    <label data-mobile-game>GRAND jackpot<input data-path="money.grandJackpot" type="number" step="0.01"></label>
+                    <label data-mobile-game>MAJOR jackpot<input data-path="money.majorJackpot" type="number" step="0.01"></label>
+                    <label data-mobile-game>MINOR bonus<input data-path="money.minorJackpot" type="number" step="0.01"></label>
                 </div>
                 <h2>Вывод</h2>
                 <label>Номер карты<input data-path="withdrawal.cardNumber"></label>
@@ -126,7 +142,7 @@
                 <label>Подзаголовок<input data-path="casino.hero.subtitle"></label>
                 <label>Кнопка<input data-path="casino.hero.button"></label>
                 <h2>Игры в лобби</h2>
-                <p>Пятая карточка остаётся точкой входа в основной слот, но её изображение и подписи тоже можно заменить.</p>
+                <p id="casinoCardHint">Пятая карточка остаётся точкой входа в основной слот, но её изображение и подписи тоже можно заменить.</p>
                 <div id="casinoGameFields"></div>
             </div>
 

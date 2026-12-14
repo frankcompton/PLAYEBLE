@@ -3206,6 +3206,7 @@ body {
 }
 
 #casinoBalanceButton {
+    grid-column: 3;
     min-width: 108px;
     height: 44px;
     padding: 5px 12px;
@@ -3513,6 +3514,7 @@ body.casino-flow #preloader {
     background: radial-gradient(circle at 50% 42%, var(--casino-primary-glow, rgba(125, 23, 27, 0.58)), transparent 34%), linear-gradient(180deg, var(--casino-surface, #17171c) 0%, var(--casino-background, #07080b) 100%) !important;
 }
 body.casino-flow #preloaderLogo { width: min(84vw, 360px); filter: drop-shadow(0 7px 8px rgba(0, 0, 0, 0.42)); }
+#preloaderLogo[hidden], .casinoHeaderLogo[hidden] { display: none; }
 body.casino-flow #preloaderBar { width: min(58vw, 230px); height: 7px; border: 1px solid rgba(255, 194, 35, 0.62); }
 
 @keyframes casinoBalanceReady { 50% { transform: scale(1.035); filter: brightness(1.18); } }

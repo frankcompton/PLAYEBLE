@@ -11,6 +11,13 @@ export const DEFAULT_PROJECT = {
     game: {
         template: "bull-rush"
     },
+    desktop: {
+        slot: "bull-rush",
+        recordings: {},
+        withdrawal: false,
+        notification: false,
+        bank: false
+    },
     money: {
         currency: "A$",
         startBalance: 0,
@@ -198,6 +205,19 @@ export const DEFAULT_PROJECT = {
 
 export const mergeProject = function mergeProject(source = {}) {
     const project = deepMerge(JSON.parse(JSON.stringify(DEFAULT_PROJECT)), source);
+    const savedDesktop = source?.desktop;
+    if (!savedDesktop?.slot) {
+        const recordingName = savedDesktop?.recordingName || "";
+        const isCoinStrike = /coin[ _-]*strike/i.test(recordingName) ||
+            (!recordingName && project.game.template === "coin-strike");
+        project.desktop.slot = isCoinStrike ? "coin-strike" : "bull-rush";
+        if (savedDesktop?.recordingId) {
+            project.desktop.recordings[project.desktop.slot] = {
+                id: savedDesktop.recordingId,
+                name: recordingName
+            };
+        }
+    }
 
     // Keep older locally saved projects on the current bundled artwork.
     if (project.assets.balancePanel === "assets/balance.png") {

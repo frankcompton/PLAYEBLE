@@ -1,6 +1,7 @@
 import { DEFAULT_PROJECT, loadStoredProject, mergeProject, saveStoredProject } from "./project-schema.js?v=__BUILD_VERSION__";
 import { buildPwaDocument } from "./pwa-builder.js?v=__BUILD_VERSION__";
 import { buildPhoneScenarioDocument } from "./phone-scenario.js?v=__BUILD_VERSION__";
+import { buildDesktopScenarioDocument, compactDesktopRecording, DESKTOP_SLOTS, desktopLobbyProject, desktopRecordingStorage, desktopSlot, inspectDesktopRecording } from "./desktop-scenario.js?v=__BUILD_VERSION__";
 
 let project = loadStoredProject() || mergeProject(DEFAULT_PROJECT);
 let previewMode = "game";
@@ -150,8 +151,54 @@ document.addEventListener("input", (event) => {
         renderFlowSummary();
     }
     if (path === "scenarioType") renderScenarioType();
+    if (path === "desktop.slot") {
+        const preset = DESKTOP_SLOTS[desktopSlot(project.desktop)];
+        const casinoName = project.meta.casinoName;
+        if (Object.values(DESKTOP_SLOTS).some(({ name }) => project.meta.name === `${casinoName} / ${name}`)) {
+            project.meta.name = `${casinoName} / ${preset.name}`;
+            document.getElementById("projectName").value = project.meta.name;
+        }
+        renderDesktopSettings();
+    }
     queueSave();
     renderPreview();
+});
+
+document.querySelectorAll("[data-desktop-block]").forEach((input) => {
+    input.addEventListener("change", () => {
+        project.desktop[input.dataset.desktopBlock] = input.checked;
+        queueSave();
+    });
+});
+
+document.getElementById("desktopRecording").addEventListener("change", async (event) => {
+    const input = event.currentTarget;
+    const recording = input.files[0];
+    if (!recording) return;
+    const settings = project.desktop;
+    const slot = desktopSlot(settings);
+    const output = document.getElementById("desktopRecordingStatus");
+    input.disabled = true;
+    output.textContent = "Проверяю проект dubl…";
+    try {
+        await inspectDesktopRecording(recording);
+        const key = Array.from(crypto.getRandomValues(new Uint32Array(4)), (part) => part.toString(16)).join("-");
+        await desktopRecordingStorage("readwrite", (store) => store.put(recording, key));
+        (settings.recordings ??= {})[slot] = { id: key, name: recording.name };
+        saveNow();
+        renderDesktopSettings();
+    } catch (error) {
+        output.textContent = error.message || "Не удалось прикрепить проект dubl.";
+    } finally {
+        input.value = "";
+        input.disabled = false;
+    }
+});
+
+document.getElementById("resetDesktopRecording").addEventListener("click", () => {
+    delete project.desktop.recordings[desktopSlot(project.desktop)];
+    saveNow();
+    renderDesktopSettings();
 });
 
 document.querySelectorAll("[data-editor-tab]").forEach((button) => {
@@ -195,6 +242,26 @@ document.getElementById("openActor").addEventListener("click", async () => {
     popup.document.body.innerHTML = "<p style='font:16px system-ui;padding:24px'>Открываю сценарий…</p>";
 
     try {
+        if (project.scenarioType === "desktop") {
+            const snapshot = structuredClone(project);
+            const recording = await getDesktopRecording(snapshot.desktop);
+            const mediaUrl = URL.createObjectURL(recording);
+            try {
+                const source = await buildDesktopDocument(snapshot, mediaUrl);
+                const actorUrl = URL.createObjectURL(new Blob([source], { type: "text/html" }));
+                popup.location.replace(actorUrl);
+                const cleanup = setInterval(() => {
+                    if (!popup.closed) return;
+                    clearInterval(cleanup);
+                    URL.revokeObjectURL(actorUrl);
+                    URL.revokeObjectURL(mediaUrl);
+                }, 1000);
+            } catch (error) {
+                URL.revokeObjectURL(mediaUrl);
+                throw error;
+            }
+            return;
+        }
         if (project.scenarioType === "phone") {
             const source = (await buildScenarioDocument()).replaceAll("__PHONE_SCENARIO_ID__", "preview");
             const url = URL.createObjectURL(new Blob([source], { type: "text/html" }));
@@ -220,8 +287,27 @@ document.getElementById("buildScenario").addEventListener("click", async (event)
     saveNow();
 
     try {
-        const documentSource = await buildScenarioDocument();
-        const result = await publishScenario(documentSource, project.meta.name, project.scenarioType === "phone" ? "phone" : "game");
+        const snapshot = structuredClone(project);
+        const recording = snapshot.scenarioType === "desktop" ? await getDesktopRecording(snapshot.desktop) : null;
+        let documentSource;
+        let kind = snapshot.scenarioType;
+        let rawRecording = null;
+        if (recording) {
+            const health = await fetch(`${API_BASE}/health`, { cache: "no-store" });
+            if (!health.ok) throw new Error("Сервис публикации недоступен.");
+            const capabilities = await health.json();
+            if (capabilities.desktopRawUpload) {
+                rawRecording = recording;
+                documentSource = await buildDesktopDocument(snapshot, "./recording.dubl");
+            } else {
+                kind = "game";
+                const portableRecording = recording.size > 72 * 1024 * 1024 ? await compactDesktopRecording(recording) : recording;
+                documentSource = await buildDesktopDocument(snapshot, await fileToDataUrl(portableRecording));
+            }
+        } else {
+            documentSource = await buildScenarioDocument();
+        }
+        const result = await publishScenario(documentSource, snapshot.meta.name, kind, rawRecording);
         showPublishResult(result.url);
     } catch (error) {
         alert(error.message || "Не удалось опубликовать сценарий.");
@@ -239,7 +325,13 @@ document.getElementById("downloadScenario").addEventListener("click", async (eve
     saveNow();
 
     try {
-        downloadScenarioDocument(await buildScenarioDocument());
+        if (project.scenarioType === "desktop") {
+            const snapshot = structuredClone(project);
+            const recording = await getDesktopRecording(snapshot.desktop);
+            downloadHtml(await buildDesktopDocument(snapshot, await fileToDataUrl(recording)), "scenario-desktop.html");
+        } else {
+            downloadScenarioDocument(await buildScenarioDocument());
+        }
     } catch (error) {
         alert(error.message || "Не удалось собрать сценарий.");
     } finally {
@@ -490,7 +582,34 @@ async function buildScenarioDocument() {
     return template.replace("</head>", `${bootstrap}\n</head>`);
 }
 
-async function publishScenario(documentSource, publicationName = project.meta.name, kind = "game") {
+async function getDesktopRecording(settings) {
+    const slot = desktopSlot(settings);
+    const custom = settings.recordings?.[slot];
+    if (custom?.id) {
+        const recording = await desktopRecordingStorage("readonly", (store) => store.get(custom.id));
+        if (!recording) throw new Error("Загрузите свой .dubl на этом компьютере или верните готовый проект.");
+        return recording;
+    }
+    const preset = DESKTOP_SLOTS[slot];
+    const response = await fetch(new URL(`/desktop-presets/${preset.recording}`, import.meta.url));
+    if (!response.ok) throw new Error(`Готовый проект ${preset.name} недоступен. Можно загрузить переносимый .dubl вручную.`);
+    const recording = new File([await response.blob()], preset.recording);
+    await inspectDesktopRecording(recording);
+    return recording;
+}
+
+async function buildDesktopDocument(value, mediaSource) {
+    const playerUrl = new URL("./dubl-player.html", import.meta.url);
+    playerUrl.search = new URL(import.meta.url).search;
+    const [playerResponse, portableProject] = await Promise.all([
+        fetch(playerUrl),
+        inlineProjectAssets(desktopLobbyProject(value))
+    ]);
+    if (!playerResponse.ok) throw new Error("Не удалось загрузить браузерный плеер dubl.");
+    return buildDesktopScenarioDocument(portableProject, { player: await playerResponse.text(), source: mediaSource });
+}
+
+async function publishScenario(documentSource, publicationName = project.meta.name, kind = "game", recording = null) {
     let publishKey = cachedPublishKey;
 
     if (!publishKey) {
@@ -499,17 +618,24 @@ async function publishScenario(documentSource, publicationName = project.meta.na
 
     if (!publishKey) throw new Error("Публикация отменена: не указан ключ публикации.");
 
+    const metadata = JSON.stringify({ name: publicationName, html: documentSource, kind });
+    if (new Blob([metadata, recording || ""]).size + (recording ? 4 : 0) > 100 * 1024 * 1024) {
+        throw new Error("Сценарий превышает лимит публикации 100 МБ.");
+    }
+    let body = metadata;
+    if (recording) {
+        const header = new TextEncoder().encode(metadata);
+        const size = new DataView(new ArrayBuffer(4));
+        size.setUint32(0, header.length, true);
+        body = new Blob([size.buffer, header, recording]);
+    }
     const response = await fetch(`${API_BASE}/publish`, {
         method: "POST",
         headers: {
-            "Content-Type": "application/json",
+            "Content-Type": recording ? "application/x-playable-desktop" : "application/json",
             "X-Publish-Key": publishKey
         },
-        body: JSON.stringify({
-            name: publicationName,
-            html: documentSource,
-            kind
-        })
+        body
     });
 
     let result = {};
@@ -531,14 +657,42 @@ async function publishScenario(documentSource, publicationName = project.meta.na
 
 function renderScenarioType() {
     const isPhone = project.scenarioType === "phone";
-    document.getElementById("gameFlowFields").hidden = isPhone;
+    const isDesktop = project.scenarioType === "desktop";
+    document.getElementById("gameFlowFields").hidden = isPhone || isDesktop;
     document.getElementById("phoneFlowInfo").hidden = !isPhone;
+    document.getElementById("desktopFlowFields").hidden = !isDesktop;
+    document.querySelectorAll("[data-mobile-game]").forEach((field) => field.hidden = isDesktop);
+    document.getElementById("casinoCardHint").textContent = isDesktop
+        ? "Карточка запуска меняется вместе со слотом во вкладке «Сценарий»."
+        : "Пятая карточка открывает основной слот. Её изображение и подписи можно заменить.";
     const casinoButton = document.querySelector('[data-preview="casino"]');
     const gameButton = document.querySelector('[data-preview="game"]');
     casinoButton.hidden = isPhone;
+    gameButton.hidden = isDesktop;
+    document.querySelectorAll('[data-preview="push"], [data-preview="bankBefore"], [data-preview="bankAfter"]').forEach((button) => {
+        button.hidden = isDesktop;
+    });
     gameButton.textContent = isPhone ? "Экран блокировки" : "Игра";
     if (isPhone && previewMode === "casino") previewMode = scenarioPreviewMode = "game";
+    if (isDesktop) {
+        scenarioPreviewMode = "casino";
+        if (activeWorkspace === "scenario") previewMode = "casino";
+        renderDesktopSettings();
+    }
+    document.querySelectorAll("[data-preview]").forEach((button) => button.classList.toggle("active", button.dataset.preview === previewMode));
     renderPreview();
+}
+
+function renderDesktopSettings() {
+    const slot = desktopSlot(project.desktop);
+    document.querySelector('[data-path="desktop.slot"]').value = slot;
+    document.querySelectorAll("[data-desktop-block]").forEach((input) => {
+        input.checked = !!project.desktop[input.dataset.desktopBlock];
+    });
+    const recording = project.desktop.recordings?.[slot];
+    document.getElementById("resetDesktopRecording").hidden = !recording;
+    document.getElementById("desktopRecordingStatus").textContent = recording?.name ||
+        `Готовый проект · ${DESKTOP_SLOTS[slot].name}`;
 }
 
 async function ensurePublishKey() {
@@ -585,7 +739,8 @@ function renderAdminScenarios(scenarios) {
         const stateClass = item.online ? (item.clientStatus === "ready" ? "is-ready" : "is-live") : "";
         const stateText = item.kind !== "phone" ? "Опубликован" : item.online ? statusLabel(item.clientStatus) : "Телефон не подключён";
         const controls = item.kind === "phone" ? `<button class="trigger" data-admin-command="push" data-scenario-id="${escapeAttr(item.id)}">Показать пуш</button><button data-admin-command="reset" data-scenario-id="${escapeAttr(item.id)}">Сбросить</button>` : "";
-        return `<article class="adminScenario"><div><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(item.kind === "phone" ? "Телефонный сценарий" : item.kind === "pwa" ? "PWA-макет" : item.kind === "legacy" ? "Ранее опубликованный" : "Игровой сценарий")} · ${escapeHtml(formatAdminDate(item.createdAt))}</p></div><div><div class="adminState ${stateClass}"><i></i><span>${escapeHtml(stateText)}</span></div><a href="${escapeAttr(item.url)}" target="_blank" rel="noopener">${escapeHtml(item.url)}</a></div><div class="adminActions"><a href="${escapeAttr(item.url)}" target="_blank" rel="noopener">Открыть</a>${controls}<button class="danger" data-admin-delete data-scenario-id="${escapeAttr(item.id)}" data-scenario-name="${escapeAttr(item.name)}">Удалить</button></div></article>`;
+        const kindLabel = { desktop: "Сценарий ПК", phone: "Телефонный сценарий", pwa: "PWA-макет", legacy: "Ранее опубликованный" }[item.kind] || "Игровой сценарий";
+        return `<article class="adminScenario"><div><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(kindLabel)} · ${escapeHtml(formatAdminDate(item.createdAt))}</p></div><div><div class="adminState ${stateClass}"><i></i><span>${escapeHtml(stateText)}</span></div><a href="${escapeAttr(item.url)}" target="_blank" rel="noopener">${escapeHtml(item.url)}</a></div><div class="adminActions"><a href="${escapeAttr(item.url)}" target="_blank" rel="noopener">Открыть</a>${controls}<button class="danger" data-admin-delete data-scenario-id="${escapeAttr(item.id)}" data-scenario-name="${escapeAttr(item.name)}">Удалить</button></div></article>`;
     }).join("");
     list.querySelectorAll("[data-admin-command]").forEach((button) => button.addEventListener("click", () => sendAdminCommand(button)));
     list.querySelectorAll("[data-admin-delete]").forEach((button) => button.addEventListener("click", () => deleteAdminScenario(button)));
@@ -812,12 +967,25 @@ function renderPreview() {
     const frame = document.querySelector(".phoneFrame");
     const viewportToggle = document.getElementById("pwaViewportToggle");
     const isPwa = activeWorkspace === "pwa";
-    frame.classList.toggle("pwa-desktop", isPwa && pwaViewport === "desktop");
+    const desktopLobby = activeWorkspace === "scenario" && project.scenarioType === "desktop" && previewMode === "casino";
+    frame.classList.toggle("pwa-desktop", (isPwa && pwaViewport === "desktop") || desktopLobby);
     viewportToggle.hidden = !isPwa;
+    if (activeWorkspace === "scenario") {
+        document.getElementById("previewSubtitle").textContent = desktopLobby ? "Лобби ПК" : "390 × 844 · интерактивные данные";
+    }
 
     if (isPwa) {
         preview.innerHTML = '<iframe class="pwaPreviewFrame" title="PWA preview"></iframe>';
         preview.querySelector("iframe").srcdoc = buildPwaDocument(project.pwa);
+        return;
+    }
+
+    if (desktopLobby) {
+        preview.innerHTML = '<iframe class="pwaPreviewFrame" title="Лобби ПК" sandbox></iframe>';
+        preview.querySelector("iframe").srcdoc = buildDesktopScenarioDocument(desktopLobbyProject(project), {
+            preview: true,
+            assetBase: document.baseURI
+        });
         return;
     }
 
