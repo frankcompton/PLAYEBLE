@@ -232,7 +232,6 @@ export function buildDesktopScenarioDocument(project, { player = "", source = ""
                 </div>
                 <div class="deposit-offer"><span>Deposit bonus</span><strong>100%</strong></div>
                 <button type="submit" class="withdrawal-confirm" id="depositConfirm">DEPOSIT</button>
-                <p class="withdrawal-error" id="depositError" role="alert"></p>
             </form>
             ${withdrawal ? `<form id="withdrawalForm" method="dialog" hidden>${sections.withdrawal}</form>` : ""}
         </dialog>
@@ -385,7 +384,7 @@ function desktopActor(config) {
 
     const cardInput = depositForm.querySelector("#demoCard");
     const depositAmount = depositForm.querySelector("#depositAmount");
-    const depositError = depositForm.querySelector("#depositError");
+    const depositConfirm = depositForm.querySelector("#depositConfirm");
 
     function formatCardInput() {
         const caret = cardInput.selectionStart ?? cardInput.value.length;
@@ -431,29 +430,35 @@ function desktopActor(config) {
     withdrawalTab.addEventListener("click", () => openWallet("withdrawal"));
     wallet.addEventListener("close", () => {
         depositForm.reset();
-        depositError.textContent = depositCredited ? "The deposit bonus has already been credited." : "";
+        cardInput.setCustomValidity("");
+        depositAmount.setCustomValidity("");
         if (wallet.returnValue === "next") openBlock(1);
     });
+
+    cardInput.addEventListener("input", () => cardInput.setCustomValidity(""));
+    depositAmount.addEventListener("input", () => depositAmount.setCustomValidity(""));
 
     depositForm.addEventListener("submit", (event) => {
         event.preventDefault();
         if (depositCredited) return;
         if (!/^\d{16}$/.test(cardInput.value.replaceAll(" ", ""))) {
-            depositError.textContent = "Enter a 16-digit card number.";
-            cardInput.focus();
+            cardInput.setCustomValidity("Enter a 16-digit card number.");
+            cardInput.reportValidity();
             return;
         }
-        if (!/^100(?:[.,]00?)?$/.test(depositAmount.value.trim())) {
-            depositError.textContent = "Enter " + formatBalance(100) + " for this demo.";
-            depositAmount.focus();
+        const parts = /^(\d+)(?:[.,](\d{1,2}))?$/.exec(depositAmount.value.trim());
+        const depositCents = parts ? Number(parts[1]) * 100 + Number((parts[2] || "").padEnd(2, "0")) : 0;
+        const totalCents = Math.round(balance * 100) + depositCents * 2;
+        if (depositCents <= 0 || !Number.isSafeInteger(depositCents * 2) || !Number.isSafeInteger(totalCents)) {
+            depositAmount.setCustomValidity("Enter a positive amount with up to two decimal places.");
+            depositAmount.reportValidity();
             return;
         }
-        const depositValue = 100;
-        const bonus = depositValue;
-        balance += depositValue + bonus;
+        const bonus = depositCents / 100;
+        balance = totalCents / 100;
         depositCredited = true;
         balanceLabel.textContent = formatBalance(balance);
-        depositForm.querySelector("#depositConfirm").disabled = true;
+        depositConfirm.disabled = true;
         document.getElementById("depositBonusValue").textContent = formatBalance(bonus);
         document.getElementById("depositBalanceValue").textContent = formatBalance(balance);
         depositForm.reset();
