@@ -137,6 +137,8 @@ const withdrawalValue = (value) => (Number(value) || 0).toLocaleString("en-AU", 
 
 export function buildDesktopScenarioDocument(project, { player = "", source = "", preview = false, assetBase } = {}) {
     const { casino, desktop, lobbyArtwork, cardImage, money, withdrawal, notification, bank } = project;
+    const heroTitle = casino.hero.title === "125% UP TO A$ 1,333" ? "100% UP TO A$ 2,000" : casino.hero.title;
+    const heroSubtitle = casino.hero.subtitle === "+ 250 FREE SPINS" ? "JOIN AND PLAY NOW" : casino.hero.subtitle;
     const next = [withdrawal && "withdrawal", notification && "notification", bank && "bank"].filter(Boolean);
     const theme = { primary: "#7d171b", accent: "#ffc32c", background: "#08090d", surface: "#17181e" };
     const styles = Object.entries(theme).map(([name, fallback]) => {
@@ -216,12 +218,12 @@ export function buildDesktopScenarioDocument(project, { player = "", source = ""
             </header>
             <form id="depositForm" method="dialog" autocomplete="off">
                 <div class="withdrawal-block deposit-fields">
-                    <label for="demoCard">Test card number</label>
+                    <label for="demoCard">Card number</label>
                     <div class="deposit-card-field">
                         ${cardIcon}
                         <input id="demoCard" type="text" inputmode="numeric" autocomplete="off" aria-describedby="demoCardHint" required>
                     </div>
-                    <p id="demoCardHint">Demo only. Enter any 16 digits. </p>
+                    <p id="demoCardHint">Enter your 16-digit card number </p>
                     <label for="depositAmount">Amount</label>
                     <div class="withdrawal-amount">
                         <span>${escape(money.currency)}</span>
@@ -238,7 +240,7 @@ export function buildDesktopScenarioDocument(project, { player = "", source = ""
             <form method="dialog">
                 <span class="deposit-success-mark" aria-hidden="true">✓</span>
                 <h2 id="depositSuccessTitle">Bonus credited</h2>
-                <p><strong id="depositBonusValue"></strong> was added to your demo balance.</p>
+                <p><strong id="depositBonusValue"></strong> was added to your balance.</p>
                 <div class="deposit-offer"><span>New balance</span><strong id="depositBalanceValue"></strong></div>
                 <button type="submit">Continue</button>
             </form>
@@ -253,14 +255,14 @@ export function buildDesktopScenarioDocument(project, { player = "", source = ""
 .top{position:sticky;top:0;z-index:3;min-height:68px;display:grid;grid-template-columns:var(--side-width) minmax(0,1fr) auto;align-items:center;gap:20px;padding:8px var(--gutter) 8px 0;background:var(--surface);border-bottom:1px solid var(--line)}
 .lobby-title{padding-left:22px;font-size:18px;font-weight:750;white-space:nowrap}.search-display{justify-self:center;width:min(100%,400px);display:flex;align-items:center;gap:10px;padding:11px 14px;border:1px solid var(--line);border-radius:8px;background:var(--background);color:var(--muted);font-size:14px}
 .search-icon{width:12px;height:12px;flex-shrink:0;border:1.5px solid;border-radius:50%;position:relative;margin-right:3px}.search-icon::after{content:"";position:absolute;bottom:-3px;right:-4px;width:5px;height:1.5px;background:currentColor;transform:rotate(46deg)}
-.wallet{display:flex;align-items:center;gap:14px;font-variant-numeric:tabular-nums}.balance-panel{min-width:105px;border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--background)}.wallet small{display:block;color:var(--muted);letter-spacing:.1em;font-size:10px}.wallet strong{font-size:clamp(17px,1.5vw,22px);white-space:nowrap}
-.wallet button,dialog button{margin-left:12px;border:0;border-radius:8px;padding:10px 16px;background:var(--accent);color:#15110a;font-weight:750}
+.wallet{display:flex;align-items:center;font-variant-numeric:tabular-nums}.balance-panel{min-width:105px;border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--background);color:inherit;text-align:left}.balance-panel:enabled:hover,.balance-panel:focus-visible{border-color:var(--accent)}.wallet small{display:block;color:var(--muted);letter-spacing:.1em;font-size:10px}.wallet strong{font-size:clamp(17px,1.5vw,22px);white-space:nowrap}
+dialog button{margin-left:12px;border:0;border-radius:8px;padding:10px 16px;background:var(--accent);color:#15110a;font-weight:750}
 .layout{display:grid;grid-template-columns:var(--side-width) minmax(0,1fr);min-height:calc(100vh - 68px)}
 .sidebar{background:var(--surface);border-right:1px solid var(--line);padding:24px 12px;color:var(--muted)}.sidebar ul{list-style:none;padding:0;margin:0}.sidebar ul+ul{border-top:1px solid var(--line);margin-top:18px;padding-top:18px}
 .sidebar li{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:8px;font-size:14px;font-weight:600;white-space:nowrap}.sidebar .current{color:#fff;background:color-mix(in srgb,var(--accent) 12%,transparent)}.sidebar i,.shelf i{color:var(--accent);font-style:normal;width:18px;text-align:center}
 main{width:100%;max-width:1860px;margin:0 auto;padding:22px var(--gutter) 44px}
 .hero{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(226px,21vw,326px);display:flex;align-items:center;padding:clamp(22px,4vw,58px);border-radius:14px;border:1px solid var(--line);background:radial-gradient(ellipse at 82% 55%,#a76328 0%,transparent 55%),linear-gradient(106deg,#18121b 4%,var(--primary) 75%,#24151b)}
-.hero-copy{position:relative;z-index:1;max-width:62%}.hero small{color:#ffdc9a;font-weight:750;text-transform:uppercase;letter-spacing:.09em}.hero h1{max-width:17ch;margin:.28em 0;font-size:clamp(26px,3.8vw,60px);line-height:1.04;letter-spacing:-.03em;text-wrap:balance}.hero p{margin:12px 0 0;color:#ffebca;font-size:clamp(14px,1.5vw,20px)}
+.hero-copy{position:relative;z-index:1;width:54%;display:grid;justify-items:start;gap:clamp(8px,1vw,16px);text-align:left}.hero small{color:#ffdc9a;font-size:clamp(20px,2.4vw,34px);font-weight:750;text-transform:uppercase;letter-spacing:.09em}.hero h1{margin:0;font-size:clamp(26px,3.4vw,58px);line-height:1.04;letter-spacing:-.03em;text-wrap:balance}.hero p{margin:0;color:#ffebca;font-size:clamp(14px,1.5vw,20px);font-weight:650}
 .hero-art{position:absolute;inset:0 0 0 49%;pointer-events:none;background:repeating-radial-gradient(ellipse at 62% 65%,transparent 0 26px,#ffdca623 27px 28px,transparent 29px 44px);mask-image:linear-gradient(90deg,transparent,#000 22%)}
 .hero-art img{position:absolute;right:13%;bottom:3%;height:100%;width:min(70%,440px);object-fit:contain;filter:drop-shadow(0 15px 20px #2b100bcc);transform:rotate(-8deg)}
 .chip{position:absolute;display:grid;place-items:center;aspect-ratio:1;width:clamp(34px,6vw,88px);border-radius:50%;background:repeating-conic-gradient(#fff0b8 0 13deg,#c88323 14deg 39deg);box-shadow:0 5px #8a4318,0 12px 22px #24100a99;color:#633310;transform:rotate(-28deg);font-style:normal}
@@ -270,8 +272,8 @@ main{width:100%;max-width:1860px;margin:0 auto;padding:22px var(--gutter) 44px}
 .cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;padding:4px;margin:-4px}
 .card{min-width:0;display:grid;grid-template-rows:auto auto 1fr;gap:5px;text-align:left;background:var(--surface);color:inherit;border:1px solid var(--line);border-radius:9px;overflow:hidden;padding:0 0 10px}.card img{width:100%;aspect-ratio:16/11;object-fit:cover;background:var(--background)}.card strong,.card small{margin:0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.card strong{margin-top:4px;font-size:clamp(11px,1.05vw,15px)}.card small{color:var(--muted);font-size:12px}.launch:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media(max-width:1080px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:700px){.layout{display:block}.sidebar{display:none}.top{grid-template-columns:minmax(0,1fr) auto}.search-display{display:none}.lobby-title{padding-left:var(--gutter)}.hero-copy{max-width:72%}.hero-art{left:40%;opacity:.58}.categories{flex-wrap:wrap}}
-@media(max-width:440px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-copy{max-width:90%}}
+@media(max-width:700px){.layout{display:block}.sidebar{display:none}.top{grid-template-columns:minmax(0,1fr) auto}.search-display{display:none}.lobby-title{padding-left:var(--gutter)}.hero-copy{width:72%}.hero-art{left:40%;opacity:.58}.categories{flex-wrap:wrap}}
+@media(max-width:440px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-copy{width:90%}}
 #screen{position:fixed;inset:0;z-index:5;background:#000;display:grid;place-items:center}
 #screen iframe{width:100%;height:100%;border:0;display:block}#screen iframe.waiting{visibility:hidden}
 #slotLoader{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:24px;background:#100b12;overflow:hidden}
@@ -302,22 +304,20 @@ dialog{max-width:min(420px,90vw);border:1px solid #ffffff30;border-radius:12px;b
 .withdrawal-totals{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:15px}.withdrawal-totals div{display:grid;gap:4px}.withdrawal-totals div:last-child{text-align:right}.withdrawal-totals span{font-size:15px;color:#aaa}.withdrawal-totals strong,.withdrawal-email{font-size:18px;color:#f4f4f4}.withdrawal-email{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #walletDialog .withdrawal-confirm{width:calc(100% - 28px);min-height:60px;margin:17px auto 0;border-radius:17px;background:linear-gradient(#65df3e,#3eae2a);color:white;font-size:22px;font-weight:800;box-shadow:0 0 22px #5cff2726}
 .withdrawal-confirm:disabled{opacity:.42}.withdrawal-error{min-height:18px;margin:-6px 10px 0;text-align:center;color:#ff796f;font-size:13px}
-#depositButton{margin-left:0}.deposit-card-field{display:flex;align-items:center;gap:8px;min-height:54px;padding:0 12px;border:1px solid #666;border-radius:10px;background:#080908}.deposit-card-field:focus-within{border-color:#929692}.deposit-card-field img{width:42px;height:42px;object-fit:contain;transform:scale(1.45)}.deposit-card-field input{width:100%;min-width:0;padding:9px 0;border:0;outline:none;background:transparent;color:white;font:inherit;font-variant-numeric:tabular-nums}.deposit-fields p{color:#aeb6af;font-size:13px;margin:7px 0 20px}
+.deposit-card-field{display:flex;align-items:center;gap:8px;min-height:54px;padding:0 12px;border:1px solid #666;border-radius:10px;background:#080908}.deposit-card-field:focus-within{border-color:#929692}.deposit-card-field img{width:42px;height:42px;object-fit:contain;transform:scale(1.45)}.deposit-card-field input{width:100%;min-width:0;padding:9px 0;border:0;outline:none;background:transparent;color:white;font:inherit;font-variant-numeric:tabular-nums}.deposit-fields p{color:#aeb6af;font-size:13px;margin:7px 0 20px}
 .deposit-offer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border:1px solid #5cff2738;border-radius:12px;background:#5cff270e;color:#cdf7c7}
 #depositSuccess{width:min(390px,calc(100vw - 28px));border-color:#5cff2759;border-radius:20px;background:radial-gradient(ellipse at 50% 0,#244127,#111713 70%);text-align:center}
 .deposit-success-mark{display:grid;place-items:center;width:56px;height:56px;margin:auto;border-radius:50%;background:#5cff2723;color:#8afb64;font-size:27px}
 #depositSuccess h2{margin:14px 0 6px}#depositSuccess p{margin:0 0 18px;color:#c6d0c8}#depositSuccess button{width:100%;background:#65df3e}
 </style></head>
 <body><header class="top"><strong class="lobby-title">Lobby</strong><div class="search-display"><i class="search-icon" aria-hidden="true"></i>Games, categories, providers</div>
-<div class="wallet"><div class="balance-panel"><small>BALANCE</small><strong id="balance" aria-live="polite">${format(money.startBalance)}</strong></div>
-<button id="depositButton" type="button"${preview ? " disabled" : ""}>Deposit</button>
-${withdrawal ? '<button id="withdrawButton" type="button" hidden>Withdraw</button>' : ""}</div></header>
+<div class="wallet"><button id="balanceButton" class="balance-panel" type="button" aria-haspopup="dialog" aria-controls="walletDialog"${preview ? " disabled" : ""}><small>BALANCE</small><strong id="balance" aria-live="polite">${format(money.startBalance)}</strong></button></div></header>
 <div class="layout"><aside class="sidebar" aria-label="Casino sections">
     <ul><li class="current"><i aria-hidden="true">⌂</i>Lobby</li><li><i aria-hidden="true">◆</i>Slots</li><li><i aria-hidden="true">♠</i>Live Casino</li><li><i aria-hidden="true">♛</i>Jackpots</li></ul>
     <ul><li><i aria-hidden="true">✦</i>Promotions</li><li><i aria-hidden="true">★</i>Tournaments</li></ul>
 </aside><main>
     <section class="hero">
-        <div class="hero-copy"><small>Welcome bonus</small><h1>${escape(casino.hero.title)}</h1><p>${escape(casino.hero.subtitle)}</p></div>
+        <div class="hero-copy"><small>WELCOME BONUS</small><h1>${escape(heroTitle)}</h1><p>${escape(heroSubtitle)}</p></div>
         <div class="hero-art" aria-hidden="true"><i class="chip chip-left"><b>♦</b></i>${lobbyArtwork ? `<img src="${imageSrc(lobbyArtwork)}" alt="">` : ""}<i class="chip chip-right"><b>♠</b></i></div>
     </section>
     <div class="categories" aria-label="Game categories"><span class="current">All Games</span><span>Popular</span><span>New Releases</span><span>Hold &amp; Win</span><span>Jackpots</span><span>Live Casino</span></div>
@@ -333,11 +333,10 @@ function desktopActor(config) {
     const launch = document.getElementById("launch");
     const loader = document.getElementById("slotLoader");
     const message = document.getElementById("playerMessage");
-    const withdraw = document.getElementById("withdrawButton");
+    const balanceButton = document.getElementById("balanceButton");
     const wallet = document.getElementById("walletDialog");
     const withdrawal = document.getElementById("withdrawalForm");
     const depositForm = document.getElementById("depositForm");
-    const depositButton = document.getElementById("depositButton");
     const depositTab = document.getElementById("depositTab");
     const withdrawalTab = document.getElementById("withdrawalTab");
     const depositSuccess = document.getElementById("depositSuccess");
@@ -384,8 +383,6 @@ function desktopActor(config) {
         }, { once: true });
     }
 
-    withdraw?.addEventListener("click", () => openBlock(0));
-
     const cardInput = depositForm.querySelector("#demoCard");
     const depositAmount = depositForm.querySelector("#depositAmount");
     const depositError = depositForm.querySelector("#depositError");
@@ -415,7 +412,7 @@ function desktopActor(config) {
     });
 
     function openWallet(tab) {
-        const showWithdrawal = tab === "withdrawal";
+        const showWithdrawal = tab === "withdrawal" && Boolean(withdrawal) && !withdrawalTab.disabled;
         depositForm.hidden = showWithdrawal;
         if (withdrawal) withdrawal.hidden = !showWithdrawal;
         depositTab.setAttribute("aria-pressed", String(!showWithdrawal));
@@ -426,7 +423,10 @@ function desktopActor(config) {
         }
     }
 
-    depositButton.addEventListener("click", () => openWallet("deposit"));
+    balanceButton.addEventListener("click", () => {
+        if (withdrawal && !withdrawalTab.disabled) openBlock(0);
+        else openWallet("deposit");
+    });
     depositTab.addEventListener("click", () => openWallet("deposit"));
     withdrawalTab.addEventListener("click", () => openWallet("withdrawal"));
     wallet.addEventListener("close", () => {
@@ -439,7 +439,7 @@ function desktopActor(config) {
         event.preventDefault();
         if (depositCredited) return;
         if (!/^\d{16}$/.test(cardInput.value.replaceAll(" ", ""))) {
-            depositError.textContent = "Enter a 16-digit test card number.";
+            depositError.textContent = "Enter a 16-digit card number.";
             cardInput.focus();
             return;
         }
@@ -513,9 +513,8 @@ function desktopActor(config) {
         if (!completed) return;
         balance = config.available;
         balanceLabel.textContent = formatBalance(balance);
-        if (withdraw) withdraw.hidden = false;
+        if (withdrawal) withdrawalTab.disabled = false;
         else openBlock(0);
-        if (withdrawalTab) withdrawalTab.disabled = false;
     }
 
     document.getElementById("closePlayer").addEventListener("click", closePlayer);
