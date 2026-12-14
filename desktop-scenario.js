@@ -97,7 +97,8 @@ export function desktopLobbyProject(project) {
         lobbyArtwork: "assets/symbols/coin.webp",
         desktop: { card, loader: preset.loader, recordingName: settings.recordings?.[slot]?.name || preset.recording },
         money: project.money,
-        withdrawal: project.desktop.withdrawal ? { ...project.withdrawal, cardImage: project.assets.cards } : null,
+        cardImage: project.assets.cards,
+        withdrawal: project.desktop.withdrawal ? project.withdrawal : null,
         notification: project.desktop.notification ? project.notification : null,
         bank: project.desktop.bank ? project.bank : null
     };
@@ -113,7 +114,7 @@ const amount = (value, currency) => currency + " " + new Intl.NumberFormat("en-A
 const withdrawalValue = (value) => (Number(value) || 0).toLocaleString("en-AU", { maximumFractionDigits: 2 });
 
 export function buildDesktopScenarioDocument(project, { player = "", source = "", preview = false, assetBase } = {}) {
-    const { casino, desktop, lobbyArtwork, money, withdrawal, notification, bank } = project;
+    const { casino, desktop, lobbyArtwork, cardImage, money, withdrawal, notification, bank } = project;
     const next = [withdrawal && "withdrawal", notification && "notification", bank && "bank"].filter(Boolean);
     const theme = { primary: "#7d171b", accent: "#ffc32c", background: "#08090d", surface: "#17181e" };
     const styles = Object.entries(theme).map(([name, fallback]) => {
@@ -142,11 +143,11 @@ export function buildDesktopScenarioDocument(project, { player = "", source = ""
             <h2><i aria-hidden="true">${icon}</i>${escape(title)}</h2>
             <div class="cards">${cards.join("")}</div>
         </section>`).join("");
+    const cardIcon = cardImage ? `<img src="${imageSrc(cardImage)}" alt="Visa and Mastercard">` : "";
     const sections = {
         withdrawal: withdrawal && `
-            <header class="withdrawal-tabs"><span>Deposit</span><strong id="withdrawalTitle">Withdrawal</strong></header>
             <div class="withdrawal-card">
-                ${withdrawal.cardImage ? `<img src="${imageSrc(withdrawal.cardImage)}" alt="Visa and Mastercard">` : ""}
+                ${cardIcon}
                 <div><strong>${escape(withdrawal.cardNumber)}</strong><span>${escape(withdrawal.cardExpiry)}</span></div>
                 <span class="withdrawal-edit" aria-hidden="true">✎</span>
             </div>
@@ -171,8 +172,43 @@ export function buildDesktopScenarioDocument(project, { player = "", source = ""
         notification: notification && `<h2>${escape(notification.sender)}</h2><p>${escape(notification.appName)} · ${escape(notification.time)}</p><p>${escape(notification.message)}</p><button value="next">${bank ? "Открыть банк" : "Закрыть"}</button>`,
         bank: bank && `<h2>${escape(bank.name)}</h2><p>${escape(bank.accountName)} · ${escape(bank.accountNumber)}</p><strong>${escape(amount(bank.balanceAfter, bank.currencySymbol))}</strong><p>${escape(bank.transactionLabel)} · ${escape(bank.transactionDate)}</p><button value="close">Закрыть</button>`
     };
-    const dialogs = next.map((name) => `<dialog id="${name}"${name === "withdrawal" ? ' aria-labelledby="withdrawalTitle"' : ""}><form method="dialog">${sections[name]}</form></dialog>`).join("");
-    const config = serialize({ player, source, name: desktop.recordingName, next, finalBalance: amount(money.finalBalance, money.currency), available: Number(money.finalBalance) || 0 });
+    const dialogs = next.filter((name) => name !== "withdrawal").map((name) => `<dialog id="${name}"><form method="dialog">${sections[name]}</form></dialog>`).join("");
+    const config = serialize({ player, source, name: desktop.recordingName, next, currency: money.currency, startingBalance: Number(money.startBalance) || 0, available: Number(money.finalBalance) || 0 });
+    const depositDialogs = `
+        <dialog id="walletDialog" aria-label="Wallet">
+            <header class="withdrawal-tabs">
+                <button id="depositTab" type="button" aria-controls="depositForm" aria-pressed="true">Deposit</button>
+                <button id="withdrawalTab" type="button"${withdrawal ? ' aria-controls="withdrawalForm"' : ""} aria-pressed="false" disabled>Withdrawal</button>
+            </header>
+            <form id="depositForm" method="dialog" autocomplete="off">
+                <div class="withdrawal-block deposit-fields">
+                    <label for="demoCard">Test card number</label>
+                    <div class="deposit-card-field">
+                        ${cardIcon}
+                        <input id="demoCard" type="text" inputmode="numeric" autocomplete="off" aria-describedby="demoCardHint" required>
+                    </div>
+                    <p id="demoCardHint">Demo only. Enter any 16 digits. </p>
+                    <label for="depositAmount">Amount</label>
+                    <div class="withdrawal-amount">
+                        <span>${escape(money.currency)}</span>
+                        <input id="depositAmount" type="text" inputmode="decimal" autocomplete="off" required>
+                    </div>
+                </div>
+                <div class="deposit-offer"><span>Deposit bonus</span><strong>100%</strong></div>
+                <button type="submit" class="withdrawal-confirm" id="depositConfirm">DEPOSIT</button>
+                <p class="withdrawal-error" id="depositError" role="alert"></p>
+            </form>
+            ${withdrawal ? `<form id="withdrawalForm" method="dialog" hidden>${sections.withdrawal}</form>` : ""}
+        </dialog>
+        <dialog id="depositSuccess" aria-labelledby="depositSuccessTitle">
+            <form method="dialog">
+                <span class="deposit-success-mark" aria-hidden="true">✓</span>
+                <h2 id="depositSuccessTitle">Bonus credited</h2>
+                <p><strong id="depositBonusValue"></strong> was added to your demo balance.</p>
+                <div class="deposit-offer"><span>New balance</span><strong id="depositBalanceValue"></strong></div>
+                <button type="submit">Continue</button>
+            </form>
+        </dialog>`;
     return `<!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Casino Lobby</title>
@@ -213,12 +249,12 @@ main{width:100%;max-width:1860px;margin:0 auto;padding:22px var(--gutter) 44px}
 #playerMessage{position:absolute;margin:0;padding:16px;text-align:center;background:#17171d;border-radius:8px;z-index:1}#closePlayer{position:absolute;top:8px;right:8px;min-width:40px;height:40px;border-radius:6px;border:1px solid #ffffff38;background:#101014bb;color:white;font-size:22px;z-index:2;opacity:0}
 #closePlayer:hover,#closePlayer:focus-visible,#screen.loading #closePlayer{opacity:1}
 dialog{max-width:min(420px,90vw);border:1px solid #ffffff30;border-radius:12px;background:var(--surface);color:inherit;padding:28px}dialog::backdrop{background:#0009}dialog button{margin:12px 0 0}
-#withdrawal{width:min(520px,calc(100vw - 28px));max-width:none;max-height:calc(100dvh - 28px);padding:30px 14px 18px;border-radius:20px;background:radial-gradient(ellipse at 50% 0,#45ff1a12,transparent 30%),linear-gradient(#080908,#030403);box-shadow:0 24px 80px #0008;font-family:Arial,Helvetica,sans-serif}
-#withdrawal::backdrop{background:#0005;backdrop-filter:blur(4px)}
-#withdrawal form{display:flex;flex-direction:column;gap:14px}
+#walletDialog{width:min(520px,calc(100vw - 28px));max-width:none;max-height:calc(100dvh - 28px);padding:30px 14px 18px;border-radius:20px;background:radial-gradient(ellipse at 50% 0,#45ff1a12,transparent 30%),linear-gradient(#080908,#030403);box-shadow:0 24px 80px #0008;font-family:Arial,Helvetica,sans-serif}
+:is(#walletDialog,#depositSuccess)::backdrop{background:#0005;backdrop-filter:blur(4px)}
+#walletDialog form{display:flex;flex-direction:column;gap:14px}
 .withdrawal-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;text-align:center;padding:8px 6px 14px;color:#8b8b8b;font-size:clamp(23px,7vw,34px)}
-.withdrawal-tabs>*{position:relative;padding:5px 0 14px}.withdrawal-tabs strong{font-weight:400;color:#f4f4f4}
-.withdrawal-tabs strong::after{content:"";position:absolute;inset:auto 8% 0;height:4px;border-radius:99px;background:#5cff27;box-shadow:0 0 12px #5cff2780}
+.withdrawal-tabs button{position:relative;margin:0;padding:5px 0 14px;border:0;background:transparent;color:inherit;font:inherit}.withdrawal-tabs button:enabled:hover,.withdrawal-tabs button[aria-pressed="true"]{color:#f4f4f4}.withdrawal-tabs button:disabled{opacity:.55}
+.withdrawal-tabs button[aria-pressed="true"]::after{content:"";position:absolute;inset:auto 8% 0;height:4px;border-radius:99px;background:#5cff27;box-shadow:0 0 12px #5cff2780}
 .withdrawal-card{display:grid;grid-template-columns:68px minmax(0,1fr) 32px;align-items:center;gap:12px;min-height:110px;padding:15px;border:1px solid #ffffff14;border-radius:18px;background:radial-gradient(circle at 68% 12%,#5fff2d0f,transparent 34%),linear-gradient(145deg,#303130,#202220)}
 .withdrawal-card img{width:68px;height:68px;object-fit:contain;transform:scale(1.45)}
 .withdrawal-card div{grid-column:2;display:grid;gap:4px}.withdrawal-card div strong{font-size:clamp(25px,7vw,34px);line-height:1}.withdrawal-card div span,.withdrawal-edit{color:#d3d3d3}.withdrawal-edit{font-size:25px;text-align:center}
@@ -227,14 +263,20 @@ dialog{max-width:min(420px,90vw);border:1px solid #ffffff30;border-radius:12px;b
 .withdrawal-amount>span{font-size:29px;font-weight:600}.withdrawal-amount input{min-width:0;width:100%;padding:0;border:0;outline:none;background:transparent;color:#fff;font:600 clamp(24px,6vw,32px)/1 Arial}
 .withdrawal-amount:has(input:focus-visible){border-color:#929692}
 .withdrawal-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.withdrawal-quick:empty{display:none}
-#withdrawal .withdrawal-amount button,#withdrawal .withdrawal-quick button{margin:0;padding:10px 4px;border:1px solid #717171;border-radius:12px;background:transparent;color:#eee;font-size:clamp(12px,3.6vw,16px);font-weight:400}
-#withdrawal .withdrawal-amount button{padding:11px 12px;background:#161816}
+#walletDialog .withdrawal-amount button,#walletDialog .withdrawal-quick button{margin:0;padding:10px 4px;border:1px solid #717171;border-radius:12px;background:transparent;color:#eee;font-size:clamp(12px,3.6vw,16px);font-weight:400}
+#walletDialog .withdrawal-amount button{padding:11px 12px;background:#161816}
 .withdrawal-totals{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:15px}.withdrawal-totals div{display:grid;gap:4px}.withdrawal-totals div:last-child{text-align:right}.withdrawal-totals span{font-size:15px;color:#aaa}.withdrawal-totals strong,.withdrawal-email{font-size:18px;color:#f4f4f4}.withdrawal-email{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#withdrawal .withdrawal-confirm{width:calc(100% - 28px);min-height:60px;margin:17px auto 0;border-radius:17px;background:linear-gradient(#65df3e,#3eae2a);color:white;font-size:22px;font-weight:800;box-shadow:0 0 22px #5cff2726}
-#withdrawal .withdrawal-confirm:disabled{opacity:.42}.withdrawal-error{min-height:18px;margin:-6px 10px 0;text-align:center;color:#ff796f;font-size:13px}
+#walletDialog .withdrawal-confirm{width:calc(100% - 28px);min-height:60px;margin:17px auto 0;border-radius:17px;background:linear-gradient(#65df3e,#3eae2a);color:white;font-size:22px;font-weight:800;box-shadow:0 0 22px #5cff2726}
+.withdrawal-confirm:disabled{opacity:.42}.withdrawal-error{min-height:18px;margin:-6px 10px 0;text-align:center;color:#ff796f;font-size:13px}
+#depositButton{margin-left:0}.deposit-card-field{display:flex;align-items:center;gap:8px;min-height:54px;padding:0 12px;border:1px solid #666;border-radius:10px;background:#080908}.deposit-card-field:focus-within{border-color:#929692}.deposit-card-field img{width:42px;height:42px;object-fit:contain;transform:scale(1.45)}.deposit-card-field input{width:100%;min-width:0;padding:9px 0;border:0;outline:none;background:transparent;color:white;font:inherit;font-variant-numeric:tabular-nums}.deposit-fields p{color:#aeb6af;font-size:13px;margin:7px 0 20px}
+.deposit-offer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border:1px solid #5cff2738;border-radius:12px;background:#5cff270e;color:#cdf7c7}
+#depositSuccess{width:min(390px,calc(100vw - 28px));border-color:#5cff2759;border-radius:20px;background:radial-gradient(ellipse at 50% 0,#244127,#111713 70%);text-align:center}
+.deposit-success-mark{display:grid;place-items:center;width:56px;height:56px;margin:auto;border-radius:50%;background:#5cff2723;color:#8afb64;font-size:27px}
+#depositSuccess h2{margin:14px 0 6px}#depositSuccess p{margin:0 0 18px;color:#c6d0c8}#depositSuccess button{width:100%;background:#65df3e}
 </style></head>
 <body><header class="top"><strong class="lobby-title">Lobby</strong><div class="search-display"><i class="search-icon" aria-hidden="true"></i>Games, categories, providers</div>
 <div class="wallet"><div class="balance-panel"><small>BALANCE</small><strong id="balance" aria-live="polite">${format(money.startBalance)}</strong></div>
+<button id="depositButton" type="button"${preview ? " disabled" : ""}>Deposit</button>
 ${withdrawal ? '<button id="withdrawButton" type="button" hidden>Withdraw</button>' : ""}</div></header>
 <div class="layout"><aside class="sidebar" aria-label="Casino sections">
     <ul><li class="current"><i aria-hidden="true">⌂</i>Lobby</li><li><i aria-hidden="true">◆</i>Slots</li><li><i aria-hidden="true">♠</i>Live Casino</li><li><i aria-hidden="true">♛</i>Jackpots</li></ul>
@@ -247,7 +289,7 @@ ${withdrawal ? '<button id="withdrawButton" type="button" hidden>Withdraw</butto
     <div class="categories" aria-label="Game categories"><span class="current">All Games</span><span>Popular</span><span>New Releases</span><span>Hold &amp; Win</span><span>Jackpots</span><span>Live Casino</span></div>
     ${lobbyRows}
 </main></div>
-<div id="screen" hidden><div id="slotLoader" role="status" aria-label="Загрузка игры" hidden><img class="backdrop" src="${imageSrc(desktop.loader.background)}" alt=""><img class="slot-logo" src="${imageSrc(desktop.loader.logo)}" alt=""><div class="progress"></div></div><button type="button" id="closePlayer" aria-label="Закрыть плеер">×</button><p id="playerMessage" role="status" hidden></p></div>${dialogs}
+<div id="screen" hidden><div id="slotLoader" role="status" aria-label="Загрузка игры" hidden><img class="backdrop" src="${imageSrc(desktop.loader.background)}" alt=""><img class="slot-logo" src="${imageSrc(desktop.loader.logo)}" alt=""><div class="progress"></div></div><button type="button" id="closePlayer" aria-label="Закрыть плеер">×</button><p id="playerMessage" role="status" hidden></p></div>${dialogs}${depositDialogs}
 ${preview ? "" : '<script>(' + desktopActor + ')(' + config + ');</script>'}
 </body></html>`;
 }
@@ -258,7 +300,18 @@ function desktopActor(config) {
     const loader = document.getElementById("slotLoader");
     const message = document.getElementById("playerMessage");
     const withdraw = document.getElementById("withdrawButton");
-    const withdrawal = document.getElementById("withdrawal");
+    const wallet = document.getElementById("walletDialog");
+    const withdrawal = document.getElementById("withdrawalForm");
+    const depositForm = document.getElementById("depositForm");
+    const depositButton = document.getElementById("depositButton");
+    const depositTab = document.getElementById("depositTab");
+    const withdrawalTab = document.getElementById("withdrawalTab");
+    const depositSuccess = document.getElementById("depositSuccess");
+    const balanceLabel = document.getElementById("balance");
+    const moneyFormat = new Intl.NumberFormat("en-AU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const formatBalance = (value) => config.currency + " " + moneyFormat.format(value);
+    let balance = config.startingBalance;
+    let depositCredited = false;
     let session;
 
     function preparePlayer() {
@@ -284,8 +337,12 @@ function desktopActor(config) {
 
     function openBlock(index) {
         if (!config.next[index]) return;
+        if (config.next[index] === "withdrawal") {
+            resetWithdrawal();
+            openWallet("withdrawal");
+            return;
+        }
         const dialog = document.getElementById(config.next[index]);
-        if (dialog === withdrawal) resetWithdrawal();
         dialog.returnValue = "";
         dialog.showModal();
         dialog.addEventListener("close", () => {
@@ -294,6 +351,81 @@ function desktopActor(config) {
     }
 
     withdraw?.addEventListener("click", () => openBlock(0));
+
+    const cardInput = depositForm.querySelector("#demoCard");
+    const depositAmount = depositForm.querySelector("#depositAmount");
+    const depositError = depositForm.querySelector("#depositError");
+
+    function formatCardInput() {
+        const caret = cardInput.selectionStart ?? cardInput.value.length;
+        const digitsBeforeCaret = cardInput.value.slice(0, caret).replace(/\D/g, "").length;
+        const digits = cardInput.value.replace(/\D/g, "").slice(0, 16);
+        const formatted = (digits.match(/.{1,4}/g) || []).join(" ");
+        if (formatted === cardInput.value) return;
+        cardInput.value = formatted;
+        const position = Math.min(formatted.length, digitsBeforeCaret + Math.floor(Math.max(0, digitsBeforeCaret - 1) / 4));
+        cardInput.setSelectionRange(position, position);
+    }
+
+    cardInput.addEventListener("input", formatCardInput);
+    cardInput.addEventListener("beforeinput", (event) => {
+        const caret = cardInput.selectionStart;
+        if (!event.cancelable || caret === null || caret !== cardInput.selectionEnd) return;
+        const backward = event.inputType === "deleteContentBackward" && cardInput.value[caret - 1] === " ";
+        const forward = event.inputType === "deleteContentForward" && cardInput.value[caret] === " ";
+        if (!backward && !forward) return;
+        event.preventDefault();
+        const start = backward ? caret - 2 : caret;
+        cardInput.setRangeText("", start, start + 2, "start");
+        formatCardInput();
+    });
+
+    function openWallet(tab) {
+        const showWithdrawal = tab === "withdrawal";
+        depositForm.hidden = showWithdrawal;
+        if (withdrawal) withdrawal.hidden = !showWithdrawal;
+        depositTab.setAttribute("aria-pressed", String(!showWithdrawal));
+        withdrawalTab.setAttribute("aria-pressed", String(showWithdrawal));
+        if (!wallet.open) {
+            wallet.returnValue = "";
+            wallet.showModal();
+        }
+    }
+
+    depositButton.addEventListener("click", () => openWallet("deposit"));
+    depositTab.addEventListener("click", () => openWallet("deposit"));
+    withdrawalTab.addEventListener("click", () => openWallet("withdrawal"));
+    wallet.addEventListener("close", () => {
+        depositForm.reset();
+        depositError.textContent = depositCredited ? "The deposit bonus has already been credited." : "";
+        if (wallet.returnValue === "next") openBlock(1);
+    });
+
+    depositForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (depositCredited) return;
+        if (!/^\d{16}$/.test(cardInput.value.replaceAll(" ", ""))) {
+            depositError.textContent = "Enter a 16-digit test card number.";
+            cardInput.focus();
+            return;
+        }
+        if (!/^100(?:[.,]00?)?$/.test(depositAmount.value.trim())) {
+            depositError.textContent = "Enter " + formatBalance(100) + " for this demo.";
+            depositAmount.focus();
+            return;
+        }
+        const depositValue = 100;
+        const bonus = depositValue;
+        balance += depositValue + bonus;
+        depositCredited = true;
+        balanceLabel.textContent = formatBalance(balance);
+        depositForm.querySelector("#depositConfirm").disabled = true;
+        document.getElementById("depositBonusValue").textContent = formatBalance(bonus);
+        document.getElementById("depositBalanceValue").textContent = formatBalance(balance);
+        depositForm.reset();
+        wallet.close();
+        depositSuccess.showModal();
+    });
 
     function readWithdrawal() {
         return Number(withdrawal.querySelector("#withdrawalAmount").value.replaceAll(",", "").trim());
@@ -328,7 +460,7 @@ function desktopActor(config) {
             const button = event.target.closest("button[data-amount]");
             if (button) setWithdrawal(Number(button.dataset.amount));
         });
-        withdrawal.querySelector("form").addEventListener("submit", (event) => {
+        withdrawal.addEventListener("submit", (event) => {
             if (!validateWithdrawal()) event.preventDefault();
         });
     }
@@ -345,9 +477,11 @@ function desktopActor(config) {
         if (document.fullscreenElement === screen) document.exitFullscreen().catch(() => {});
         launch.focus();
         if (!completed) return;
-        document.getElementById("balance").textContent = config.finalBalance;
+        balance = config.available;
+        balanceLabel.textContent = formatBalance(balance);
         if (withdraw) withdraw.hidden = false;
         else openBlock(0);
+        if (withdrawalTab) withdrawalTab.disabled = false;
     }
 
     document.getElementById("closePlayer").addEventListener("click", closePlayer);
