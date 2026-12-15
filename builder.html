@@ -177,6 +177,13 @@
 
             <div class="editorSection" data-editor-panel="pwa">
                 <h2>Карточка приложения</h2>
+                <label>Язык макета PWA
+                    <select data-path="pwa.language">
+                        <option value="">Текущий макет</option>
+                        <option value="ru">Русский по умолчанию · RU / EN</option>
+                        <option value="en">English by default · RU / EN</option>
+                    </select>
+                </label>
                 <label>Магазин приложений
                     <select data-path="pwa.storeType">
                         <option value="google">Google Play</option>
@@ -202,6 +209,8 @@
                 <label>Описание<textarea data-path="pwa.description" rows="7"></textarea></label>
                 <label>Дата обновления<input data-path="pwa.updatedDate"></label>
                 <label>Что нового<textarea data-path="pwa.whatsNew" rows="3"></textarea></label>
+                <label>Описание на английском<textarea data-path="pwa.english.description" rows="4" placeholder="Для стандартного текста используется готовый перевод"></textarea></label>
+                <label>Что нового на английском<textarea data-path="pwa.english.whatsNew" rows="3" placeholder="Для стандартного текста используется готовый перевод"></textarea></label>
 
                 <h2>Лого приложения</h2>
                 <p>Рекомендуемый размер: 512 × 512 px.</p>

@@ -53,7 +53,18 @@ function renderGooglePwaMarkup(pwa) {
 
                         <section class="pwaSection pwaSafetySection">
                             <h2>${html(labels.dataSafety)} <span>›</span></h2>
-                            <div class="pwaSafetyCard"><span>♢</span><p>Данные не передаются третьим лицам<br>Данные зашифрованы при передаче</p></div>
+                            <div class="pwaSafetyCard" lang="en">
+                                <span aria-hidden="true">♢</span>
+                                <div>
+                                    <small>Sample disclosures</small>
+                                    <ul>
+                                        <li>No data shared with third parties<br><small>Learn more about how developers declare collection</small></li>
+                                        <li>No data collected<br><small>Learn more about how developers declare collection</small></li>
+                                        <li>Data is encrypted in transit</li>
+                                        <li>You can request that data be deleted</li>
+                                    </ul>
+                                </div>
+                            </div>
                         </section>
 
                         <section class="pwaSection pwaRatingsSection">
@@ -182,7 +193,9 @@ function renderApplePwaMarkup(pwa) {
 }
 
 export function buildPwaDocument(pwa) {
-    const markup = renderPwaMarkup(pwa);
+    const bilingual = pwa.language === "ru" || pwa.language === "en";
+    const language = bilingual ? pwa.language : "ru";
+    const markup = bilingual ? renderBilingualPwaMarkup(pwa, language) : renderPwaMarkup(pwa);
     const manifest = {
         name: pwa.appName || "App",
         short_name: pwa.appName || "App",
@@ -193,7 +206,7 @@ export function buildPwaDocument(pwa) {
     };
     const manifestHref = `data:application/manifest+json,${encodeURIComponent(JSON.stringify(manifest))}`;
     return `<!doctype html>
-<html lang="ru">
+<html lang="${language}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -205,11 +218,85 @@ export function buildPwaDocument(pwa) {
     <link rel="manifest" href="${attr(manifestHref)}">
     <link rel="apple-touch-icon" sizes="512x512" href="${attr(pwa.logo)}">
     <title>${html(pwa.appName)}</title>
-    <style>${fontFaceCss(pwa)}${PWA_CSS}${PWA_REFERENCE_OVERRIDES}${APPLE_STORE_CSS}</style>
+    <style>${bilingual ? BILINGUAL_PWA_CSS : fontFaceCss(pwa) + PWA_CSS + PWA_REFERENCE_OVERRIDES + APPLE_STORE_CSS + PWA_SAFETY_COPY_CSS}</style>
 </head>
-<body>${markup}<script>${PWA_INSTALL_SCRIPT}<\/script></body>
+<body>${markup}<script>${bilingual ? "(" + bilingualPwaActor + ")();" : PWA_INSTALL_SCRIPT}<\/script></body>
 </html>`;
 }
+
+function renderBilingualPwaMarkup(pwa, language) {
+    const english = pwa.english || {};
+    const copy = (ru, en) => `data-ru="${attr(ru)}" data-en="${attr(en)}"`;
+    const label = (tag, ru, en) => `<${tag} ${copy(ru,en)}>${html(language === "en" ? en : ru)}</${tag}>`;
+    const descriptionEn = english.description?.trim() || (pwa.description?.startsWith("Jackpot World — это яркие игровые автоматы,") ?
+        "Jackpot World brings together colorful slots, jackpots, daily bonuses and quick access to your favorite games." : "");
+    const whatsNewEn = english.whatsNew?.trim() || (pwa.whatsNew === "Исправления ошибок и небольшие улучшения." ?
+        "Bug fixes and minor improvements." : "");
+    const description = label("p", pwa.description, descriptionEn || "This description is available in Russian.");
+    const whatsNew = label("p", pwa.whatsNew, whatsNewEn || "The update notes are available in Russian.");
+    const screenshots = (pwa.screenshots || []).filter(Boolean).map((src) => `<img src="${attr(src)}" alt="" loading="lazy">`).join("");
+    return `
+      <header class="pwa-demo-bar">
+        ${label("span","Макет приложения","App preview")}
+        <div class="pwa-language" aria-label="Language">
+          <button type="button" lang="ru" data-language="ru" aria-pressed="${language === "ru"}">RU</button>
+          <button type="button" lang="en" data-language="en" aria-pressed="${language === "en"}">EN</button>
+        </div>
+      </header>
+      <main class="pwa-demo">
+        <section class="pwa-demo-hero">
+          ${pwa.logo ? `<img src="${attr(pwa.logo)}" alt="">` : ""}
+          <div><h1>${html(pwa.appName)}</h1><p>${html(pwa.provider)}</p></div>
+          <button type="button" id="pwa-demo-install" ${copy("Установить","Install")}>${language === "en" ? "Install" : "Установить"}</button>
+        </section>
+        <dl class="pwa-demo-facts">
+          <div>${label("dt","Рейтинг","Rating")}<dd>${html(pwa.rating)} / 5</dd></div>
+          <div>${label("dt","Возраст","Age rating")}<dd>${html(pwa.ageRating)}</dd></div>
+          <div>${label("dt","Версия","Version")}<dd>${html(pwa.appleVersion)}</dd></div>
+        </dl>
+        <section class="pwa-demo-section">${label("h2","О приложении","About this app")}${description}</section>
+        ${screenshots ? `<section class="pwa-demo-section">${label("h2","Скриншоты","Screenshots")}<div class="pwa-demo-media">${screenshots}</div></section>` : ""}
+        <section class="pwa-demo-section">${label("h2","Что нового","What’s new")}${whatsNew}</section>
+      </main>`;
+}
+
+function bilingualPwaActor() {
+    const button = document.getElementById("pwa-demo-install");
+    const languages = document.querySelectorAll("[data-language]");
+    const localized = document.querySelectorAll("[data-ru][data-en]");
+    function setLanguage(language) {
+        document.documentElement.lang = language;
+        localized.forEach((element) => { element.textContent = element.dataset[language]; });
+        languages.forEach((element) => element.setAttribute("aria-pressed", String(element.dataset.language === language)));
+    }
+    languages.forEach((control) => control.addEventListener("click", () => setLanguage(control.dataset.language)));
+    button.addEventListener("click", () => {
+        button.disabled = true;
+        button.dataset.ru = "Установка…";
+        button.dataset.en = "Installing…";
+        setLanguage(document.documentElement.lang);
+        window.setTimeout(() => {
+            button.dataset.ru = "Готово";
+            button.dataset.en = "Done";
+            setLanguage(document.documentElement.lang);
+        }, 2400);
+    });
+}
+
+const PWA_SAFETY_COPY_CSS = `
+.pwaSafetyCard ul{list-style:none;padding:0;margin:6px 0 0}.pwaSafetyCard li{font-size:14px;line-height:1.55}.pwaSafetyCard li+li{margin-top:12px}.pwaSafetyCard small{font-size:12px}
+`;
+
+const BILINGUAL_PWA_CSS = `
+:root{font:16px/1.5 system-ui,sans-serif;color:#20283b;background:#eef0f7}*{box-sizing:border-box}body{margin:0}button{font:inherit;cursor:pointer}
+.pwa-demo-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px max(16px,calc((100vw - 880px)/2));background:#18223a;color:#fff}
+.pwa-language{display:flex;gap:4px;padding:3px;border:1px solid #ffffff50;border-radius:8px}.pwa-language button{border:0;border-radius:5px;background:transparent;color:inherit;padding:5px 10px}.pwa-language button[aria-pressed=true]{background:#e5dcff;color:#30215a}
+.pwa-demo{width:min(880px,calc(100% - 32px));margin:24px auto 44px}.pwa-demo-hero{display:flex;align-items:center;gap:16px;padding:22px;border-radius:19px;background:#dcdaf6}
+.pwa-demo-hero img{width:72px;height:72px;border-radius:16px;object-fit:cover}.pwa-demo-hero div{flex:1;min-width:0}.pwa-demo-hero h1{margin:0;font-size:clamp(22px,5vw,36px);line-height:1.13;overflow-wrap:anywhere}.pwa-demo-hero p{margin:6px 0 0}.pwa-demo-hero button{border:0;border-radius:8px;padding:9px 16px;background:#4b358f;color:white}.pwa-demo-hero button:disabled{opacity:.7;cursor:default}
+.pwa-demo-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.pwa-demo-facts div,.pwa-demo-section{background:white;border-radius:12px;padding:14px}.pwa-demo-facts dt{color:#5d667a;font-size:.875rem}.pwa-demo-facts dd{margin:4px 0 0;font-weight:700}
+.pwa-demo-section{margin:12px 0;padding:18px}.pwa-demo-section h2{margin:0 0 8px;font-size:1.2rem}.pwa-demo-section p{margin:0;white-space:pre-wrap}.pwa-demo-media{display:flex;gap:12px;overflow-x:auto}.pwa-demo-media img{width:min(170px,42vw);aspect-ratio:1/2;object-fit:cover;border-radius:9px}
+@media(max-width:520px){.pwa-demo-hero{display:grid;grid-template-columns:auto minmax(0,1fr);padding:16px}.pwa-demo-hero button{grid-column:1/-1}}
+`;
 
 export function activatePwaInstall(root = document) {
     const button = root.querySelector(".pwaInstallButton");

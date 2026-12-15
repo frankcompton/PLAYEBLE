@@ -32,6 +32,8 @@ export const DEFAULT_PROJECT = {
         spin: "SPIN"
     },
     pwa: {
+        language: "",
+        english: { description: "", whatsNew: "" },
         storeType: "google",
         appName: "Jackpot World",
         provider: "Playson",
