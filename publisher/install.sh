@@ -13,6 +13,28 @@ if [[ "${EUID}" -ne 0 ]]; then
   exit 1
 fi
 
+if [[ "${1:-}" == "--server-only" ]]; then
+  source_file="${2:?Pass the staged server.py path.}"
+  backup="$(mktemp "${app_dir}/server.previous.XXXXXXXX")"
+  release="$(mktemp "${app_dir}/server.next.XXXXXXXX")"
+  cp -p "${app_dir}/server.py" "${backup}"
+  install -m 755 "${source_file}" "${release}"
+  mv -T "${release}" "${app_dir}/server.py"
+  if systemctl restart playable-publisher.service; then
+    for attempt in 1 2 3 4 5; do
+      if curl --fail --silent http://127.0.0.1:8787/health | grep -q '"scenarioRename": true'; then
+        echo "Publisher rename API is active."
+        exit 0
+      fi
+      sleep 1
+    done
+  fi
+  mv -T "${backup}" "${app_dir}/server.py"
+  systemctl restart playable-publisher.service
+  echo "Publisher update failed. Previous version restored." >&2
+  exit 1
+fi
+
 id "${app_user}" >/dev/null
 install -d -m 755 "${app_dir}"
 install -m 755 /tmp/playable-publisher-server.py "${app_dir}/server.py"

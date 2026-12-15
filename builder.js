@@ -740,10 +740,39 @@ function renderAdminScenarios(scenarios) {
         const stateText = item.kind !== "phone" ? "Опубликован" : item.online ? statusLabel(item.clientStatus) : "Телефон не подключён";
         const controls = item.kind === "phone" ? `<button class="trigger" data-admin-command="push" data-scenario-id="${escapeAttr(item.id)}">Показать пуш</button><button data-admin-command="reset" data-scenario-id="${escapeAttr(item.id)}">Сбросить</button>` : "";
         const kindLabel = { desktop: "Сценарий ПК", phone: "Телефонный сценарий", pwa: "PWA-макет", legacy: "Ранее опубликованный" }[item.kind] || "Игровой сценарий";
-        return `<article class="adminScenario"><div><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(kindLabel)} · ${escapeHtml(formatAdminDate(item.createdAt))}</p></div><div><div class="adminState ${stateClass}"><i></i><span>${escapeHtml(stateText)}</span></div><a href="${escapeAttr(item.url)}" target="_blank" rel="noopener">${escapeHtml(item.url)}</a></div><div class="adminActions"><a href="${escapeAttr(item.url)}" target="_blank" rel="noopener">Открыть</a>${controls}<button class="danger" data-admin-delete data-scenario-id="${escapeAttr(item.id)}" data-scenario-name="${escapeAttr(item.name)}">Удалить</button></div></article>`;
+        return `<article class="adminScenario"><div><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(kindLabel)} · ${escapeHtml(formatAdminDate(item.createdAt))}</p></div><div><div class="adminState ${stateClass}"><i></i><span>${escapeHtml(stateText)}</span></div><a href="${escapeAttr(item.url)}" target="_blank" rel="noopener">${escapeHtml(item.url)}</a></div><div class="adminActions"><a href="${escapeAttr(item.url)}" target="_blank" rel="noopener">Открыть</a><button type="button" data-admin-rename data-scenario-id="${escapeAttr(item.id)}">Переименовать</button>${controls}<button class="danger" data-admin-delete data-scenario-id="${escapeAttr(item.id)}" data-scenario-name="${escapeAttr(item.name)}">Удалить</button></div></article>`;
     }).join("");
     list.querySelectorAll("[data-admin-command]").forEach((button) => button.addEventListener("click", () => sendAdminCommand(button)));
     list.querySelectorAll("[data-admin-delete]").forEach((button) => button.addEventListener("click", () => deleteAdminScenario(button)));
+    list.querySelectorAll("[data-admin-rename]").forEach((button) => button.addEventListener("click", () => renameAdminScenario(button)));
+}
+
+async function renameAdminScenario(button) {
+    const row = button.closest(".adminScenario");
+    const heading = row.querySelector("h3");
+    const name = window.prompt("Название в администрировании (ссылка останется прежней)", heading.textContent)?.trim();
+    if (name == null || name === heading.textContent) return;
+    if (!name || [...name].length > 120) {
+        alert("Введите название от 1 до 120 символов.");
+        return;
+    }
+    const deleteButton = row.querySelector("[data-admin-delete]");
+    button.disabled = true;
+    deleteButton.disabled = true;
+    try {
+        const result = await apiRequest(`/scenarios/${encodeURIComponent(button.dataset.scenarioId)}/rename`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name })
+        });
+        heading.textContent = result.name;
+        deleteButton.dataset.scenarioName = result.name;
+    } catch (error) {
+        alert(error.message);
+    } finally {
+        button.disabled = false;
+        deleteButton.disabled = false;
+    }
 }
 
 async function deleteAdminScenario(button) {

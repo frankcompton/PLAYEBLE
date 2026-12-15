@@ -5,7 +5,7 @@ import json, os, re, secrets, shutil, threading
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import quote, unquote, urlparse
 
 HOST=os.environ.get("PUBLISH_HOST","127.0.0.1"); PORT=int(os.environ.get("PUBLISH_PORT","8787")); PUBLISH_KEY=os.environ.get("PUBLISH_KEY","")
 OUTPUT_ROOT=Path(os.environ.get("PUBLISH_ROOT","/var/www/playeble/scenarios")); PUBLIC_PATH=os.environ.get("PUBLISH_PUBLIC_PATH","/scenarios").rstrip("/")
@@ -20,7 +20,7 @@ class PublisherHandler(BaseHTTPRequestHandler):
     server_version="PlayablePublisher/2.0"
     def do_GET(self):
         parts=[p for p in urlparse(self.path).path.split("/") if p]
-        if parts==["health"]: return self.send_json(200,{"ok":True,"version":2,"desktopRawUpload":True})
+        if parts==["health"]: return self.send_json(200,{"ok":True,"version":2,"desktopRawUpload":True,"scenarioRename":True})
         if parts==["scenarios"]:
             if self.authorized(): self.send_json(200,{"scenarios":self.list_scenarios()})
             return
@@ -33,6 +33,9 @@ class PublisherHandler(BaseHTTPRequestHandler):
             return
         if len(parts)==3 and parts[0]=="scenarios" and parts[2]=="command":
             if self.authorized(): self.handle_command(parts[1])
+            return
+        if len(parts)==3 and parts[0]=="scenarios" and parts[2]=="rename":
+            if self.authorized(): self.rename_scenario(unquote(parts[1]))
             return
         if len(parts)==3 and parts[0]=="scenarios" and parts[2]=="client": return self.client_status(parts[1])
         self.send_error(404)
@@ -101,12 +104,33 @@ class PublisherHandler(BaseHTTPRequestHandler):
     def list_scenarios(self):
         items=[]; OUTPUT_ROOT.mkdir(parents=True,exist_ok=True)
         for directory in OUTPUT_ROOT.iterdir():
-            if not directory.is_dir() or directory.name.startswith("."): continue
-            meta=self.load_meta(directory.name)
-            if meta is None:
-                created=datetime.fromtimestamp(directory.stat().st_mtime,timezone.utc).isoformat(); meta={"id":directory.name,"name":directory.name,"kind":"legacy","url":f"{PUBLIC_PATH}/{directory.name}/","createdAt":created,"clientStatus":"offline","lastSeen":None}
+            if not directory.is_dir() or directory.is_symlink() or directory.name.startswith("."): continue
+            meta=self.read_meta(directory) or self.legacy_meta(directory)
             meta["online"]=self.is_online(meta); items.append(meta)
         return sorted(items,key=lambda i:i.get("createdAt",""),reverse=True)
+    def legacy_meta(self,directory):
+        created=datetime.fromtimestamp(directory.stat().st_mtime,timezone.utc).isoformat()
+        return {"id":directory.name,"name":directory.name,"kind":"legacy","url":f"{PUBLIC_PATH}/{quote(directory.name)}/","createdAt":created,"clientStatus":"offline","lastSeen":None}
+    def rename_scenario(self,scenario_id):
+        if not scenario_id or scenario_id.startswith(".") or any(c in scenario_id for c in "/\\:") or not scenario_id.isprintable():
+            return self.send_json(400,{"error":"Некорректный идентификатор сценария."})
+        payload=self.read_payload(4096)
+        if payload is None: return
+        name=payload.get("name") if isinstance(payload,dict) else None
+        name=name.strip() if isinstance(name,str) else ""
+        if not 1<=len(name)<=120 or any(not character.isprintable() for character in name):
+            return self.send_json(400,{"error":"Введите название от 1 до 120 символов в одну строку."})
+        directory=OUTPUT_ROOT/scenario_id
+        try:
+            with LOCK:
+                if not directory.is_dir() or directory.is_symlink():
+                    return self.send_json(404,{"error":"Сценарий не найден."})
+                meta=self.read_meta(directory) or self.legacy_meta(directory)
+                meta["name"]=name
+                self.save_meta(meta,directory)
+        except OSError:
+            return self.send_json(500,{"error":"Не удалось сохранить название сценария."})
+        self.send_json(200,{"ok":True,"id":scenario_id,"name":name})
     def delete_scenario(self,scenario_id):
         scenario_id=safe_id(scenario_id)
         if not scenario_id: return self.send_json(400,{"error":"Некорректный идентификатор сценария."})
@@ -149,10 +173,24 @@ class PublisherHandler(BaseHTTPRequestHandler):
     def load_meta(self,scenario_id):
         scenario_id=safe_id(scenario_id)
         if not scenario_id: return None
-        try: return json.loads((OUTPUT_ROOT/scenario_id/META_NAME).read_text(encoding="utf-8"))
+        return self.read_meta(OUTPUT_ROOT/scenario_id)
+    def read_meta(self,directory):
+        try:
+            path=directory/META_NAME
+            if path.is_symlink(): return None
+            meta=json.loads(path.read_text(encoding="utf-8"))
+            return meta if isinstance(meta,dict) else None
         except (OSError,json.JSONDecodeError): return None
-    def save_meta(self,meta):
-        path=OUTPUT_ROOT/meta["id"]/META_NAME; temporary=path.with_suffix(".tmp"); temporary.write_text(json.dumps(meta,ensure_ascii=False),encoding="utf-8"); os.chmod(temporary,0o600); temporary.replace(path)
+    def save_meta(self,meta,directory=None):
+        path=(directory if directory is not None else OUTPUT_ROOT/meta["id"])/META_NAME
+        temporary=path.with_name(f".publisher-{secrets.token_hex(8)}.tmp")
+        try:
+            fd=os.open(temporary,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+            with os.fdopen(fd,"w",encoding="utf-8") as file:
+                json.dump(meta,file,ensure_ascii=False)
+            temporary.replace(path)
+        finally:
+            temporary.unlink(missing_ok=True)
     def send_json(self,status,payload):
         body=json.dumps(payload,ensure_ascii=False).encode("utf-8"); self.send_response(status); self.send_header("Content-Type","application/json; charset=utf-8"); self.send_header("Content-Length",str(len(body))); self.send_header("Cache-Control","no-store"); self.end_headers(); self.wfile.write(body)
     def log_message(self,fmt,*args): print(f"{self.address_string()} - {fmt % args}",flush=True)
